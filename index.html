@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Countersign: a free prototype web app for any counter without an interpreter. Live captions, tap-to-say phrases, texting from a phone, and English, Spanish or Chinese text between a deaf customer and hearing staff.">
+<meta name="theme-color" content="#f7f4ee">
+<title>Countersign · ASL live captions for any counter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Countersign%20logo%22%3E%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231f1b16%22/%3E%20%20%3Cpath%20fill%3D%22%23efe9de%22%20d%3D%22M16%2010h17a6%206%200%200%201%206%206v5a6%206%200%200%201-6%206h-6v5l-8-5h-3a6%206%200%200%201-6-6v-5a6%206%200%200%201%206-6Z%22/%3E%20%20%3Cpath%20fill%3D%22%235fbf9f%22%20d%3D%22M48%2051H31a6%206%200%200%201-6-6v-5a6%206%200%200%201%206-6h6v-5l8%205h3a6%206%200%200%201%206%206v5a6%206%200%200%201-6%206Z%22/%3E%20%20%3Cpath%20d%3D%22M13%2056h38%22%20stroke%3D%22%23efe9de%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* warm paper ramp */
+    --bg: #f7f4ee;
+    --card: #fdfbf7;
+    --raised: #efe9df;
+    --ink: #1f1b16;
+    --ink-2: #5e554a;
+    --ink-3: #7b7266;
+    --line: rgba(31, 27, 22, 0.09);
+    --line-strong: rgba(31, 27, 22, 0.16);
+    /* one accent: awning green; owner gets a quiet warm mark */
+    --accent: #1f6b57;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(31, 107, 87, 0.10);
+    --owner: #9a5b13;
+    --customer: #1f6b57;
+    --danger: #c2332f;
+    --shadow: 0 1px 2px rgba(31, 27, 22, 0.05);
+    --shadow-float: 0 8px 24px rgba(31, 27, 22, 0.06);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --msg-size: 3.5rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513; --card: #1c1a18; --raised: #262421;
+      --ink: #efe9de; --ink-2: #aaa398; --ink-3: #8a847a;
+      --line: rgba(239, 233, 222, 0.08); --line-strong: rgba(239, 233, 222, 0.14);
+      --accent: #5fbf9f; --accent-ink: #10201a; --accent-soft: rgba(95, 191, 159, 0.12);
+      --owner: #e0a458; --customer: #5fbf9f; --danger: #e5484d;
+      --shadow: none; --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.45; background: var(--bg); color: var(--ink); }
+  svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* ---------- buttons ---------- */
+  button { font: inherit; font-size: 14px; font-weight: 500; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease); }
+  button:hover { background: var(--raised); }
+  button:active { transform: scale(0.98); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button:disabled:hover { background: var(--card); }
+  button.primary, button.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  button.primary:hover, button.go:hover { background: var(--accent); filter: brightness(0.95); }
+  button.icon { width: 40px; padding: 0; }
+  button.quiet { border-color: transparent; background: transparent; color: var(--ink-2); }
+  button.quiet:hover { background: var(--raised); color: var(--ink); }
+  button[aria-pressed="true"]:not(.seg button) { background: var(--raised); border-color: var(--line-strong); }
+
+  /* icons that sit in front of text the script rewrites */
+  #listenBtn::before, #camBtn::before { content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; flex: none; }
+  #listenBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z'/%3E%3Cpath d='M19 10v2a7 7 0 0 1-14 0v-2'/%3E%3Cpath d='M12 19v3'/%3E%3C/svg%3E"); }
+  #camBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E"); }
+  #listenBtn.on, #camBtn.on { background: var(--danger); border-color: var(--danger); color: #fff; }
+  #listenBtn.on::before, #camBtn.on::before { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='2' fill='black'/%3E%3C/svg%3E"); }
+
+  /* ---------- top bar ---------- */
+  header.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: saturate(1.2) blur(8px); -webkit-backdrop-filter: saturate(1.2) blur(8px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .mark { width: 36px; height: 36px; flex: none; }
+  .mark svg { width: 100%; height: 100%; display: block; }
+  h1 { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.2; letter-spacing: 0; }
+  .tagline { margin: 0; font-size: 13px; color: var(--ink-3); }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line); }
+  .seg button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); }
+  .seg button:hover { background: transparent; color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow), 0 0 0 1px var(--line); }
+  .divider { width: 1px; height: 24px; background: var(--line-strong); }
+
+  /* ---------- layout ---------- */
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; padding: 20px 24px 32px; max-width: 1600px; margin: 0 auto; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+  .card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
+  .card-h h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin: 0; }
+  .meta { font-family: var(--mono); font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .dot.owner { background: var(--owner); }
+  .dot.customer { background: var(--customer); }
+  .note { font-size: 13px; color: var(--ink-3); margin: 12px 0 0; }
+  .note:empty { display: none; }
+  .row { display: flex; gap: 8px; }
+  .row input { flex: 1; min-width: 0; height: 44px; font: inherit; font-size: 16px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); }
+  .row input::placeholder, textarea::placeholder { color: var(--ink-3); }
+  .row button { height: 44px; }
+
+  /* ---------- the caption: the one bright moment ---------- */
+  #display { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 32px 40px; min-height: min(52vh, 520px); display: flex; flex-direction: column; justify-content: center; box-shadow: var(--shadow-float); transition: transform 420ms var(--ease); overflow: hidden; }
+  #display::before { content: ""; position: absolute; left: 0; top: 24px; bottom: 24px; width: 4px; border-radius: 0 4px 4px 0; background: var(--line-strong); transition: background-color 200ms var(--ease); }
+  #display:has(#who.owner)::before { background: var(--owner); }
+  #display:has(#who.customer)::before { background: var(--customer); }
+  #display.flipped { transform: rotate(180deg); }
+  #who { font-size: 15px; font-weight: 500; color: var(--ink-3); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  #who.owner { color: var(--owner); }
+  #who.customer { color: var(--customer); }
+  #message { white-space: pre-line; font-size: var(--msg-size); line-height: 1.08; font-weight: 500; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
+  #message:empty::before { content: "Tap a phrase, type, or start captions"; color: var(--ink-3); }
+  #zh { font-size: calc(var(--msg-size) * 0.6); line-height: 1.2; color: var(--ink-2); margin-top: 16px; font-weight: 500; }
+  #zh:empty { display: none; }
+  #interim { font-size: calc(var(--msg-size) * 0.45); color: var(--ink-3); margin-top: 12px; min-height: 0; overflow-wrap: anywhere; }
+  #interim:empty { display: none; }
+
+  /* ---------- composers ---------- */
+  .composers { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .phrases { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .phrases button { height: 40px; background: var(--bg); border-color: var(--line); font-weight: 400; font-size: 15px; }
+  .phrases button:hover { background: var(--raised); }
+  .listen-row { margin-bottom: 16px; }
+  .listen-row button { width: 100%; height: 48px; font-size: 15px; }
+  label.check { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+  label.check input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+
+  /* ---------- camera ---------- */
+  #camBox { position: relative; aspect-ratio: 4 / 3; background: #12110f; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
+  #camBox video, #camBox canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #camBox .mirror { transform: scaleX(-1); }
+  #camBox .placeholder { position: relative; color: #a8a196; font-size: 13px; text-align: center; padding: 16px 24px; display: grid; justify-items: center; gap: 12px; }
+  #camBox .placeholder svg { width: 32px; height: 32px; stroke: #6e675d; fill: none; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+  #camBox.live .placeholder { display: none; }
+  .live-tag { position: absolute; top: 12px; left: 12px; display: none; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; background: rgba(18, 17, 15, 0.72); color: #fff; font-family: var(--mono); font-size: 12px; }
+  .live-tag .dot { background: #e5484d; }
+  #camBox.live .live-tag { display: inline-flex; }
+  #signGuess { position: absolute; bottom: 12px; left: 12px; right: 12px; color: #fff; font-weight: 600; font-size: 20px; text-align: center; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+  .cam-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
+  .cam-actions button { height: 44px; }
+  #signSentence { font-weight: 500; margin-top: 12px; }
+  #signSentence:empty { display: none; }
+  details.teach { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+  details.teach summary { cursor: pointer; font-size: 14px; font-weight: 500; color: var(--ink-2); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+  details.teach summary::-webkit-details-marker { display: none; }
+  details.teach summary::after { content: "+"; font-family: var(--mono); color: var(--ink-3); }
+  details.teach[open] summary::after { content: "–"; }
+  details.teach .row { margin-top: 12px; }
+  .chip { height: 32px; padding: 0 12px; font-size: 13px; font-weight: 400; border-radius: 8px; }
+  #taughtList { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--ink-3); }
+
+  .layers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .layers .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--ink); }
+  .layers .chip[aria-pressed="false"] { color: var(--ink-3); text-decoration: line-through; }
+  .readout { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; padding: 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; }
+  .readout dt { color: var(--ink-3); }
+  .readout dd { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+
+  /* ---------- notes ---------- */
+  textarea#notes { width: 100%; min-height: 140px; resize: vertical; font: inherit; font-size: 16px; line-height: 1.5; padding: 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); background-image: repeating-linear-gradient(to bottom, transparent 0 23px, var(--line) 23px 24px); background-position: 0 12px; background-attachment: local; }
+  .notes-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .notes-actions button:first-child { flex: 1; }
+
+  /* ---------- conversation log ---------- */
+  #history { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
+  #history li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; overflow-wrap: anywhere; }
+  #history li:first-child { border-top: 0; }
+  #history time { font-family: var(--mono); font-size: 12px; color: var(--ink-3); padding-top: 2px; font-variant-numeric: tabular-nums; }
+  #history b { font-weight: 500; margin-right: 4px; }
+  #history b.owner { color: var(--owner); }
+  #history b.customer { color: var(--customer); }
+  #history b.note { color: var(--ink-2); }
+  #history:empty::before { content: "Messages appear here"; color: var(--ink-3); font-size: 13px; }
+
+  #alphabet p { margin: 0 0 12px; color: var(--ink-2); font-size: 14px; }
+  #alphabet[hidden] { display: none; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+
+  footer.foot { max-width: 1600px; margin: 0 auto; padding: 0 24px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 13px; color: var(--ink-3); }
+
+  /* ---------- phone link ---------- */
+  #qrBox { display: grid; justify-items: center; gap: 8px; margin-bottom: 12px; }
+  #qrBox[hidden] { display: none; }
+  #qr { background: #fff; padding: 12px; border-radius: 12px; border: 1px solid var(--line); line-height: 0; }
+  #qr svg { width: 188px; height: 188px; display: block; }
+  #joinLink { word-break: break-all; text-align: center; }
+
+  /* ---------- phone mode (the customer's own phone) ---------- */
+  body.phone-mode header.bar, body.phone-mode .app, body.phone-mode footer.foot { display: none; }
+  #phoneApp { display: flex; flex-direction: column; height: 100dvh; }
+  #phoneApp[hidden] { display: none; }
+  .p-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .p-bar > div:last-child { display: flex; flex-direction: column; }
+  .p-bar strong { font-size: 16px; font-weight: 600; }
+  #pMsgs { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  #pMsgs li { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-line; }
+  #pMsgs li.them { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  #pMsgs li.me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; }
+  #pMsgs li.sys { align-self: center; max-width: 100%; background: none; color: var(--ink-3); font-size: 13px; padding: 4px; }
+  #pMsgs li small { display: block; font-family: var(--mono); font-size: 11px; opacity: .7; margin-bottom: 2px; }
+  .p-compose { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--card); }
+  .p-compose .phrases { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+  .p-compose .phrases button { flex: none; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1100px) { .app { grid-template-columns: minmax(0, 1fr) 320px; } }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
+    .col { gap: 16px; }
+    header.bar { flex-wrap: wrap; padding: 12px 16px; }
+  }
+  @media (max-width: 640px) {
+    :root { --msg-size: 2.25rem; }
+    .composers { grid-template-columns: 1fr; gap: 16px; }
+    #display { padding: 24px; min-height: 36vh; }
+    .card { padding: 16px; }
+    .tagline { display: none; }
+    .divider { display: none; }
+    footer.foot { padding: 0 16px 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <div class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#1f1b16"/>
+  <path fill="#efe9de" d="M16 10h17a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-6v5l-8-5h-3a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6Z"/>
+  <path fill="#5fbf9f" d="M48 51H31a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6h6v-5l8 5h3a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6Z"/>
+  <path d="M13 56h38" stroke="#efe9de" stroke-width="4" stroke-linecap="round"/>
+</svg></div>
+    <div>
+      <h1>Countersign</h1>
+      <p class="tagline">ASL live captions for any counter · free prototype</p>
+    </div>
+  </div>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Caption language">
+      <button id="langEn" aria-pressed="true">English</button>
+      <button id="langEs" aria-pressed="false" lang="es">Español</button>
+      <button id="langZh" aria-pressed="false" lang="zh-Hans">中文</button>
+    </div>
+    <span class="divider" aria-hidden="true"></span>
+    <button id="smallerBtn" class="icon quiet" aria-label="Smaller text" title="Smaller text"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="biggerBtn" class="icon quiet" aria-label="Bigger text" title="Bigger text"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+    <button id="flipBtn" class="quiet" aria-pressed="false" title="Turn the caption upside down for the person across the counter"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Flip</button>
+    <button id="alphaBtn" class="quiet" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>Fingerspelling</button>
+    <button id="clearBtn" class="quiet"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Clear</button>
+  </div>
+</header>
+
+<div class="app">
+  <div class="col">
+    <div id="display" aria-live="polite">
+      <div id="who">Ready</div>
+      <div id="message"></div>
+      <div id="zh"></div>
+      <div id="interim"></div>
+    </div>
+
+    <div class="composers">
+      <section class="card">
+        <div class="card-h"><h2><span class="dot owner"></span>Staff</h2><span class="meta">speaks</span></div>
+        <div class="listen-row"><button id="listenBtn" class="primary">Start live captions</button></div>
+        <div class="phrases" id="ownerPhrases"></div>
+        <div class="row">
+          <input id="ownerInput" placeholder="Type a reply" aria-label="Staff types a reply" enterkeyhint="send">
+          <button id="ownerSend" class="primary">Show</button>
+        </div>
+        <p id="speechStatus" class="note" role="status"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2><span class="dot customer"></span>Customer</h2><span class="meta">signs, taps or types</span></div>
+        <div class="phrases" id="customerPhrases"></div>
+        <div class="row">
+          <input id="customerInput" placeholder="Type a message" aria-label="Customer types a message" enterkeyhint="send">
+          <button id="customerSend" class="go">Show</button>
+        </div>
+        <label class="check" id="speakWrap"><input type="checkbox" id="speakToggle" checked> Read customer messages aloud</label>
+        <p id="ttsStatus" class="note"></p>
+      </section>
+    </div>
+
+    <section id="alphabet" class="card" hidden>
+      <div class="card-h"><h2>Fingerspelling</h2></div>
+      <p>Names, brands and words without a sign are often fingerspelled, spelled letter by letter with the hand. If a word is hard to catch, ask the customer to type it.</p>
+      <p>To learn the ASL manual alphabet, see Lifeprint, a free ASL course by Dr. Bill Vicars: <a href="https://www.lifeprint.com/asl101/fingerspelling/" target="_blank" rel="noopener">lifeprint.com fingerspelling lessons</a></p>
+      <p class="note">This prototype does not translate ASL yet. The teach-a-sign experiment only matches hand shapes someone taught it on this device.</p>
+    </section>
+  </div>
+
+  <aside class="col">
+    <section class="card camcard" aria-label="Signing customer camera">
+      <div class="card-h"><h2>Signing customer</h2><span class="meta">prototype</span></div>
+      <div id="camBox">
+        <video id="cam" playsinline muted></video>
+        <canvas id="camOverlay"></canvas>
+        <span class="live-tag"><span class="dot"></span>live</span>
+        <div class="placeholder">
+          <svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span>The customer appears here, with hand, arm and face tracking.<br>Video stays on this device.</span>
+        </div>
+        <div id="signGuess" aria-live="polite"></div>
+      </div>
+      <div class="cam-actions">
+        <button id="camBtn" class="go">Start camera</button>
+        <button id="flipCamBtn">Use back camera</button>
+      </div>
+      <div class="layers" role="group" aria-label="What to track">
+        <button class="chip" data-layer="hands" aria-pressed="true">Hands</button>
+        <button class="chip" data-layer="body" aria-pressed="true">Arms and body</button>
+        <button class="chip" data-layer="face" aria-pressed="true">Face and eyes</button>
+      </div>
+      <dl class="readout" aria-label="Live tracking signals">
+        <dt>Hands</dt><dd id="rHands">–</dd>
+        <dt>Signing space</dt><dd id="rSpace">–</dd>
+        <dt>Arms</dt><dd id="rArms">–</dd>
+        <dt>Eyebrows</dt><dd id="rBrows">–</dd>
+        <dt>Mouth</dt><dd id="rMouth">–</dd>
+        <dt>Eyes</dt><dd id="rGaze">–</dd>
+        <dt>Head</dt><dd id="rHead">–</dd>
+        <dt>Speed</dt><dd id="rFps">–</dd>
+      </dl>
+      <p class="note" style="margin-top:8px">These are raw tracking signals that ASL uses (eyebrows, for example, help mark questions). The app does not interpret them as words.</p>
+      <p id="camStatus" class="note" role="status">Loading</p>
+      <div id="signSentence" aria-label="Signs recognized so far"></div>
+      <details class="teach">
+        <summary>Teach a sign (experiment)</summary>
+        <p class="note">It only matches hand shapes someone taught it on this device. Real ASL recognition is the next step and is not built yet.</p>
+        <div class="row">
+          <input id="teachWord" placeholder="Word, like thank you" aria-label="Word to teach">
+          <button id="teachBtn">Teach</button>
+        </div>
+        <div id="taughtList"></div>
+        <div class="row"><button id="signClear" class="chip quiet">Clear signed words</button></div>
+      </details>
+    </section>
+
+    <section class="card" id="phoneCard">
+      <div class="card-h"><h2>Text from a phone</h2><span class="meta" id="phoneState">off</span></div>
+      <p class="note" style="margin:0 0 12px">The customer scans the code and types on their own phone. Their messages appear here, and what staff say appears on their phone.</p>
+      <div id="qrBox" hidden>
+        <div id="qr" aria-label="QR code to connect a phone"></div>
+        <p class="meta" id="joinLink"></p>
+      </div>
+      <div class="row">
+        <button id="phoneBtn" class="go" style="flex:1"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Connect a phone</button>
+      </div>
+      <p id="phoneStatus" class="note" role="status"></p>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Notes</h2><span class="meta">not saved</span></div>
+      <textarea id="notes" aria-label="Notes" placeholder="Anything that needs more room, like an order, an address or a price list"></textarea>
+      <div class="notes-actions">
+        <button id="notesShow" class="go">Show on caption</button>
+        <button id="notesClear" class="quiet">Clear</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Conversation</h2><span class="meta" id="histCount">0 messages</span></div>
+      <ul id="history"></ul>
+    </section>
+  </aside>
+</div>
+
+<div id="phoneApp" hidden>
+  <header class="p-bar">
+    <div class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#1f1b16"/>
+  <path fill="#efe9de" d="M16 10h17a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-6v5l-8-5h-3a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6Z"/>
+  <path fill="#5fbf9f" d="M48 51H31a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6h6v-5l8 5h3a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6Z"/>
+  <path d="M13 56h38" stroke="#efe9de" stroke-width="4" stroke-linecap="round"/>
+</svg></div>
+    <div><strong>Countersign</strong><span class="meta" id="pState">connecting</span></div>
+  </header>
+  <ol id="pMsgs" aria-live="polite"></ol>
+  <div class="p-compose">
+    <div class="phrases" id="pPhrases"></div>
+    <form class="row" id="pForm">
+      <input id="pInput" placeholder="Type to the counter" aria-label="Message to the counter" autocomplete="off" enterkeyhint="send">
+      <button class="go" id="pSend" type="submit">Send</button>
+    </form>
+  </div>
+</div>
+
+<footer class="foot">
+  <span>Free to use, no account, no ads</span>
+  <span>Prototype: sign-to-text is the next step</span>
+  <span>Live captions use the browser's speech service</span>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var CUSTOMER_PHRASES = [
+    "Hello", "Where is…", "How much is this?", "Do you have…",
+    "I'm looking for…", "Can you write it down?", "Please face me so I can read",
+    "Cash", "Card", "Thank you"
+  ];
+  var OWNER_PHRASES = [
+    "Yes", "No", "One moment, please", "Over there", "Sold out, sorry",
+    "Coming in next week", "Total is $", "Cash or card?", "Thank you"
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var display = $("display"), who = $("who"), message = $("message"), interim = $("interim");
+  var history = $("history");
+
+  // ---------- showing messages ----------
+  // Translations of the built-in phrases and common sign words.
+  // Written with AI help; have fluent speakers check them before real use.
+  var DICT = {
+    zh: {
+      "hello": "你好", "how much is this?": "这个多少钱？", "can you write it down?": "可以写下来吗？",
+      "please face me so i can read": "请面对我说话，这样我能看清你的口型", "cash": "现金", "card": "刷卡",
+      "thank you": "谢谢", "yes": "是的", "no": "不是",
+      "one moment, please": "请稍等", "over there": "在那边", "sold out, sorry": "抱歉，卖完了",
+      "coming in next week": "下周到货", "cash or card?": "现金还是刷卡？",
+      "please": "请", "sorry": "对不起", "help": "帮忙", "water": "水", "bathroom": "洗手间",
+      "where": "哪里", "how much": "多少钱", "milk": "牛奶", "rice": "米", "good": "好"
+    },
+    es: {
+      "hello": "Hola", "how much is this?": "¿Cuánto cuesta esto?", "can you write it down?": "¿Puede escribirlo?",
+      "please face me so i can read": "Por favor, míreme al hablar para que pueda leerle los labios",
+      "cash": "Efectivo", "card": "Tarjeta", "thank you": "Gracias", "yes": "Sí", "no": "No",
+      "one moment, please": "Un momento, por favor", "over there": "Por allá", "sold out, sorry": "Lo siento, se agotó",
+      "coming in next week": "Llega la próxima semana", "cash or card?": "¿Efectivo o tarjeta?",
+      "please": "Por favor", "sorry": "Lo siento", "help": "Ayuda", "water": "Agua", "bathroom": "Baño",
+      "where": "Dónde", "how much": "Cuánto", "milk": "Leche", "rice": "Arroz", "good": "Bien"
+    }
+  };
+  var NONE = { zh: "暂无中文译文 · no Chinese yet", es: "Sin traducción todavía · no Spanish yet" };
+  var HTML_LANG = { zh: "zh-Hans", es: "es" };
+  var lang = "en", zhEl = $("zh"), translators = {};
+  function translate(text, to) {
+    var d = DICT[to], key = text.toLowerCase().trim().replace(/[!.]+$/, "");
+    if (d[key]) return Promise.resolve(d[key]);
+    // Word by word for signed words that are all in the list.
+    var parts = key.split(/\s+/), out = [], i = 0;
+    while (i < parts.length) {
+      var hit = null;
+      for (var n = Math.min(3, parts.length - i); n > 0 && !hit; n--) {
+        var k = parts.slice(i, i + n).join(" ");
+        if (d[k]) hit = { t: d[k], n: n };
+      }
+      if (!hit) { out = null; break; }
+      out.push(hit.t); i += hit.n;
+    }
+    if (out) return Promise.resolve(out.join(" "));
+    // Chrome's built-in on-device translator, where the browser has it.
+    if ("Translator" in window) {
+      var ready = translators[to] ? Promise.resolve(translators[to]) :
+        window.Translator.create({ sourceLanguage: "en", targetLanguage: to }).then(function (t) { translators[to] = t; return t; });
+      return ready.then(function (t) { return t.translate(text); }).catch(function () { return ""; });
+    }
+    return Promise.resolve("");
+  }
+  function updateZh(text) {
+    zhEl.textContent = "";
+    if (lang === "en" || !text) return;
+    var want = lang;
+    zhEl.lang = HTML_LANG[want];
+    zhEl.textContent = "…";
+    translate(text, want).then(function (t) {
+      if (lang !== want || message.textContent !== text) return;
+      zhEl.textContent = t || NONE[want];
+    });
+  }
+  var LABELS = {
+    owner:    { en: "Staff says:", es: "El personal dice:", zh: "店员说：" },
+    customer: { en: "Customer says:", es: "El cliente dice:", zh: "顾客说：" },
+    signed:   { en: "Customer signed:", es: "El cliente dijo en señas:", zh: "顾客打手语：" },
+    note:     { en: "Note:", es: "Nota:", zh: "备注：" }
+  };
+  var lastKind = null;
+  var LANG_BTNS = { en: $("langEn"), es: $("langEs"), zh: $("langZh") };
+  function setLang(l) {
+    lang = l;
+    Object.keys(LANG_BTNS).forEach(function (k) { LANG_BTNS[k].setAttribute("aria-pressed", k === l ? "true" : "false"); });
+    if (lastKind) who.textContent = LABELS[lastKind][l];
+    updateZh(message.textContent);
+  }
+  Object.keys(LANG_BTNS).forEach(function (k) { LANG_BTNS[k].addEventListener("click", function () { setLang(k); }); });
+
+  // newWord: for the sign camera, only the newly signed word is logged and read aloud.
+  function show(text, from, label, newWord, viaPhone) {
+    text = (text || "").trim();
+    if (!text) return;
+    if (!viaPhone && window.CounterTalk.relay) window.CounterTalk.relay(newWord || text, from);
+    lastKind = label === "signed" ? "signed" : from;
+    if (!LABELS[lastKind]) lastKind = "customer";
+    who.textContent = LABELS[lastKind][lang];
+    who.className = from;
+    message.textContent = text;
+    interim.textContent = "";
+    updateZh(text);
+    addHistory(newWord ? "(signed) " + newWord : text, from);
+    if (from === "customer") speak(newWord || text);
+  }
+  window.CounterTalk = { show: show, relay: null, customerPhrases: CUSTOMER_PHRASES };
+
+  function addHistory(text, from) {
+    var li = document.createElement("li");
+    var now = new Date();
+    var t = document.createElement("time");
+    t.dateTime = now.toISOString();
+    t.textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    var body = document.createElement("span");
+    var b = document.createElement("b");
+    b.className = from;
+    b.textContent = from === "owner" ? "Staff" : from === "note" ? "Note" : "Customer";
+    body.appendChild(b);
+    body.appendChild(document.createTextNode(text));
+    li.appendChild(t); li.appendChild(body);
+    history.insertBefore(li, history.firstChild);
+    updateCount();
+  }
+  function updateCount() {
+    var n = history.children.length;
+    $("histCount").textContent = n + (n === 1 ? " message" : " messages");
+  }
+
+  // ---------- notes ----------
+  $("notesShow").addEventListener("click", function () { show($("notes").value, "note"); });
+  $("notesClear").addEventListener("click", function () { $("notes").value = ""; $("notes").focus(); });
+
+  // A phrase ending in "…" goes into the box to finish; others show right away.
+  function makePhrases(list, containerId, inputId, from) {
+    var box = $(containerId), input = $(inputId);
+    list.forEach(function (p) {
+      var btn = document.createElement("button");
+      btn.textContent = p;
+      btn.addEventListener("click", function () {
+        if (/…$/.test(p) || /\$$/.test(p)) {
+          input.value = p.replace(/…$/, " ");
+          input.focus();
+        } else {
+          show(p, from);
+        }
+      });
+      box.appendChild(btn);
+    });
+  }
+  makePhrases(CUSTOMER_PHRASES, "customerPhrases", "customerInput", "customer");
+  makePhrases(OWNER_PHRASES, "ownerPhrases", "ownerInput", "owner");
+
+  function wireInput(inputId, btnId, from) {
+    var input = $(inputId);
+    function send() { show(input.value, from); input.value = ""; }
+    $(btnId).addEventListener("click", send);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) send();
+    });
+  }
+  wireInput("customerInput", "customerSend", "customer");
+  wireInput("ownerInput", "ownerSend", "owner");
+
+  // ---------- toolbar ----------
+  $("flipBtn").addEventListener("click", function () {
+    var on = display.classList.toggle("flipped");
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+
+  var size = parseFloat(getComputedStyle(message).fontSize) / 16 || 3.5;
+  function setSize(s) {
+    size = Math.max(1.5, Math.min(7, s));
+    document.documentElement.style.setProperty("--msg-size", size + "rem");
+  }
+  $("biggerBtn").addEventListener("click", function () { setSize(size + 0.5); });
+  $("smallerBtn").addEventListener("click", function () { setSize(size - 0.5); });
+
+  $("clearBtn").addEventListener("click", function () {
+    who.textContent = "Ready"; who.className = ""; lastKind = null;
+    message.textContent = ""; interim.textContent = ""; zhEl.textContent = "";
+    history.innerHTML = ""; updateCount();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  });
+
+  $("alphaBtn").addEventListener("click", function () {
+    var a = $("alphabet");
+    a.hidden = !a.hidden;
+    this.setAttribute("aria-expanded", a.hidden ? "false" : "true");
+    if (!a.hidden) a.scrollIntoView({ behavior: "smooth" });
+  });
+
+  // ---------- reading aloud (speech synthesis) ----------
+  var canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  if (!canSpeak) {
+    $("speakToggle").checked = false;
+    $("speakToggle").disabled = true;
+    $("ttsStatus").textContent = "Reading aloud is not available in this browser.";
+  }
+  function speak(text) {
+    if (!canSpeak || !$("speakToggle").checked) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text.replace(/…/g, ""));
+    u.lang = "en-US";
+    window.speechSynthesis.speak(u);
+  }
+
+  // ---------- live captions (speech recognition) ----------
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var listenBtn = $("listenBtn"), status = $("speechStatus");
+  var rec, listening = false, stopping = false, restartAvailable = false;
+
+  if (!SR) {
+    listenBtn.disabled = true;
+    listenBtn.textContent = "Live captions not available";
+    status.textContent = "This browser can't turn speech into text. Use the phrase buttons or type instead.";
+  } else {
+    rec = new SR();
+    rec.lang = "en-US";
+    rec.continuous = true;
+    rec.interimResults = true;
+
+    rec.onstart = function () {
+      if (listening) status.textContent = "Listening. Speak normally; words appear above.";
+    };
+    rec.onresult = function (e) {
+      if (!listening && !stopping) return;
+      var partial = "";
+      for (var i = 0; i < e.results.length; i++) {
+        var r = e.results[i];
+        if (!r.isFinal) {
+          partial += r[0].transcript;
+        } else if (i >= e.resultIndex) {
+          show(r[0].transcript, "owner");
+          if (r[0].transcript.trim()) restartAvailable = true;
+        }
+      }
+      if (listening) interim.textContent = partial ? "Staff is talking… " + partial : "";
+    };
+    rec.onerror = function (e) {
+      if (!listening) return;
+      if (e.error === "no-speech" && restartAvailable) {
+        status.textContent = "Didn't hear anything yet. Trying again…";
+        return;
+      }
+      listening = false;
+      listenBtn.disabled = true;
+      interim.textContent = "";
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        status.textContent = "Live captions are blocked. Check your microphone permissions, or type instead.";
+      } else if (e.error === "no-speech") {
+        status.textContent = "Didn't hear anything. Tap to try again, or type instead.";
+      } else if (e.error === "network") {
+        status.textContent = "Live captions lost their connection. Tap to try again, or type instead.";
+      } else {
+        status.textContent = "Captions stopped (" + e.error + "). Tap to try again.";
+      }
+    };
+    // Retry once before requiring another tap if no new caption comes through.
+    rec.onend = function () {
+      if (listening && restartAvailable) {
+        restartAvailable = false;
+        interim.textContent = "";
+        startListening();
+        return;
+      }
+      if (listening) status.textContent = "Captions ended. Tap to try again, or type instead.";
+      if (stopping) status.textContent = "";
+      resetListening();
+    };
+
+    listenBtn.addEventListener("click", function () {
+      if (listening) {
+        stopListening();
+      } else {
+        restartAvailable = true;
+        startListening();
+      }
+    });
+  }
+
+  function startListening() {
+    try {
+      rec.start();
+    } catch (err) {
+      resetListening();
+      status.textContent = "Couldn't start live captions. Tap to try again, or type instead.";
+      return;
+    }
+    listening = true;
+    listenBtn.classList.add("on");
+    listenBtn.textContent = "Stop live captions";
+    status.textContent = "Starting live captions…";
+  }
+  function stopListening() {
+    listening = false;
+    stopping = true;
+    listenBtn.disabled = true;
+    interim.textContent = "";
+    status.textContent = "Stopping live captions…";
+    try {
+      rec.stop();
+    } catch (err) {
+      resetListening();
+      status.textContent = "";
+    }
+  }
+
+  function resetListening() {
+    listening = false;
+    stopping = false;
+    listenBtn.disabled = false;
+    listenBtn.classList.remove("on");
+    listenBtn.textContent = "Start live captions";
+    interim.textContent = "";
+  }
+})();
+</script>
+<script type="module">
+// Sign camera (beta): live hand tracking + recognition of signs the user teaches it.
+// Hand tracking: Google MediaPipe Hand Landmarker, running on this device.
+// No video or images leave the device. Taught signs are saved in this browser only.
+const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+let FilesetResolver, HandLandmarker, PoseLandmarker, FaceLandmarker, DrawingUtils;   // loaded when the camera starts
+
+const $ = (id) => document.getElementById(id);
+const video = $("cam"), canvas = $("camOverlay"), ctx = canvas.getContext("2d");
+const camStatus = $("camStatus"), guess = $("signGuess"), sentenceEl = $("signSentence");
+const STORE = "counterTalkSigns.v1";
+
+let landmarker = null, stream = null, running = false, facing = "user";
+let samples = loadSamples();
+let recording = null;          // { word, until, count }
+let lastLabel = null, streak = 0, lastEmit = { word: null, t: 0 };
+let words = [];
+
+const STABLE_FRAMES = 10;      // same guess this many frames in a row before it counts
+const MATCH_LIMIT = 0.45;      // how close a hand shape must be to a taught one (palm-length units)
+
+function loadSamples() {
+  try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) { return []; }
+}
+function saveSamples() {
+  try { localStorage.setItem(STORE, JSON.stringify(samples)); }
+  catch (e) { camStatus.textContent = "Could not save taught signs in this browser."; }
+}
+
+// Turn 21 hand points into a shape that ignores where the hand is and how far away it is.
+function features(lm) {
+  const w = lm[0], m = lm[9];
+  const scale = Math.hypot(m.x - w.x, m.y - w.y, m.z - w.z) || 1;
+  const v = [];
+  for (const p of lm) v.push((p.x - w.x) / scale, (p.y - w.y) / scale, (p.z - w.z) / scale);
+  return v;
+}
+function distance(a, b) {
+  let s = 0;
+  for (let i = 0; i < a.length; i += 3) s += Math.hypot(a[i] - b[i], a[i + 1] - b[i + 1], a[i + 2] - b[i + 2]);
+  return s / (a.length / 3);
+}
+function classify(vec) {
+  if (!samples.length) return null;
+  const near = samples.map((s) => ({ w: s.w, d: distance(vec, s.v) }))
+    .sort((x, y) => x.d - y.d).slice(0, 5);
+  if (near[0].d > MATCH_LIMIT) return null;
+  const votes = {};
+  near.forEach((n) => { if (n.d <= MATCH_LIMIT) votes[n.w] = (votes[n.w] || 0) + 1; });
+  const best = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+  return best && best[1] >= 3 ? best[0] : null;
+}
+
+// Three trackers run together on this device: hands, body/arms, and face/eyes.
+let poser = null, facer = null;
+const MODELS = "https://storage.googleapis.com/mediapipe-models/";
+async function make(Task, files, path, extra) {
+  const opts = (delegate) => Object.assign({ baseOptions: { modelAssetPath: MODELS + path, delegate }, runningMode: "VIDEO" }, extra);
+  try { return await Task.createFromOptions(files, opts("GPU")); }
+  catch (e) { return await Task.createFromOptions(files, opts("CPU")); }
+}
+async function loadModel() {
+  if (landmarker) return landmarker;
+  camStatus.textContent = "Loading hand, body and face tracking (first time takes a few seconds)…";
+  ({ FilesetResolver, HandLandmarker, PoseLandmarker, FaceLandmarker, DrawingUtils } = await import(MP + "/vision_bundle.mjs"));
+  const files = await FilesetResolver.forVisionTasks(MP + "/wasm");
+  landmarker = await make(HandLandmarker, files, "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", { numHands: 2 });
+  // Body and face are extras: if one fails to load, hands still work.
+  [poser, facer] = await Promise.all([
+    make(PoseLandmarker, files, "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", { numPoses: 1 }).catch(() => null),
+    make(FaceLandmarker, files, "face_landmarker/face_landmarker/float16/1/face_landmarker.task", { numFaces: 1, outputFaceBlendshapes: true }).catch(() => null)
+  ]);
+  return landmarker;
+}
+
+let starting = false, teachTimer = null;
+async function startCamera() {
+  if (starting || running) return;
+  starting = true;
+  try { await openCamera(); } finally { starting = false; }
+}
+async function openCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    camStatus.textContent = "This browser can't use the camera here. Open the page over https (for example GitHub Pages).";
+    return;
+  }
+  try {
+    await loadModel();
+  } catch (e) {
+    camStatus.textContent = "Hand tracking could not load. It needs an internet connection the first time.";
+    return;
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
+  } catch (e) {
+    camStatus.textContent = "Camera is blocked or missing. Allow the camera for this page.";
+    return;
+  }
+  video.srcObject = stream;
+  video.classList.toggle("mirror", facing === "user");
+  canvas.classList.toggle("mirror", facing === "user");
+  try { await video.play(); }
+  catch (e) { stopCamera(); camStatus.textContent = "The camera opened but the video would not play. Tap Start again."; return; }
+  running = true;
+  $("camBtn").textContent = "Stop camera"; $("camBtn").classList.add("on");
+  $("camBox").classList.add("live");
+  camStatus.textContent = "Tracking " + ["hands", poser && "arms and body", facer && "face and eyes"].filter(Boolean).join(", ") + "." +
+    (samples.length ? " Watching for signs you taught it." : "");
+  requestAnimationFrame(loop);
+}
+function stopCamera() {
+  running = false;
+  if (teachTimer) { clearInterval(teachTimer); teachTimer = null; }
+  recording = null;
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  stream = null;
+  video.srcObject = null;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  $("camBtn").textContent = "Start camera"; $("camBtn").classList.remove("on");
+  $("camBox").classList.remove("live");
+  guess.textContent = "";
+  camStatus.textContent = "Camera off.";
+}
+
+const layers = { hands: true, body: true, face: true };
+document.querySelectorAll("[data-layer]").forEach((btn) => btn.addEventListener("click", () => {
+  const k = btn.dataset.layer; layers[k] = !layers[k];
+  btn.setAttribute("aria-pressed", layers[k] ? "true" : "false");
+}));
+
+const C = { hand: "#5fbf9f", joint: "#ffffff", body: "#e0a458", mesh: "rgba(255,255,255,0.14)", feature: "rgba(255,255,255,0.7)", iris: "#7dd3fc" };
+let lastTime = -1, lastReadout = 0, frames = 0, fpsT = performance.now(), fps = 0;
+function loop() {
+  if (!running) return;
+  if (video.readyState >= 2 && video.currentTime !== lastTime) {
+    lastTime = video.currentTime;
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    const now = performance.now();
+    const hands = landmarker.detectForVideo(video, now);
+    const pose = poser && layers.body ? poser.detectForVideo(video, now) : null;
+    const face = facer && layers.face ? facer.detectForVideo(video, now) : null;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const draw = new DrawingUtils(ctx);
+    const body = pose && pose.landmarks && pose.landmarks[0];
+    const mesh = face && face.faceLandmarks && face.faceLandmarks[0];
+    if (body) {
+      // Arms and shoulders only: the parts signing uses. Skip legs and face points (the face tracker covers those).
+      const ARMS = PoseLandmarker.POSE_CONNECTIONS.filter((c) => c.start >= 11 && c.end >= 11 && c.start <= 24 && c.end <= 24);
+      draw.drawConnectors(body, ARMS, { color: C.body, lineWidth: 4 });
+      draw.drawLandmarks(body.filter((p, i) => i >= 11 && i <= 16), { color: C.body, fillColor: "#12110f", radius: 5, lineWidth: 2 });
+    }
+    if (mesh) {
+      draw.drawConnectors(mesh, FaceLandmarker.FACE_LANDMARKS_TESSELATION, { color: C.mesh, lineWidth: 1 });
+      [FaceLandmarker.FACE_LANDMARKS_LEFT_EYEBROW, FaceLandmarker.FACE_LANDMARKS_RIGHT_EYEBROW,
+       FaceLandmarker.FACE_LANDMARKS_LEFT_EYE, FaceLandmarker.FACE_LANDMARKS_RIGHT_EYE, FaceLandmarker.FACE_LANDMARKS_LIPS]
+        .forEach((set) => draw.drawConnectors(mesh, set, { color: C.feature, lineWidth: 2 }));
+      draw.drawConnectors(mesh, FaceLandmarker.FACE_LANDMARKS_LEFT_IRIS, { color: C.iris, lineWidth: 2 });
+      draw.drawConnectors(mesh, FaceLandmarker.FACE_LANDMARKS_RIGHT_IRIS, { color: C.iris, lineWidth: 2 });
+    }
+    const handList = (hands.landmarks || []);
+    if (layers.hands) handList.forEach((h) => {
+      draw.drawConnectors(h, HandLandmarker.HAND_CONNECTIONS, { color: C.hand, lineWidth: 4 });
+      draw.drawLandmarks(h, { color: C.joint, radius: 3 });
+    });
+    if (handList[0]) handleHand(features(handList[0]));
+    else { streak = 0; lastLabel = null; guess.textContent = recording ? "Show your hand…" : ""; }
+
+    frames++;
+    if (now - fpsT > 1000) { fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
+    if (now - lastReadout > 150) { lastReadout = now; readout(hands, body, mesh, face); }
+  }
+  if (recording && performance.now() > recording.until) finishRecording();
+  requestAnimationFrame(loop);
+}
+
+// ---------- live readout: raw signals ASL uses, not a translation ----------
+function shape(face, name) {
+  const c = face && face.faceBlendshapes && face.faceBlendshapes[0];
+  if (!c) return 0;
+  const hit = c.categories.find((x) => x.categoryName === name);
+  return hit ? hit.score : 0;
+}
+function level(wrist, body) {
+  // Where a hand is in the signing space, measured against the body.
+  const nose = body[0], sy = (body[11].y + body[12].y) / 2, width = Math.abs(body[11].x - body[12].x) || 0.2;
+  if (wrist.y < (nose.y + sy) / 2) return "face";
+  if (wrist.y < sy + width * 1.1) return "chest";
+  return "low";
+}
+function elbowAngle(a, b, c) {
+  const v1 = [a.x - b.x, a.y - b.y], v2 = [c.x - b.x, c.y - b.y];
+  const cos = (v1[0] * v2[0] + v1[1] * v2[1]) / ((Math.hypot(...v1) * Math.hypot(...v2)) || 1);
+  return Math.round(Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI);
+}
+function setR(id, text) { const el = $(id); if (el && el.textContent !== text) el.textContent = text; }
+function readout(hands, body, mesh, face) {
+  const n = (hands.landmarks || []).length;
+  const sides = (hands.handednesses || hands.handedness || []).map((h) => h[0] && h[0].categoryName).filter(Boolean);
+  setR("rHands", n ? n + (n === 1 ? " hand" : " hands") + (sides.length ? " (" + sides.join(", ").toLowerCase() + ")" : "") : "none");
+  if (body) {
+    const right = level(body[16], body), left = level(body[15], body);
+    setR("rSpace", "R " + right + " · L " + left);
+    setR("rArms", "elbows " + elbowAngle(body[12], body[14], body[16]) + "° / " + elbowAngle(body[11], body[13], body[15]) + "°");
+  } else { setR("rSpace", layers.body ? "no body seen" : "off"); setR("rArms", layers.body ? "–" : "off"); }
+  if (mesh) {
+    const up = Math.max(shape(face, "browInnerUp"), (shape(face, "browOuterUpLeft") + shape(face, "browOuterUpRight")) / 2);
+    const down = (shape(face, "browDownLeft") + shape(face, "browDownRight")) / 2;
+    setR("rBrows", up > 0.4 ? "raised" : down > 0.35 ? "furrowed" : "neutral");
+    const jaw = shape(face, "jawOpen"), puff = shape(face, "cheekPuff"), pucker = shape(face, "mouthPucker");
+    setR("rMouth", puff > 0.4 ? "cheeks puffed" : pucker > 0.5 ? "pursed" : jaw > 0.3 ? "open" : "closed");
+    // Gaze: where each iris sits between the eye corners.
+    const r1 = (mesh[468].x - mesh[33].x) / ((mesh[133].x - mesh[33].x) || 1);
+    const r2 = (mesh[473].x - mesh[362].x) / ((mesh[263].x - mesh[362].x) || 1);
+    const g = (r1 + r2) / 2;
+    setR("rGaze", g < 0.42 ? "to their right" : g > 0.58 ? "to their left" : "center");
+    const roll = Math.round(Math.atan2(mesh[263].y - mesh[33].y, mesh[263].x - mesh[33].x) * 180 / Math.PI);
+    setR("rHead", Math.abs(roll) < 8 ? "level" : "tilted " + Math.abs(roll) + "° to their " + (roll > 0 ? "left" : "right"));
+  } else { ["rBrows", "rMouth", "rGaze", "rHead"].forEach((id) => setR(id, layers.face ? "no face seen" : "off")); }
+  setR("rFps", fps + " fps");
+}
+
+function handleHand(vec) {
+  if (recording) {
+    samples.push({ w: recording.word, v: vec.map((n) => Math.round(n * 1000) / 1000) });
+    recording.count++;
+    guess.textContent = "Learning \"" + recording.word + "\"… " + recording.count;
+    return;
+  }
+  const label = classify(vec);
+  if (label && label === lastLabel) streak++; else { streak = label ? 1 : 0; lastLabel = label; }
+  guess.textContent = label ? label + (streak < STABLE_FRAMES ? " ?" : "") : "…";
+  const now = performance.now();
+  if (label && streak === STABLE_FRAMES && !(lastEmit.word === label && now - lastEmit.t < 2500)) {
+    lastEmit = { word: label, t: now };
+    words.push(label);
+    sentenceEl.textContent = words.join(" ");
+    window.CounterTalk.show(words.join(" "), "customer", "signed", label);
+  }
+}
+
+// ---------- teaching ----------
+function startRecording() {
+  const word = $("teachWord").value.trim();
+  if (!word) { camStatus.textContent = "Type the word first, then hold the sign."; $("teachWord").focus(); return; }
+  if (!running) { camStatus.textContent = "Start the camera first."; return; }
+  if (teachTimer || recording) return;
+  let n = 3;
+  camStatus.textContent = "Get ready… " + n;
+  teachTimer = setInterval(() => {
+    n--;
+    if (n > 0) { camStatus.textContent = "Get ready… " + n; return; }
+    clearInterval(teachTimer); teachTimer = null;
+    recording = { word, until: performance.now() + 2500, count: 0 };
+    camStatus.textContent = "Hold the sign for \"" + word + "\" and move it a little.";
+  }, 700);
+}
+function finishRecording() {
+  const r = recording; recording = null;
+  saveSamples();
+  renderTaught();
+  camStatus.textContent = r.count
+    ? "Learned \"" + r.word + "\" from " + r.count + " frames. Teach it 2–3 times from different angles for better results."
+    : "No hand was seen, so nothing was learned. Try again.";
+  $("teachWord").value = "";
+}
+function renderTaught() {
+  const counts = {};
+  samples.forEach((s) => { counts[s.w] = (counts[s.w] || 0) + 1; });
+  const list = $("taughtList");
+  list.textContent = "";
+  const names = Object.keys(counts);
+  if (!names.length) { list.textContent = "No signs taught yet."; return; }
+  names.forEach((w) => {
+    const chip = document.createElement("button");
+    chip.className = "chip";
+    chip.title = "Forget this sign";
+    chip.textContent = w + " ✕";
+    chip.addEventListener("click", () => {
+      samples = samples.filter((s) => s.w !== w);
+      saveSamples(); renderTaught();
+    });
+    list.appendChild(chip);
+  });
+}
+
+$("camBtn").addEventListener("click", () => (running ? stopCamera() : startCamera()));
+$("flipCamBtn").addEventListener("click", () => {
+  facing = facing === "user" ? "environment" : "user";
+  $("flipCamBtn").textContent = facing === "user" ? "Use back camera" : "Use front camera";
+  if (running) { stopCamera(); startCamera(); }
+});
+$("teachBtn").addEventListener("click", startRecording);
+$("teachWord").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) startRecording(); });
+$("signClear").addEventListener("click", () => { words = []; sentenceEl.textContent = ""; });
+renderTaught();
+camStatus.textContent = "Camera off. Tap Start to turn it on.";
+</script>
+<script>
+// ---------- Text from a phone ----------
+// The iPad and the customer's phone talk directly over WebRTC (built into browsers).
+// PeerJS's free public server only helps the two devices find each other; messages go device to device.
+(function () {
+  "use strict";
+  var PEERJS = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
+  var QRLIB = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function loadScript(src) {
+    return new Promise(function (ok, fail) {
+      var s = document.createElement("script");
+      s.src = src; s.onload = ok; s.onerror = function () { fail(new Error("load " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function randomId() {
+    var a = new Uint8Array(6); crypto.getRandomValues(a);
+    return "countersign-" + Array.from(a, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  function clean(text) { return String(text || "").slice(0, 1000).trim(); }
+
+  var join = (location.hash.match(/^#join=([a-z0-9-]{8,64})$/) || [])[1];
+  if (join) phoneMode(join); else counterMode();
+
+  // ===== on the iPad at the counter =====
+  function counterMode() {
+    var btn = $("phoneBtn"), status = $("phoneStatus"), state = $("phoneState");
+    var peer = null, conns = [];
+
+    function setState(t) { state.textContent = t; }
+    function send(msg) {
+      conns.forEach(function (c) { if (c.open) c.send(msg); });
+    }
+    window.CounterTalk.relay = function (text, from) {
+      if (from === "customer") return;      // the customer already sees what they sent
+      send({ t: "msg", from: from, text: text });
+    };
+
+    btn.addEventListener("click", function () {
+      if (peer) { stop(); return; }
+      start();
+    });
+
+    function start() {
+      if (location.protocol === "file:") {
+        status.textContent = "Phones can only join when the page is on the web, for example on GitHub Pages. It can't work from a file on this computer.";
+      }
+      btn.disabled = true;
+      status.textContent = "Getting a code ready…";
+      Promise.all([loadScript(PEERJS), loadScript(QRLIB)]).then(function () {
+        var id = randomId();
+        peer = new window.Peer(id);
+        peer.on("open", function () {
+          var url = location.href.split("#")[0] + "#join=" + id;
+          var qr = window.qrcode(0, "M"); qr.addData(url); qr.make();
+          $("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+          $("joinLink").textContent = url;
+          $("qrBox").hidden = false;
+          btn.disabled = false;
+          btn.lastChild.textContent = "Stop phone link";
+          setState("waiting");
+          status.textContent = "Ask the customer to scan this with their phone camera.";
+        });
+        peer.on("connection", function (c) {
+          c.on("open", function () {
+            conns.push(c);
+            setState(conns.length === 1 ? "1 phone" : conns.length + " phones");
+            status.textContent = "Phone connected. Their messages show on the caption.";
+            $("qrBox").hidden = true;
+            c.send({ t: "hello" });
+          });
+          c.on("data", function (m) {
+            if (!m || m.t !== "msg") return;
+            var text = clean(m.text);
+            if (text) window.CounterTalk.show(text, "customer", null, null, true);
+          });
+          c.on("close", function () {
+            conns = conns.filter(function (x) { return x !== c; });
+            setState(conns.length ? conns.length + " phone" + (conns.length > 1 ? "s" : "") : "waiting");
+            if (!conns.length) { status.textContent = "Phone disconnected. Scan again to reconnect."; $("qrBox").hidden = false; }
+          });
+        });
+        peer.on("error", function (e) {
+          status.textContent = "Phone link problem (" + (e.type || "error") + "). Check the internet and try again.";
+          if (e.type !== "peer-unavailable") stop(true);
+        });
+      }).catch(function () {
+        btn.disabled = false;
+        status.textContent = "Couldn't load the phone link. It needs an internet connection.";
+      });
+    }
+    function stop(keepStatus) {
+      conns.forEach(function (c) { try { c.close(); } catch (e) {} });
+      conns = [];
+      if (peer) { try { peer.destroy(); } catch (e) {} }
+      peer = null;
+      $("qrBox").hidden = true; $("qr").innerHTML = ""; $("joinLink").textContent = "";
+      btn.disabled = false;
+      btn.lastChild.textContent = "Connect a phone";
+      setState("off");
+      if (!keepStatus) status.textContent = "";
+    }
+  }
+
+  // ===== on the customer's phone =====
+  function phoneMode(hostId) {
+    document.body.classList.add("phone-mode");
+    $("phoneApp").hidden = false;
+    var list = $("pMsgs"), stateEl = $("pState"), input = $("pInput"), conn = null;
+
+    function add(text, cls, who) {
+      var li = document.createElement("li");
+      li.className = cls;
+      if (who) { var sm = document.createElement("small"); sm.textContent = who; li.appendChild(sm); }
+      li.appendChild(document.createTextNode(text));
+      list.appendChild(li);
+      list.scrollTop = list.scrollHeight;
+    }
+    function setState(t) { stateEl.textContent = t; }
+
+    (window.CounterTalk.customerPhrases || []).forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = p;
+      b.addEventListener("click", function () {
+        if (/…$/.test(p)) { input.value = p.replace(/…$/, " "); input.focus(); }
+        else sendText(p);
+      });
+      $("pPhrases").appendChild(b);
+    });
+
+    function sendText(text) {
+      text = clean(text);
+      if (!text) return;
+      if (!conn || !conn.open) { add("Not connected yet. Your message wasn't sent.", "sys"); return; }
+      conn.send({ t: "msg", text: text });
+      add(text, "me");
+    }
+    $("pForm").addEventListener("submit", function (e) {
+      e.preventDefault(); sendText(input.value); input.value = ""; input.focus();
+    });
+
+    add("Connecting to the counter…", "sys");
+    loadScript(PEERJS).then(function () {
+      var peer = new window.Peer();
+      peer.on("open", function () {
+        conn = peer.connect(hostId, { reliable: true });
+        conn.on("open", function () {
+          setState("connected");
+          add("Connected. Type here and it shows on the counter screen.", "sys");
+        });
+        conn.on("data", function (m) {
+          if (m && m.t === "msg") add(clean(m.text), "them", m.from === "note" ? "Note" : "Staff");
+        });
+        conn.on("close", function () { setState("disconnected"); add("The counter ended the chat.", "sys"); });
+      });
+      peer.on("error", function (e) {
+        setState("not connected");
+        add(e.type === "peer-unavailable"
+          ? "This code has expired. Ask for a new one at the counter."
+          : "Couldn't connect (" + (e.type || "error") + "). This network may block it.", "sys");
+      });
+    }).catch(function () { setState("offline"); add("Couldn't load. Check your internet.", "sys"); });
+  }
+})();
+</script>
+</body>
+</html>
