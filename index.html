@@ -130,16 +130,20 @@
   label.check input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
 
   /* ---------- camera ---------- */
-  #camBox { position: relative; aspect-ratio: 4 / 3; background: #12110f; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
+  #camBox { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #12110f; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
   #camBox video, #camBox canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #camBox video { z-index: 1; visibility: hidden; }
+  #camBox.live video { visibility: visible; }
+  #camBox canvas { z-index: 2; pointer-events: none; }
   #camBox .mirror { transform: scaleX(-1); }
-  #camBox .placeholder { position: relative; color: #a8a196; font-size: 13px; text-align: center; padding: 16px 24px; display: grid; justify-items: center; gap: 12px; }
+  #camBox .placeholder { position: relative; z-index: 0; color: #a8a196; font-size: 13px; text-align: center; padding: 16px 24px; display: grid; justify-items: center; gap: 12px; }
   #camBox .placeholder svg { width: 32px; height: 32px; stroke: #6e675d; fill: none; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
-  #camBox.live .placeholder { display: none; }
-  .live-tag { position: absolute; top: 12px; left: 12px; display: none; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; background: rgba(18, 17, 15, 0.72); color: #fff; font-family: var(--mono); font-size: 12px; }
+  #camBox.live .placeholder, #camBox .placeholder[hidden] { display: none; }
+  .live-tag { position: absolute; z-index: 3; top: 12px; left: 12px; display: none; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; background: rgba(18, 17, 15, 0.72); color: #fff; font-family: var(--mono); font-size: 12px; }
   .live-tag .dot { background: #e5484d; }
   #camBox.live .live-tag { display: inline-flex; }
-  #signGuess { position: absolute; bottom: 12px; left: 12px; right: 12px; color: #fff; font-weight: 600; font-size: 20px; text-align: center; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+  #signGuess { position: absolute; z-index: 3; bottom: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 4px 10px; border-radius: 16px; background: rgba(18, 17, 15, 0.78); color: #fff; font-weight: 600; font-size: 14px; text-align: center; overflow-wrap: anywhere; }
+  #signGuess:empty { display: none; }
   .cam-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
   .cam-actions button { height: 44px; }
   #signSentence { font-weight: 500; margin-top: 12px; }
@@ -268,6 +272,7 @@
       <section class="card">
         <div class="card-h"><h2><span class="dot owner"></span>Staff</h2><span class="meta">speaks</span></div>
         <div class="listen-row"><button id="listenBtn" class="primary">Start live captions</button></div>
+        <div class="seg" role="group" aria-label="Language staff speak" style="margin-top:8px"><button id="srEn" aria-pressed="true">Speaks English</button><button id="srZh" aria-pressed="false" lang="zh-Hans">说中文</button></div>
         <div class="phrases" id="ownerPhrases"></div>
         <div class="row">
           <input id="ownerInput" placeholder="Type a reply" aria-label="Staff types a reply" enterkeyhint="send">
@@ -292,7 +297,7 @@
       <div class="card-h"><h2>Fingerspelling</h2></div>
       <p>Names, brands and words without a sign are often fingerspelled, spelled letter by letter with the hand. If a word is hard to catch, ask the customer to type it.</p>
       <p>To learn the ASL manual alphabet, see Lifeprint, a free ASL course by Dr. Bill Vicars: <a href="https://www.lifeprint.com/asl101/fingerspelling/" target="_blank" rel="noopener">lifeprint.com fingerspelling lessons</a></p>
-      <p class="note">This prototype does not translate ASL yet. The teach-a-sign experiment only matches hand shapes someone taught it on this device.</p>
+      <p class="note">The camera reads fingerspelled letters and a few common signs. It's an early version and can make mistakes.</p>
     </section>
   </div>
 
@@ -300,13 +305,13 @@
     <section class="card camcard" aria-label="Signing customer camera">
       <div class="card-h"><h2>Signing customer</h2><span class="meta">prototype</span></div>
       <div id="camBox">
+        <div class="placeholder" id="camPlaceholder">
+          <svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span>The customer appears here, with hand, arm and face tracking. Video stays on this device.</span>
+        </div>
         <video id="cam" playsinline muted></video>
         <canvas id="camOverlay"></canvas>
         <span class="live-tag"><span class="dot"></span>live</span>
-        <div class="placeholder">
-          <svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-          <span>The customer appears here, with hand, arm and face tracking.<br>Video stays on this device.</span>
-        </div>
         <div id="signGuess" aria-live="polite"></div>
       </div>
       <div class="cam-actions">
@@ -317,7 +322,9 @@
         <button class="chip" data-layer="hands" aria-pressed="true">Hands</button>
         <button class="chip" data-layer="body" aria-pressed="true">Arms and body</button>
         <button class="chip" data-layer="face" aria-pressed="true">Face and eyes</button>
+        <button class="chip" data-layer="builtIn" aria-pressed="true">Built-in shapes</button>
       </div>
+      <p class="note" style="margin-top:8px">Reads 23 signs and letters live: A, B, C, D, E, F, I, L, O, R, S, U, V, W, X, Y, I love you, Open hand, hello, thank you, yes, no, and please. Early version, so it can miss or misread a sign. The customer can always tap or type instead.</p>
       <dl class="readout" aria-label="Live tracking signals">
         <dt>Hands</dt><dd id="rHands">–</dd>
         <dt>Signing space</dt><dd id="rSpace">–</dd>
@@ -333,7 +340,7 @@
       <div id="signSentence" aria-label="Signs recognized so far"></div>
       <details class="teach">
         <summary>Teach a sign (experiment)</summary>
-        <p class="note">It only matches hand shapes someone taught it on this device. Real ASL recognition is the next step and is not built yet.</p>
+        <p class="note">Shapes you teach are saved in this browser and take priority over the built-in shapes. The camera matches hand shapes only.</p>
         <div class="row">
           <input id="teachWord" placeholder="Word, like thank you" aria-label="Word to teach">
           <button id="teachBtn">Teach</button>
@@ -468,6 +475,8 @@
   function updateZh(text) {
     zhEl.textContent = "";
     if (lang === "en" || !text) return;
+    // Already Chinese (for example captions of Mandarin speech): no translation line needed.
+    if (lang === "zh" && /[\u4e00-\u9fff]/.test(text)) return;
     var want = lang;
     zhEl.lang = HTML_LANG[want];
     zhEl.textContent = "…";
@@ -616,6 +625,7 @@
   if (!SR) {
     listenBtn.disabled = true;
     listenBtn.textContent = "Live captions not available";
+    $("srEn").disabled = true; $("srZh").disabled = true;
     status.textContent = "This browser can't turn speech into text. Use the phrase buttons or type instead.";
   } else {
     rec = new SR();
@@ -672,6 +682,18 @@
       resetListening();
     };
 
+    // Which language staff speak: English or Mandarin. Takes effect the next time captions start.
+    var SR_BTNS = { "en-US": $("srEn"), "zh-CN": $("srZh") };
+    Object.keys(SR_BTNS).forEach(function (code) {
+      SR_BTNS[code].addEventListener("click", function () {
+        if (rec.lang === code) return;
+        rec.lang = code;
+        Object.keys(SR_BTNS).forEach(function (k) { SR_BTNS[k].setAttribute("aria-pressed", k === code ? "true" : "false"); });
+        if (listening) { stopListening(); }
+        status.textContent = code === "zh-CN" ? "Captions will listen for Mandarin. Tap Start live captions." : "Captions will listen for English. Tap Start live captions.";
+      });
+    });
+
     listenBtn.addEventListener("click", function () {
       if (listening) {
         stopListening();
@@ -720,7 +742,7 @@
 })();
 </script>
 <script type="module">
-// Sign camera (beta): live hand tracking + recognition of signs the user teaches it.
+// Sign camera (beta): live hand tracking, built-in shapes and taught signs.
 // Hand tracking: Google MediaPipe Hand Landmarker, running on this device.
 // No video or images leave the device. Taught signs are saved in this browser only.
 const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
@@ -728,14 +750,18 @@ let FilesetResolver, HandLandmarker, PoseLandmarker, FaceLandmarker, DrawingUtil
 
 const $ = (id) => document.getElementById(id);
 const video = $("cam"), canvas = $("camOverlay"), ctx = canvas.getContext("2d");
+const camBox = $("camBox"), placeholder = $("camPlaceholder");
+const placeholderText = placeholder.querySelector("span"), idlePlaceholder = placeholderText.textContent;
 const camStatus = $("camStatus"), guess = $("signGuess"), sentenceEl = $("signSentence");
 const STORE = "counterTalkSigns.v1";
 
 let landmarker = null, stream = null, running = false, facing = "user";
 let samples = loadSamples();
 let recording = null;          // { word, until, count }
-let lastLabel = null, streak = 0, lastEmit = { word: null, t: 0 };
+let lastLabel = null, streak = 0, streakStart = 0, heldShape = null;
+let lastTaughtEmit = { word: null, t: 0 }, lastLetterSeen = -Infinity;
 let words = [];
+let motionHistory = [], lastMotion = -Infinity, activeHand = null;
 
 const STABLE_FRAMES = 10;      // same guess this many frames in a row before it counts
 const MATCH_LIMIT = 0.45;      // how close a hand shape must be to a taught one (palm-length units)
@@ -772,6 +798,226 @@ function classify(vec) {
   return best && best[1] >= 3 ? best[0] : null;
 }
 
+// Angles and palm-relative distances work for either hand and any camera mirror.
+function handShape(lm) {
+  if (lm?.length !== 21) return null;
+  const vector = (a, b) => [lm[b].x - lm[a].x, lm[b].y - lm[a].y, lm[b].z - lm[a].z];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const length = (v) => Math.hypot(...v);
+  const cosine = (a, b) => dot(a, b) / (length(a) * length(b));
+  const palm = length(vector(0, 9));
+  if (!(palm > 0)) return null;
+  const distance = (a, b) => length(vector(a, b)) / palm;
+  const joint = (a, b, c) => cosine(vector(b, a), vector(b, c));
+
+  const bends = [5, 9, 13, 17].map((base) => {
+    const pip = joint(base, base + 1, base + 2);
+    const dip = joint(base + 1, base + 2, base + 3);
+    const reach = distance(0, base + 3) - distance(0, base + 1);
+    const state = pip < -0.82 && dip < -0.80 && reach > 0.18 ? "E" :
+      (pip > -0.55 || dip > -0.55) && reach < 0.12 ? "C" : "?";
+    return { pip, dip, reach, state };
+  });
+  return { vector, dot, cosine, length, palm, distance, joint, bends,
+    fingers: bends.map((bend) => bend.state).join("") };
+}
+
+function classifyBuiltIn(lm, shape = handShape(lm)) {
+  if (!shape) return null;
+  const { vector, dot, cosine, length, palm, distance, joint, bends, fingers } = shape;
+  const across = vector(17, 5);
+  const thumbSide = dot(vector(5, 4), across) / (length(across) * palm);
+  const thumbOut = thumbSide > 0.35 && distance(2, 4) > 0.45 && joint(2, 3, 4) < -0.80;
+  const thumbFolded = thumbSide < -0.04 && distance(4, 9) < 0.85;
+  const thumbAcross = cosine(vector(2, 4), across) < -0.55;
+  const spread = (a, b) => distance(a + 3, b + 3) / distance(a, b);
+  const thumbGaps = [8, 12, 16, 20].map((tip) => distance(4, tip));
+
+  switch (fingers) {
+    case "CCCC":
+      if (thumbSide >= -0.12 && thumbSide <= 0.32 && distance(4, 5) < 0.55 &&
+          cosine(vector(2, 4), vector(0, 9)) > 0.65) return "A";
+      if (thumbFolded && thumbAcross && thumbGaps.every((gap) => gap < 0.45) &&
+          [8, 12, 16, 20].every((tip) => distance(0, tip) < distance(0, tip - 2) - 0.10)) return "E";
+      if (thumbFolded && cosine(vector(3, 4), across) < -0.55 && distance(4, 6) < 0.42 && distance(4, 10) < 0.48 &&
+          Math.min(thumbGaps[0], thumbGaps[1]) > 0.48) return "S";
+      break;
+    case "ECCE":
+      if (thumbOut) return "I love you";
+      break;
+    case "CCCE":
+      if (thumbOut) return "Y";
+      if (thumbFolded) return "I";
+      break;
+    case "ECCC":
+      if (thumbOut && Math.abs(cosine(vector(2, 4), vector(5, 8))) < 0.35) return "L";
+      if (distance(4, 12) < 0.23 && distance(4, 16) < 0.32 && distance(4, 20) < 0.4) return "D";
+      break;
+    case "EECC": {
+      const order = dot(vector(12, 8), across) / (length(across) * palm);
+      if (thumbFolded && spread(5, 9) < 1.35 && order < -0.08) return "R";
+      if (thumbFolded && spread(5, 9) > 1.6 && order > 0) return "V";
+      if (thumbFolded && spread(5, 9) < 1.25 && cosine(vector(5, 8), vector(9, 12)) > 0.96 &&
+          order > 0) return "U";
+      break;
+    }
+    case "EEEC":
+      if (thumbFolded && spread(5, 9) > 1.3 && spread(9, 13) > 1.3) return "W";
+      break;
+    case "EEEE": {
+      const gaps = [spread(5, 9), spread(9, 13), spread(13, 17)];
+      if (thumbFolded && gaps.every((gap) => gap < 1.3)) return "B";
+      if (thumbOut && gaps.every((gap) => gap > 1.35)) return "Open hand";
+      break;
+    }
+  }
+  if (fingers.slice(1) === "EEE" && (bends[0].pip > -0.7 || bends[0].dip > -0.65) &&
+      thumbGaps[0] < 0.23 && thumbGaps.slice(1).every((gap) => gap > 0.55)) return "F";
+  if (fingers.slice(1) === "CCC" && thumbFolded && bends[0].pip > -0.55 && bends[0].dip < -0.55 &&
+      cosine(vector(5, 6), vector(0, 9)) > 0.85 && cosine(vector(5, 8), vector(0, 9)) > 0.44 &&
+      distance(8, 5) > 0.38 && thumbGaps[0] > 0.35) return "X";
+
+  // A rounded cluster of fingertips distinguishes O from a fist or an open C.
+  if (bends.every(({ pip, reach }) => pip > -0.83 && reach > -0.06) &&
+      distance(0, 4) > 0.85 && thumbGaps.every((gap) => gap < 0.35)) return "O";
+  if (bends.every(({ pip, dip, reach }) => pip > -0.9 && pip < 0.20 && dip < -0.40 && reach > 0.10) &&
+      distance(0, 4) > 0.85 && thumbGaps.every((gap) => gap > 0.40 && gap < 1.2) &&
+      cosine(vector(3, 4), vector(4, 8)) > 0.30) return "C";
+  return null;
+}
+
+// Hand and face depth have different origins. Use apparent hand size relative to
+// face width as a cue for forward motion, and use image coordinates for position.
+function motionFrame(hand, shape, label, mesh, pose, aspect, t) {
+  const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const relative = (point, origin, width) => ({
+    x: (point.x - origin.x) / width,
+    y: (point.y - origin.y) * aspect / width
+  });
+  const center = midpoint(hand[0], hand[9]);
+  const fingertips = midpoint(hand[8], hand[12]);
+  let face = null, chest = null;
+  if (mesh?.[454] && mesh[234] && mesh[10] && mesh[152] && mesh[13] && mesh[127] && mesh[356]) {
+    const width = Math.abs(mesh[454].x - mesh[234].x);
+    if (width > 0.025) {
+      const palmSize = Math.hypot(hand[9].x - hand[0].x, (hand[9].y - hand[0].y) * aspect,
+        hand[17].x - hand[5].x, (hand[17].y - hand[5].y) * aspect);
+      face = {
+        ...relative(fingertips, midpoint(mesh[234], mesh[454]), width),
+        forehead: Math.min(...[10, 127, 356].map((i) => {
+          const p = relative(fingertips, mesh[i], width);
+          return Math.hypot(p.x, p.y);
+        })),
+        mouth: relative(fingertips, midpoint(mesh[13], mesh[152]), width),
+        wrist: relative(hand[0], mesh[152], width),
+        size: palmSize / width
+      };
+    }
+  }
+  const left = pose?.[11], right = pose?.[12];
+  if (left && right && (left.visibility ?? 1) >= 0.6 && (right.visibility ?? 1) >= 0.6) {
+    const width = Math.abs(left.x - right.x);
+    if (width > 0.05) {
+      const shoulders = midpoint(left, right);
+      const origin = { x: shoulders.x, y: shoulders.y + 0.35 * width / aspect };
+      chest = { ...relative(center, origin, width), wrist: relative(hand[0], shoulders, width) };
+    }
+  }
+  const { distance, fingers } = shape;
+  const grip = fingers.endsWith("CC") ? {
+    open: fingers.startsWith("EE") && Math.min(distance(4, 8), distance(4, 12)) > 0.60,
+    closed: Math.max(distance(4, 8), distance(4, 12)) < 0.24
+  } : null;
+  return { t, label, face, chest, grip, flat: label === "B" || label === "Open hand" };
+}
+
+function classifyMotion(history) {
+  const end = history[history.length - 1];
+  if (!end) return null;
+  // Only use the continuous tail of a gesture, within the current 1.2-second window.
+  const tail = (matches) => {
+    let i = history.length;
+    while (i > 0 && end.t - history[i - 1].t <= 1200 && matches(history[i - 1]) &&
+        (i === history.length || history[i].t - history[i - 1].t <= 250)) i--;
+    return history.slice(i);
+  };
+  const facePath = tail((frame) => frame.flat && frame.face);
+  if (facePath.length >= 4) {
+    const finish = end.face;
+    for (const frame of facePath) {
+      if (end.t - frame.t < 180) break;
+      const start = frame.face;
+      const away = Math.abs(finish.x) - Math.abs(start.x);
+      if (start.forehead < 0.30 && away > 0.42 && Math.abs(finish.x) > 0.68 &&
+          start.x * finish.x > -0.08 && Math.abs(finish.y - start.y) < 0.42) return "hello";
+      if (Math.hypot(start.mouth.x, start.mouth.y) < 0.30 && finish.mouth.y > 0.55 &&
+          finish.mouth.y - start.mouth.y > 0.40 && Math.abs(finish.x - start.x) < 0.48 &&
+          finish.size > start.size * 1.12) return "thank you";
+    }
+  }
+
+  const onBody = end.chest !== null;
+  const wrist = (frame) => onBody ? frame.chest?.wrist : frame.face?.wrist;
+  const fistPath = tail((frame) => {
+    const p = wrist(frame);
+    return (frame.label === "A" || frame.label === "S") && p &&
+      Math.abs(p.x) < (onBody ? 0.95 : 1.45) && p.y > -0.12 && p.y < (onBody ? 0.95 : 1.75);
+  });
+  if (fistPath.length >= 5 && end.t - fistPath[0].t >= 360) {
+    const threshold = onBody ? 0.13 : 0.22;
+    const first = wrist(fistPath[0]);
+    let extreme = first.y, direction = 0, strokes = 0;
+    for (const frame of fistPath) {
+      const p = wrist(frame);
+      if (Math.abs(p.x - first.x) > threshold * 1.6) break;
+      const delta = p.y - extreme;
+      if (direction && delta * direction > 0) extreme = p.y;
+      else if (Math.abs(delta) >= threshold) {
+        direction = Math.sign(delta);
+        extreme = p.y;
+        if (++strokes >= 4) return "yes";
+      }
+    }
+  }
+
+  const gripPath = tail((frame) => frame.grip);
+  if (end.grip?.closed && gripPath.length >= 4 && end.t - gripPath[0].t >= 220) {
+    let open = false, snaps = 0;
+    for (const { grip } of gripPath) {
+      if (grip.open) open = true;
+      if (open && grip.closed) { open = false; snaps++; }
+    }
+    if (snaps >= 2) return "no";
+  }
+
+  const chestPath = tail((frame) => frame.flat && frame.chest &&
+    Math.abs(frame.chest.x) < 0.42 && Math.abs(frame.chest.y) < 0.40);
+  if (chestPath.length >= 8 && end.t - chestPath[0].t >= 420 && makesChestCircle(chestPath)) return "please";
+  return null;
+}
+
+function makesChestCircle(path) {
+  const xs = path.map(({ chest }) => chest.x), ys = path.map(({ chest }) => chest.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const rx = (maxX - minX) / 2, ry = (maxY - minY) / 2;
+  if (Math.min(rx, ry) < 0.09 || Math.max(rx, ry) > 0.26 || Math.max(rx, ry) / Math.min(rx, ry) > 1.8) return false;
+  const cx = minX + rx, cy = minY + ry;
+  let previous, positive = 0, negative = 0;
+  for (const { chest } of path) {
+    const x = (chest.x - cx) / rx, y = (chest.y - cy) / ry;
+    if (Math.hypot(x, y) < 0.55) return false;
+    const angle = Math.atan2(y, x);
+    if (previous !== undefined) {
+      const delta = Math.atan2(Math.sin(angle - previous), Math.cos(angle - previous));
+      if (Math.abs(delta) > Math.PI / 2) return false;
+      positive += Math.max(delta, 0);
+      negative += Math.max(-delta, 0);
+    }
+    previous = angle;
+  }
+  return Math.max(positive, negative) >= Math.PI * 1.8 && Math.min(positive, negative) < 0.65;
+}
+
 // Three trackers run together on this device: hands, body/arms, and face/eyes.
 let poser = null, facer = null;
 const MODELS = "https://storage.googleapis.com/mediapipe-models/";
@@ -798,8 +1044,17 @@ let starting = false, teachTimer = null;
 async function startCamera() {
   if (starting || running) return;
   starting = true;
-  try { await openCamera(); } finally { starting = false; }
+  placeholderText.textContent = "Starting camera…";
+  try { await openCamera(); } finally {
+    starting = false;
+    placeholderText.textContent = idlePlaceholder;
+  }
 }
+function showCamera() {
+  placeholder.hidden = true;
+  camBox.classList.add("live");
+}
+video.addEventListener("playing", () => { if (video.srcObject) showCamera(); });
 async function openCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     camStatus.textContent = "This browser can't use the camera here. Open the page over https (for example GitHub Pages).";
@@ -823,8 +1078,8 @@ async function openCamera() {
   try { await video.play(); }
   catch (e) { stopCamera(); camStatus.textContent = "The camera opened but the video would not play. Tap Start again."; return; }
   running = true;
+  showCamera();
   $("camBtn").textContent = "Stop camera"; $("camBtn").classList.add("on");
-  $("camBox").classList.add("live");
   camStatus.textContent = "Tracking " + ["hands", poser && "arms and body", facer && "face and eyes"].filter(Boolean).join(", ") + "." +
     (samples.length ? " Watching for signs you taught it." : "");
   requestAnimationFrame(loop);
@@ -838,12 +1093,21 @@ function stopCamera() {
   video.srcObject = null;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   $("camBtn").textContent = "Start camera"; $("camBtn").classList.remove("on");
-  $("camBox").classList.remove("live");
+  camBox.classList.remove("live");
+  placeholder.hidden = false;
+  placeholderText.textContent = idlePlaceholder;
+  lastTime = -1;
+  lastLabel = heldShape = null;
+  streak = 0;
+  lastLetterSeen = -Infinity;
+  motionHistory = [];
+  lastMotion = -Infinity;
+  activeHand = null;
   guess.textContent = "";
   camStatus.textContent = "Camera off.";
 }
 
-const layers = { hands: true, body: true, face: true };
+const layers = { hands: true, body: true, face: true, builtIn: true };
 document.querySelectorAll("[data-layer]").forEach((btn) => btn.addEventListener("click", () => {
   const k = btn.dataset.layer; layers[k] = !layers[k];
   btn.setAttribute("aria-pressed", layers[k] ? "true" : "false");
@@ -883,8 +1147,14 @@ function loop() {
       draw.drawConnectors(h, HandLandmarker.HAND_CONNECTIONS, { color: C.hand, lineWidth: 4 });
       draw.drawLandmarks(h, { color: C.joint, radius: 3 });
     });
-    if (handList[0]) handleHand(features(handList[0]));
-    else { streak = 0; lastLabel = null; guess.textContent = recording ? "Show your hand…" : ""; }
+    // Follow the same hand when MediaPipe changes the order of two detections.
+    const sides = hands.handednesses || hands.handedness || [];
+    const tracked = activeHand === null ? -1 : sides.findIndex((side) => side[0]?.categoryName === activeHand);
+    const index = tracked < 0 ? 0 : tracked;
+    const side = sides[index]?.[0]?.categoryName ?? null;
+    if (!handList[index] || side !== activeHand || (side === null && handList.length > 1)) motionHistory = [];
+    activeHand = side;
+    handleHand(handList[index], hands.worldLandmarks?.[index], mesh, body, now);
 
     frames++;
     if (now - fpsT > 1000) { fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
@@ -940,23 +1210,68 @@ function readout(hands, body, mesh, face) {
   setR("rFps", fps + " fps");
 }
 
-function handleHand(vec) {
+function emitSign(label, joinLetter) {
+  if (joinLetter) words[words.length - 1] += label;
+  else words.push(label);
+  sentenceEl.textContent = words.join(" ");
+  window.CounterTalk.show(sentenceEl.textContent, "customer", "signed", label);
+}
+
+function handleHand(landmarks, worldLandmarks, mesh, body, now) {
+  const vec = landmarks && features(landmarks);
   if (recording) {
-    samples.push({ w: recording.word, v: vec.map((n) => Math.round(n * 1000) / 1000) });
-    recording.count++;
-    guess.textContent = "Learning \"" + recording.word + "\"… " + recording.count;
+    motionHistory = [];
+    if (vec) {
+      samples.push({ w: recording.word, v: vec.map((n) => Math.round(n * 1000) / 1000) });
+      recording.count++;
+    }
+    setR("signGuess", vec ? "Learning \"" + recording.word + "\"… " + recording.count : "Show your hand…");
     return;
   }
-  const label = classify(vec);
-  if (label && label === lastLabel) streak++; else { streak = label ? 1 : 0; lastLabel = label; }
-  guess.textContent = label ? label + (streak < STABLE_FRAMES ? " ?" : "") : "…";
-  const now = performance.now();
-  if (label && streak === STABLE_FRAMES && !(lastEmit.word === label && now - lastEmit.t < 2500)) {
-    lastEmit = { word: label, t: now };
-    words.push(label);
-    sentenceEl.textContent = words.join(" ");
-    window.CounterTalk.show(words.join(" "), "customer", "signed", label);
+  // MediaPipe's world points have equal units on all axes. For image points, y uses image height.
+  const aspect = video.videoHeight / video.videoWidth;
+  const points = landmarks && layers.builtIn && (worldLandmarks || landmarks.map((p) => ({ ...p, y: p.y * aspect })));
+  const shape = handShape(points);
+  const builtIn = classifyBuiltIn(points, shape);
+  if (shape && now - lastMotion >= 1500) {
+    motionHistory = motionHistory.filter((frame) => now - frame.t <= 1200);
+    motionHistory.push(motionFrame(landmarks, shape, builtIn, mesh, body, aspect, now));
+    const motion = classifyMotion(motionHistory);
+    if (motion) {
+      motionHistory = [];
+      lastMotion = now;
+      lastLetterSeen = -Infinity;
+      lastLabel = null;
+      streak = 0;
+      heldShape = builtIn;
+      setR("signGuess", motion);
+      emitSign(motion, false);
+      return;
+    }
+  } else {
+    motionHistory = [];
   }
+  const taught = vec && classify(vec);
+  const label = taught || builtIn || null;
+  const key = taught ? "taught:" + label : label;
+  if (key === lastLabel) streak++;
+  else { lastLabel = key; streak = 1; streakStart = now; }
+  const stable = streak >= STABLE_FRAMES;
+  setR("signGuess", stable && label ? label : "");
+  if (!stable) return;
+  if (!label) { heldShape = null; return; }
+
+  const letter = !taught && /^[A-Z]$/.test(label);
+  if (streak === STABLE_FRAMES && (taught
+    ? lastTaughtEmit.word !== label || now - lastTaughtEmit.t >= 2500
+    : heldShape !== label)) {
+    if (taught) lastTaughtEmit = { word: label, t: now };
+    // Measure the pause from the last stable letter to the start of this candidate.
+    emitSign(label, letter && streakStart - lastLetterSeen < 1500);
+    if (!letter) lastLetterSeen = -Infinity;
+  }
+  heldShape = taught ? null : builtIn;
+  if (letter) lastLetterSeen = now;
 }
 
 // ---------- teaching ----------
@@ -972,11 +1287,15 @@ function startRecording() {
     if (n > 0) { camStatus.textContent = "Get ready… " + n; return; }
     clearInterval(teachTimer); teachTimer = null;
     recording = { word, until: performance.now() + 2500, count: 0 };
+    lastLabel = heldShape = null;
+    streak = 0;
+    lastLetterSeen = -Infinity;
     camStatus.textContent = "Hold the sign for \"" + word + "\" and move it a little.";
   }, 700);
 }
 function finishRecording() {
   const r = recording; recording = null;
+  guess.textContent = "";
   saveSamples();
   renderTaught();
   camStatus.textContent = r.count
@@ -1012,7 +1331,12 @@ $("flipCamBtn").addEventListener("click", () => {
 });
 $("teachBtn").addEventListener("click", startRecording);
 $("teachWord").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) startRecording(); });
-$("signClear").addEventListener("click", () => { words = []; sentenceEl.textContent = ""; });
+$("signClear").addEventListener("click", () => {
+  words = [];
+  motionHistory = [];
+  lastLetterSeen = -Infinity;
+  sentenceEl.textContent = "";
+});
 renderTaught();
 camStatus.textContent = "Camera off. Tap Start to turn it on.";
 </script>
