@@ -16,8 +16,8 @@ export const FRAMING_HINT_DELAY_MS = 1500;
 // Spanish and Chinese: written by Claude, not checked by a native speaker. UNVERIFIED.
 export const FRAMING_HINT_TEXT = {
   en: "Keep your hands in the picture",
-  es: "Mantenga las manos dentro de la imagen",   // UNVERIFIED translation
-  zh: "请让双手保持在画面内"                         // UNVERIFIED translation
+  es: "Mantenga las manos frente a la cámara",     // UNVERIFIED translation (machine check Dec 11)
+  zh: "请把手保持在画面内"                           // UNVERIFIED translation (machine check Dec 11: no 双手, one hand is enough)
 };
 
 // A hand counts as in the picture when the tracker found it and none of its points lie past an edge.
