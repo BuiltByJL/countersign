@@ -1,0 +1,78 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Whole-sign test runner</title>
+<pre id="log">starting</pre>
+<canvas id="c" style="display:none"></canvas>
+<script type="module">
+// Runs each test clip through the same three trackers and the same packing code as the app, then
+// gives the whole clip to the 250-sign reader once. Method: FROZEN.md. Served by serve.mjs.
+// ?worker=0&of=3 splits the clips between pages. ?smoke=3 does 3 clips and saves NO scores.
+import * as lib from "/src/signs/whole-signs.js";
+const q = new URLSearchParams(location.search);
+const worker = Number(q.get("worker")) || 0, of = Number(q.get("of")) || 1, smoke = Number(q.get("smoke")) || 0;
+const log = (t) => { document.getElementById("log").textContent = t; };
+const save = (name, data) => fetch("/save", { method: "POST", body: JSON.stringify({ name, data }) });
+const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";      // same as index.html
+const MODELS = "https://storage.googleapis.com/mediapipe-models/";
+try {
+  const { FilesetResolver, HandLandmarker, PoseLandmarker, FaceLandmarker } = await import(MP + "/vision_bundle.mjs");
+  const files = await FilesetResolver.forVisionTasks(MP + "/wasm");
+  const make = (T, p, extra) => T.createFromOptions(files, Object.assign({ baseOptions: { modelAssetPath: MODELS + p, delegate: "CPU" }, runningMode: "VIDEO" }, extra));
+  const hander = await make(HandLandmarker, "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", { numHands: 2 });
+  const poser = await make(PoseLandmarker, "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", { numPoses: 1 });
+  const facer = await make(FaceLandmarker, "face_landmarker/face_landmarker/float16/1/face_landmarker.task", { numFaces: 1, outputFaceBlendshapes: true });
+  const tasks = [hander, poser, facer];
+  const reader = lib.createWholeSignReader({ modelUrl: "/" + lib.MODEL_URL, labelsUrl: "/" + lib.LABELS_URL });
+  await reader.load();
+  const canvas = document.getElementById("c"), ctx = canvas.getContext("2d", { willReadFrequently: true });
+  let clock = 1000;
+
+  async function doClip(i) {
+    const t0 = performance.now();
+    const r = await fetch("/frames?i=" + i);
+    if (!r.ok) return { i, error: (await r.text()).slice(0, 200) };
+    const w = Number(r.headers.get("X-Width")), h = Number(r.headers.get("X-Height")), fps = Number(r.headers.get("X-Fps")) || 30;
+    const label = r.headers.get("X-Label"), file = decodeURIComponent(r.headers.get("X-File"));
+    const buf = new Uint8ClampedArray(await r.arrayBuffer());
+    const size = w * h * 4, n = Math.floor(buf.length / size);
+    canvas.width = w; canvas.height = h;
+    // Start each clip with fresh trackers so nothing carries over from the clip before.
+    for (const t of tasks) await t.setOptions({ runningMode: "IMAGE" });
+    for (const t of tasks) await t.setOptions({ runningMode: "VIDEO" });
+    const frames = []; let withHand = 0, withFace = 0, withBody = 0, twoHands = 0;
+    for (let f = 0; f < n; f++) {
+      ctx.putImageData(new ImageData(buf.slice(f * size, (f + 1) * size), w, h), 0, 0);
+      const now = Math.round(clock + f * 1000 / fps);
+      const hands = hander.detectForVideo(canvas, now), pose = poser.detectForVideo(canvas, now), face = facer.detectForVideo(canvas, now);
+      const handList = hands.landmarks || [], sides = hands.handednesses || hands.handedness || [];
+      const allHands = handList.map((points, k) => ({ points, label: sides[k]?.[0]?.categoryName ?? null }));   // as index.html
+      const body = (pose.landmarks && pose.landmarks[0]) || null, mesh = (face.faceLandmarks && face.faceLandmarks[0]) || null;
+      const s = lib.assignHandSides(allHands, body);
+      frames.push(lib.frameArray({ face: mesh, leftHand: s.left, rightHand: s.right, pose: body }));
+      if (s.left || s.right) withHand++; if (s.left && s.right) twoHands++; if (mesh) withFace++; if (body) withBody++;
+    }
+    clock += Math.round(n * 1000 / fps) + 1000;
+    const base = { i, file, label, w, h, fps, frames: n, withHand, twoHands, withFace, withBody };
+    if (!n) return Object.assign(base, { error: "no frames" });
+    const out = await reader.run(frames);
+    const finite = Array.from(out.scores).every(Number.isFinite);
+    const ms = Math.round(performance.now() - t0);
+    if (smoke) return Object.assign(base, { ms, finite, scoreCount: out.scores.length });       // no scores in a smoke run
+    return Object.assign(base, { ms, finite, scores: Array.from(out.scores, (x) => Math.round(x * 1000) / 1000) });
+  }
+
+  if (smoke) {
+    const rows = []; for (let i = 0; i < smoke; i++) { log("smoke " + i); rows.push(await doClip(i)); }
+    await save("wssmoke-" + worker, rows); log("smoke done");
+  } else {
+    for (;;) {
+      const st = await (await fetch("/state")).json();
+      const have = new Set(st.done);
+      const todo = []; for (let i = 0; i < st.clips; i++) if (i % of === worker && !have.has(i)) todo.push(i);
+      if (!todo.length) { if (st.finished) break; log("waiting for more clips"); await new Promise((r) => setTimeout(r, 30000)); continue; }
+      for (const i of todo) { log("clip " + i + " of " + st.clips); let row; try { row = await doClip(i); } catch (e) { row = { i, error: String(e && e.message).slice(0, 200) }; } await save("ws-" + i, row); }
+    }
+    await save("wsfinished-" + worker, { at: new Date().toISOString() }); log("finished");
+  }
+} catch (e) { log("FAILED " + (e && e.message)); await save("wsfailed-" + worker, { error: String(e && e.message), stack: String(e && e.stack).slice(0, 600) }); }
+</script>

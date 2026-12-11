@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CounterSign measurement</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; }
+  button { font: inherit; padding: 10px 16px; }
+  pre { background: #f3f1ec; padding: 12px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>CounterSign measurement</h1>
+<p>Runs the hand tracker on every test photo listed in <code>eval/data/manifest.json</code>, times it, and saves the hand points to <code>eval/out/</code>. Needs the back end started with <code>--dev</code>. Then run <code>node eval/score.mjs</code>.</p>
+<p><button id="run">Run</button> <span id="status">Idle.</span></p>
+<pre id="log"></pre>
+<script type="module">
+// Same tracker, same version and same settings as the app.
+const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+const $ = (id) => document.getElementById(id);
+const log = (line) => { $("log").textContent += line + "\n"; };
+const round = (n) => Math.round(n * 1e5) / 1e5;
+const pack = (points) => points.map((p) => [round(p.x), round(p.y), round(p.z)]);
+
+async function save(name, data) {
+  const res = await fetch("/api/dev/save-eval", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, data }) });
+  if (!res.ok) throw new Error("Could not save " + name + ": " + res.status);
+}
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("bad image " + src));
+    img.src = src;
+  });
+}
+
+async function run() {
+  $("run").disabled = true;
+  const params = new URLSearchParams(location.search);
+  const limit = Number(params.get("limit")) || Infinity;
+  const manifest = (await (await fetch(params.get("manifest") || "data/manifest.json")).json()).slice(0, limit);
+  $("status").textContent = "Loading the hand tracker…";
+  const { FilesetResolver, HandLandmarker } = await import(MP + "/vision_bundle.mjs");
+  const files = await FilesetResolver.forVisionTasks(MP + "/wasm");
+  let delegate = params.get("delegate") || "GPU", tracker;
+  const options = (d) => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: "IMAGE", numHands: 2 });
+  try { tracker = await HandLandmarker.createFromOptions(files, options(delegate)); }
+  catch (e) { delegate = "CPU"; tracker = await HandLandmarker.createFromOptions(files, options("CPU")); }
+
+  const rows = [];
+  let part = 0, pending = [];
+  for (let i = 0; i < manifest.length; i++) {
+    const item = manifest[i];
+    const row = { file: item.file, label: item.label, signer: item.signer ?? null };
+    try {
+      const img = await loadImage("data/" + item.file);
+      row.w = img.naturalWidth; row.h = img.naturalHeight;
+      if (i === 0) tracker.detect(img);                      // warm-up run, not timed
+      const t0 = performance.now();
+      const out = tracker.detect(img);
+      row.ms = Math.round((performance.now() - t0) * 100) / 100;
+      const n = (out.landmarks || []).length;
+      row.hands = n;
+      if (n) {
+        // If two hands are found, keep the one the tracker is most sure about.
+        const sides = out.handednesses || out.handedness || [];
+        let best = 0;
+        for (let k = 1; k < n; k++) if ((sides[k]?.[0]?.score ?? 0) > (sides[best]?.[0]?.score ?? 0)) best = k;
+        row.hand = pack(out.landmarks[best]);
+        row.world = out.worldLandmarks?.[best] ? pack(out.worldLandmarks[best]) : null;
+        row.side = sides[best]?.[0]?.categoryName ?? null;
+        row.score = sides[best]?.[0]?.score ?? null;
+      }
+    } catch (e) { row.error = e.message; }
+    rows.push(row); pending.push(row);
+    if (pending.length === 150 || i === manifest.length - 1) {
+      await save("landmarks-" + part++, pending);
+      pending = [];
+    }
+    if (i % 25 === 0) $("status").textContent = "Photo " + (i + 1) + " of " + manifest.length + "…";
+  }
+  const times = rows.filter((r) => r.ms !== undefined).map((r) => r.ms).sort((a, b) => a - b);
+  const at = (q) => times[Math.min(times.length - 1, Math.floor(q * times.length))];
+  const summary = {
+    when: new Date().toISOString(), photos: rows.length, parts: part, delegate,
+    tracker: "MediaPipe Hand Landmarker float16, tasks-vision 0.10.14, IMAGE mode, numHands 2",
+    userAgent: navigator.userAgent, cores: navigator.hardwareConcurrency ?? null,
+    msMedian: at(0.5), msP90: at(0.9), msMin: times[0], msMax: times[times.length - 1],
+    found: rows.filter((r) => r.hands > 0).length, errors: rows.filter((r) => r.error).length
+  };
+  await save("run-summary", summary);
+  window.evalSummary = summary;
+  $("status").textContent = "Done.";
+  log(JSON.stringify(summary, null, 2));
+}
+$("run").addEventListener("click", () => run().catch((e) => { $("status").textContent = "Failed: " + e.message; window.evalError = e.message; }));
+if (new URLSearchParams(location.search).has("auto")) $("run").click();
+</script>
+</body>
+</html>

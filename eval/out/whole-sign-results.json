@@ -1,0 +1,2067 @@
+{
+ "scoredAt": "2026-12-11T08:33:54.842Z",
+ "counter": {
+  "set": "Counter set (35 words, up to 4 clips per person)",
+  "planned": 766,
+  "ran": 766,
+  "notRun": 0,
+  "failed": 0,
+  "noHand": 0,
+  "top1": 715,
+  "top3": 761,
+  "top1Pct": "93.3%",
+  "top3Pct": "99.3%",
+  "baselinePct": "3.1%",
+  "shown": 688,
+  "shownPct": "89.8%",
+  "shownRightPct": "98.0%",
+  "signs": 35,
+  "people": [
+   {
+    "person": "66d7",
+    "n": 122,
+    "top1": 101,
+    "top3": 121
+   },
+   {
+    "person": "af36",
+    "n": 122,
+    "top1": 112,
+    "top3": 119
+   },
+   {
+    "person": "af6d",
+    "n": 140,
+    "top1": 132,
+    "top3": 139
+   },
+   {
+    "person": "616e",
+    "n": 121,
+    "top1": 116,
+    "top3": 121
+   },
+   {
+    "person": "111c",
+    "n": 137,
+    "top1": 132,
+    "top3": 137
+   },
+   {
+    "person": "a1ba",
+    "n": 124,
+    "top1": 122,
+    "top3": 124
+   }
+  ],
+  "worstSigns": [
+   {
+    "sign": "close",
+    "n": 16,
+    "top1": 10,
+    "top3": 14
+   },
+   {
+    "sign": "snack",
+    "n": 8,
+    "top1": 5,
+    "top3": 8
+   },
+   {
+    "sign": "why",
+    "n": 14,
+    "top1": 9,
+    "top3": 14
+   },
+   {
+    "sign": "have",
+    "n": 24,
+    "top1": 19,
+    "top3": 24
+   },
+   {
+    "sign": "open",
+    "n": 24,
+    "top1": 19,
+    "top3": 23
+   },
+   {
+    "sign": "wait",
+    "n": 24,
+    "top1": 19,
+    "top3": 24
+   },
+   {
+    "sign": "food",
+    "n": 24,
+    "top1": 20,
+    "top3": 24
+   },
+   {
+    "sign": "fine",
+    "n": 20,
+    "top1": 17,
+    "top3": 19
+   },
+   {
+    "sign": "finish",
+    "n": 24,
+    "top1": 21,
+    "top3": 23
+   },
+   {
+    "sign": "who",
+    "n": 24,
+    "top1": 21,
+    "top3": 24
+   }
+  ],
+  "signsAt0": 0,
+  "topMixups": [
+   [
+    "why -> sick",
+    5
+   ],
+   [
+    "have -> give",
+    4
+   ],
+   [
+    "close -> before",
+    3
+   ],
+   [
+    "food -> kiss",
+    3
+   ],
+   [
+    "wait -> mitten",
+    3
+   ],
+   [
+    "who -> bird",
+    3
+   ],
+   [
+    "bye -> donkey",
+    2
+   ],
+   [
+    "look -> TV",
+    2
+   ],
+   [
+    "open -> all",
+    2
+   ],
+   [
+    "open -> close",
+    2
+   ]
+  ],
+  "allSigns": [
+   {
+    "sign": "close",
+    "n": 16,
+    "top1": 10,
+    "top3": 14
+   },
+   {
+    "sign": "snack",
+    "n": 8,
+    "top1": 5,
+    "top3": 8
+   },
+   {
+    "sign": "why",
+    "n": 14,
+    "top1": 9,
+    "top3": 14
+   },
+   {
+    "sign": "have",
+    "n": 24,
+    "top1": 19,
+    "top3": 24
+   },
+   {
+    "sign": "open",
+    "n": 24,
+    "top1": 19,
+    "top3": 23
+   },
+   {
+    "sign": "wait",
+    "n": 24,
+    "top1": 19,
+    "top3": 24
+   },
+   {
+    "sign": "food",
+    "n": 24,
+    "top1": 20,
+    "top3": 24
+   },
+   {
+    "sign": "fine",
+    "n": 20,
+    "top1": 17,
+    "top3": 19
+   },
+   {
+    "sign": "finish",
+    "n": 24,
+    "top1": 21,
+    "top3": 23
+   },
+   {
+    "sign": "who",
+    "n": 24,
+    "top1": 21,
+    "top3": 24
+   },
+   {
+    "sign": "look",
+    "n": 20,
+    "top1": 18,
+    "top3": 20
+   },
+   {
+    "sign": "bye",
+    "n": 24,
+    "top1": 22,
+    "top3": 24
+   },
+   {
+    "sign": "pizza",
+    "n": 21,
+    "top1": 20,
+    "top3": 21
+   },
+   {
+    "sign": "hot",
+    "n": 24,
+    "top1": 23,
+    "top3": 24
+   },
+   {
+    "sign": "not",
+    "n": 24,
+    "top1": 23,
+    "top3": 24
+   },
+   {
+    "sign": "please",
+    "n": 24,
+    "top1": 23,
+    "top3": 24
+   },
+   {
+    "sign": "time",
+    "n": 24,
+    "top1": 23,
+    "top3": 24
+   },
+   {
+    "sign": "bad",
+    "n": 20,
+    "top1": 20,
+    "top3": 20
+   },
+   {
+    "sign": "can",
+    "n": 24,
+    "top1": 24,
+    "top3": 24
+   },
+   {
+    "sign": "drink",
+    "n": 24,
+    "top1": 24,
+    "top3": 24
+   },
+   {
+    "sign": "give",
+    "n": 16,
+    "top1": 16,
+    "top3": 16
+   },
+   {
+    "sign": "hello",
+    "n": 24,
+    "top1": 24,
+    "top3": 24
+   },
+   {
+    "sign": "later",
+    "n": 24,
+    "top1": 24,
+    "top3": 24
+   },
+   {
+    "sign": "like",
+    "n": 24,
+    "top1": 24,
+    "top3": 24
+   },
+   {
+    "sign": "milk",
+    "n": 24,
+    "top1": 24,
+    "top3": 24
+   },
+   {
+    "sign": "no",
+    "n": 24,
+    "top1": 24,
+    "top3": 24
+   },
+   {
+    "sign": "now",
+    "n": 24,
+    "top1": 24,
+    "top3": 24
+   },
+   {
+    "sign": "same",
+    "n": 19,
+    "top1": 19,
+    "top3": 19
+   },
+   {
+    "sign": "sick",
+    "n": 24,
+    "top1": 24,
+    "top3": 24
+   },
+   {
+    "sign": "store",
+    "n": 16,
+    "top1": 16,
+    "top3": 16
+   },
+   {
+    "sign": "thankyou",
+    "n": 24,
+    "top1": 24,
+    "top3": 24
+   },
+   {
+    "sign": "tomorrow",
+    "n": 24,
+    "top1": 24,
+    "top3": 24
+   },
+   {
+    "sign": "water",
+    "n": 20,
+    "top1": 20,
+    "top3": 20
+   },
+   {
+    "sign": "where",
+    "n": 24,
+    "top1": 24,
+    "top3": 24
+   },
+   {
+    "sign": "yes",
+    "n": 24,
+    "top1": 24,
+    "top3": 24
+   }
+  ],
+  "avgSecPerClip": 9,
+  "avgFaceShare": 0.997,
+  "avgHandShare": 0.47
+ },
+ "all250": {
+  "set": "All-250 set (1 clip per person per sign)",
+  "planned": 1321,
+  "ran": 1321,
+  "notRun": 0,
+  "failed": 0,
+  "noHand": 0,
+  "top1": 1222,
+  "top3": 1299,
+  "top1Pct": "92.5%",
+  "top3Pct": "98.3%",
+  "baselinePct": "0.8%",
+  "shown": 1151,
+  "shownPct": "87.1%",
+  "shownRightPct": "97.7%",
+  "signs": 250,
+  "people": [
+   {
+    "person": "16f0",
+    "n": 1,
+    "top1": 0,
+    "top3": 0
+   },
+   {
+    "person": "3d3f",
+    "n": 1,
+    "top1": 0,
+    "top3": 0
+   },
+   {
+    "person": "66e7",
+    "n": 1,
+    "top1": 0,
+    "top3": 0
+   },
+   {
+    "person": "933d",
+    "n": 1,
+    "top1": 0,
+    "top3": 0
+   },
+   {
+    "person": "66d7",
+    "n": 199,
+    "top1": 170,
+    "top3": 196
+   },
+   {
+    "person": "af36",
+    "n": 210,
+    "top1": 191,
+    "top3": 204
+   },
+   {
+    "person": "af6d",
+    "n": 248,
+    "top1": 228,
+    "top3": 245
+   },
+   {
+    "person": "111c",
+    "n": 229,
+    "top1": 214,
+    "top3": 227
+   },
+   {
+    "person": "a1ba",
+    "n": 217,
+    "top1": 210,
+    "top3": 214
+   },
+   {
+    "person": "616e",
+    "n": 214,
+    "top1": 209,
+    "top3": 213
+   }
+  ],
+  "worstSigns": [
+   {
+    "sign": "wake",
+    "n": 6,
+    "top1": 2,
+    "top3": 5
+   },
+   {
+    "sign": "awake",
+    "n": 6,
+    "top1": 3,
+    "top3": 6
+   },
+   {
+    "sign": "close",
+    "n": 4,
+    "top1": 2,
+    "top3": 3
+   },
+   {
+    "sign": "snack",
+    "n": 2,
+    "top1": 1,
+    "top3": 2
+   },
+   {
+    "sign": "cut",
+    "n": 10,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "hesheit",
+    "n": 5,
+    "top1": 3,
+    "top3": 4
+   },
+   {
+    "sign": "person",
+    "n": 5,
+    "top1": 3,
+    "top3": 5
+   },
+   {
+    "sign": "beside",
+    "n": 3,
+    "top1": 2,
+    "top3": 3
+   },
+   {
+    "sign": "carrot",
+    "n": 3,
+    "top1": 2,
+    "top3": 2
+   },
+   {
+    "sign": "chin",
+    "n": 3,
+    "top1": 2,
+    "top3": 3
+   }
+  ],
+  "signsAt0": 0,
+  "topMixups": [
+   [
+    "awake -> wake",
+    3
+   ],
+   [
+    "wake -> awake",
+    3
+   ],
+   [
+    "cut -> pencil",
+    2
+   ],
+   [
+    "mouth -> lips",
+    2
+   ],
+   [
+    "person -> beside",
+    2
+   ],
+   [
+    "that -> stay",
+    2
+   ],
+   [
+    "airplane -> same",
+    1
+   ],
+   [
+    "all -> puppy",
+    1
+   ],
+   [
+    "alligator -> cloud",
+    1
+   ],
+   [
+    "arm -> garbage",
+    1
+   ]
+  ],
+  "allSigns": [
+   {
+    "sign": "wake",
+    "n": 6,
+    "top1": 2,
+    "top3": 5
+   },
+   {
+    "sign": "awake",
+    "n": 6,
+    "top1": 3,
+    "top3": 6
+   },
+   {
+    "sign": "close",
+    "n": 4,
+    "top1": 2,
+    "top3": 3
+   },
+   {
+    "sign": "snack",
+    "n": 2,
+    "top1": 1,
+    "top3": 2
+   },
+   {
+    "sign": "cut",
+    "n": 10,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "hesheit",
+    "n": 5,
+    "top1": 3,
+    "top3": 4
+   },
+   {
+    "sign": "person",
+    "n": 5,
+    "top1": 3,
+    "top3": 5
+   },
+   {
+    "sign": "beside",
+    "n": 3,
+    "top1": 2,
+    "top3": 3
+   },
+   {
+    "sign": "carrot",
+    "n": 3,
+    "top1": 2,
+    "top3": 2
+   },
+   {
+    "sign": "chin",
+    "n": 3,
+    "top1": 2,
+    "top3": 3
+   },
+   {
+    "sign": "fine",
+    "n": 6,
+    "top1": 4,
+    "top3": 5
+   },
+   {
+    "sign": "jacket",
+    "n": 6,
+    "top1": 4,
+    "top3": 6
+   },
+   {
+    "sign": "jump",
+    "n": 6,
+    "top1": 4,
+    "top3": 6
+   },
+   {
+    "sign": "mouth",
+    "n": 6,
+    "top1": 4,
+    "top3": 6
+   },
+   {
+    "sign": "nap",
+    "n": 3,
+    "top1": 2,
+    "top3": 3
+   },
+   {
+    "sign": "ride",
+    "n": 6,
+    "top1": 4,
+    "top3": 6
+   },
+   {
+    "sign": "stairs",
+    "n": 6,
+    "top1": 4,
+    "top3": 6
+   },
+   {
+    "sign": "that",
+    "n": 6,
+    "top1": 4,
+    "top3": 6
+   },
+   {
+    "sign": "dirty",
+    "n": 4,
+    "top1": 3,
+    "top3": 4
+   },
+   {
+    "sign": "every",
+    "n": 4,
+    "top1": 3,
+    "top3": 4
+   },
+   {
+    "sign": "go",
+    "n": 4,
+    "top1": 3,
+    "top3": 4
+   },
+   {
+    "sign": "all",
+    "n": 5,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "alligator",
+    "n": 5,
+    "top1": 4,
+    "top3": 5
+   },
+   {
+    "sign": "arm",
+    "n": 5,
+    "top1": 4,
+    "top3": 5
+   },
+   {
+    "sign": "aunt",
+    "n": 5,
+    "top1": 4,
+    "top3": 5
+   },
+   {
+    "sign": "cereal",
+    "n": 5,
+    "top1": 4,
+    "top3": 5
+   },
+   {
+    "sign": "drawer",
+    "n": 5,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "find",
+    "n": 5,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "hear",
+    "n": 5,
+    "top1": 4,
+    "top3": 5
+   },
+   {
+    "sign": "hide",
+    "n": 5,
+    "top1": 4,
+    "top3": 5
+   },
+   {
+    "sign": "mouse",
+    "n": 5,
+    "top1": 4,
+    "top3": 5
+   },
+   {
+    "sign": "outside",
+    "n": 5,
+    "top1": 4,
+    "top3": 5
+   },
+   {
+    "sign": "pencil",
+    "n": 5,
+    "top1": 4,
+    "top3": 5
+   },
+   {
+    "sign": "see",
+    "n": 5,
+    "top1": 4,
+    "top3": 5
+   },
+   {
+    "sign": "toothbrush",
+    "n": 5,
+    "top1": 4,
+    "top3": 5
+   },
+   {
+    "sign": "vacuum",
+    "n": 5,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "why",
+    "n": 5,
+    "top1": 4,
+    "top3": 5
+   },
+   {
+    "sign": "airplane",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "bird",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "blow",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "book",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "bye",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "chair",
+    "n": 6,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "cry",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "down",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "duck",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "face",
+    "n": 6,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "finish",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "fish",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "food",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "hair",
+    "n": 6,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "hate",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "have",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "hot",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "lips",
+    "n": 6,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "look",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "minemy",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "mom",
+    "n": 6,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "moon",
+    "n": 6,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "night",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "noisy",
+    "n": 6,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "not",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "old",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "open",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "orange",
+    "n": 6,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "owl",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "pizza",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "rain",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "read",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "say",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "sleep",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "smile",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "stay",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "sun",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "time",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "toy",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "wait",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "wet",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "will",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "yourself",
+    "n": 6,
+    "top1": 5,
+    "top3": 6
+   },
+   {
+    "sign": "zipper",
+    "n": 6,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "after",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "animal",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "another",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "any",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "apple",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "backyard",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "bad",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "balloon",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "bath",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "because",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "bed",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "bedroom",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "bee",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "before",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "better",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "black",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "blue",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "boat",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "boy",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "brother",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "brown",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "bug",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "callonphone",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "can",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "car",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "cat",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "cheek",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "child",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "chocolate",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "clean",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "closet",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "cloud",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "clown",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "cow",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "cowboy",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "cute",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "dad",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "dance",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "dog",
+    "n": 1,
+    "top1": 1,
+    "top3": 1
+   },
+   {
+    "sign": "doll",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "donkey",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "drink",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "drop",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "dry",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "dryer",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "ear",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "elephant",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "empty",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "eye",
+    "n": 3,
+    "top1": 3,
+    "top3": 3
+   },
+   {
+    "sign": "fall",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "farm",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "fast",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "feet",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "finger",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "fireman",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "first",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "flag",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "flower",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "for",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "frenchfries",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "frog",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "garbage",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "gift",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "giraffe",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "girl",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "give",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "glasswindow",
+    "n": 1,
+    "top1": 1,
+    "top3": 1
+   },
+   {
+    "sign": "goose",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "grandma",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "grandpa",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "grass",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "green",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "gum",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "happy",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "hat",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "haveto",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "head",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "helicopter",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "hello",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "hen",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "high",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "home",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "horse",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "hungry",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "icecream",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "if",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "into",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "jeans",
+    "n": 3,
+    "top1": 3,
+    "top3": 3
+   },
+   {
+    "sign": "kiss",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "kitty",
+    "n": 3,
+    "top1": 3,
+    "top3": 3
+   },
+   {
+    "sign": "lamp",
+    "n": 1,
+    "top1": 1,
+    "top3": 1
+   },
+   {
+    "sign": "later",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "like",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "lion",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "listen",
+    "n": 3,
+    "top1": 3,
+    "top3": 3
+   },
+   {
+    "sign": "loud",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "mad",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "make",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "man",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "many",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "milk",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "mitten",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "morning",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "napkin",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "no",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "nose",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "now",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "nuts",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "on",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "owie",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "pajamas",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "pen",
+    "n": 3,
+    "top1": 3,
+    "top3": 3
+   },
+   {
+    "sign": "penny",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "pig",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "please",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "police",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "pool",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "potty",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "pretend",
+    "n": 3,
+    "top1": 3,
+    "top3": 3
+   },
+   {
+    "sign": "pretty",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "puppy",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "puzzle",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "quiet",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "radio",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "red",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "refrigerator",
+    "n": 3,
+    "top1": 3,
+    "top3": 3
+   },
+   {
+    "sign": "room",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "sad",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "same",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "scissors",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "shhh",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "shirt",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "shoe",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "shower",
+    "n": 1,
+    "top1": 1,
+    "top3": 1
+   },
+   {
+    "sign": "sick",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "sleepy",
+    "n": 2,
+    "top1": 2,
+    "top3": 2
+   },
+   {
+    "sign": "snow",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "sticky",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "store",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "story",
+    "n": 3,
+    "top1": 3,
+    "top3": 3
+   },
+   {
+    "sign": "stuck",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "table",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "talk",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "taste",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "thankyou",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "there",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "think",
+    "n": 2,
+    "top1": 2,
+    "top3": 2
+   },
+   {
+    "sign": "thirsty",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "tiger",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "tomorrow",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "tongue",
+    "n": 3,
+    "top1": 3,
+    "top3": 3
+   },
+   {
+    "sign": "tooth",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "touch",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "tree",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "TV",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "uncle",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "underwear",
+    "n": 2,
+    "top1": 2,
+    "top3": 2
+   },
+   {
+    "sign": "up",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "water",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "weus",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "where",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "white",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "who",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "wolf",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "yellow",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "yes",
+    "n": 6,
+    "top1": 6,
+    "top3": 6
+   },
+   {
+    "sign": "yesterday",
+    "n": 4,
+    "top1": 4,
+    "top3": 4
+   },
+   {
+    "sign": "yucky",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   },
+   {
+    "sign": "zebra",
+    "n": 5,
+    "top1": 5,
+    "top3": 5
+   }
+  ],
+  "avgSecPerClip": 10,
+  "avgFaceShare": 0.996,
+  "avgHandShare": 0.467
+ }
+}

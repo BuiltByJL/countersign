@@ -1,0 +1,5 @@
+eval/data/letters/
+.DS_Store
+eval/data/popsign/
+eval/data/popsign-fetch.log
+eval/out/ws-*

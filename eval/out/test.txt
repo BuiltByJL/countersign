@@ -1,0 +1,69 @@
+Test run number 1 (every run is counted). Setting: canonical+0.5 k=1 votes=1 limit=0.25
+Photos: 712 total; 392 development, 260 test (24 still letters). Hand found in 641 of all (90%), 234 of test (90%).
+Tracker time per photo: median 9.9 ms, 90th percentile 11 ms (GPU).
+
+Baseline, always answer "F": 12 of 260 = 4.6%.
+Built-in rules, on the 16 letters they know: 35 of 173 photos right = 20.2%. Answered 24.3% of photos; right 83.3% of the times it answered.
+Built-in rules, on all 24 still letters: 35 of 260 photos right = 13.5%. Answered 23.5% of photos; right 57.4% of the times it answered.
+Fitted reader, on the same 16 letters: 126 of 173 photos right = 72.8%. Answered 87.9% of photos; right 82.9% of the times it answered.
+Fitted reader, on all 24 still letters: 189 of 260 photos right = 72.7%. Answered 86.9% of photos; right 83.6% of the times it answered.
+
+Built-in rules, per letter (test photos)
+| Letter | Photos | Right | Wrong | No answer | Most confused with |
+|---|---|---|---|---|---|
+| A | 12 | 10 | 0 | 2 |  |
+| B | 10 | 0 | 0 | 10 |  |
+| C | 10 | 0 | 0 | 10 |  |
+| D | 11 | 0 | 0 | 11 |  |
+| E | 10 | 3 | 0 | 7 |  |
+| F | 12 | 1 | 0 | 11 |  |
+| G | 12 | 0 | 0 | 12 |  |
+| H | 12 | 0 | 8 | 4 | U (8) |
+| I | 12 | 12 | 0 | 0 |  |
+| K | 11 | 0 | 1 | 10 | V (1) |
+| L | 11 | 0 | 0 | 11 |  |
+| M | 11 | 0 | 3 | 8 | A (3) |
+| N | 11 | 0 | 0 | 11 |  |
+| O | 11 | 0 | 1 | 10 | A (1) |
+| P | 10 | 0 | 0 | 10 |  |
+| Q | 10 | 0 | 1 | 9 | A (1) |
+| R | 10 | 2 | 0 | 8 |  |
+| S | 12 | 0 | 6 | 6 | E (4), A (2) |
+| T | 10 | 0 | 6 | 4 | A (5), S (1) |
+| U | 10 | 2 | 0 | 8 |  |
+| V | 11 | 2 | 0 | 9 |  |
+| W | 11 | 0 | 0 | 11 |  |
+| X | 10 | 0 | 0 | 10 |  |
+| Y | 10 | 3 | 0 | 7 |  |
+
+Fitted reader, per letter (test photos)
+| Letter | Photos | Right | Wrong | No answer | Most confused with |
+|---|---|---|---|---|---|
+| A | 12 | 9 | 2 | 1 | O (1), T (1) |
+| B | 10 | 10 | 0 | 0 |  |
+| C | 10 | 3 | 2 | 5 | B (2) |
+| D | 11 | 7 | 1 | 3 | G (1) |
+| E | 10 | 7 | 2 | 1 | S (1), O (1) |
+| F | 12 | 11 | 0 | 1 |  |
+| G | 12 | 10 | 0 | 2 |  |
+| H | 12 | 10 | 0 | 2 |  |
+| I | 12 | 11 | 1 | 0 | S (1) |
+| K | 11 | 8 | 2 | 1 | V (1), U (1) |
+| L | 11 | 9 | 1 | 1 | G (1) |
+| M | 11 | 8 | 3 | 0 | S (2), N (1) |
+| N | 11 | 6 | 3 | 2 | X (1), M (1) |
+| O | 11 | 5 | 3 | 3 | A (2), N (1) |
+| P | 10 | 6 | 3 | 1 | X (1), G (1) |
+| Q | 10 | 7 | 0 | 3 |  |
+| R | 10 | 6 | 3 | 1 | U (3) |
+| S | 12 | 11 | 1 | 0 | A (1) |
+| T | 10 | 8 | 0 | 2 |  |
+| U | 10 | 9 | 1 | 0 | R (1) |
+| V | 11 | 8 | 2 | 1 | R (2) |
+| W | 11 | 7 | 2 | 2 | V (1), R (1) |
+| X | 10 | 9 | 1 | 0 | G (1) |
+| Y | 10 | 4 | 4 | 2 | A (2), I (1) |
+
+Reader time per frame (Node on this computer): rules 0.0032 ms, fitted 0.1129 ms with 352 saved shapes.
+
+Wrote models/letters-knn.json with 352 saved shapes.

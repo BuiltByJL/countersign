@@ -1,0 +1,18 @@
+
+== Counter set (35 words, up to 4 clips per person) ==
+clips planned 766, run 766, failed 0, no hand found 0
+top-1 715/766 = 93.3%   top-3 761/766 = 99.3%   always-one-sign baseline 3.1%
+app would show a suggestion (>= 0.5) on 688/766 = 89.8%; its top word right 98.0% of those
+per person: 66d7 101/122, af36 112/122, af6d 132/140, 616e 116/121, 111c 132/137, a1ba 122/124
+worst signs: close 10/16, snack 5/8, why 9/14, have 19/24, open 19/24, wait 19/24, food 20/24, fine 17/20, finish 21/24, who 21/24
+top mix-ups: why -> sick x5, have -> give x4, close -> before x3, food -> kiss x3, wait -> mitten x3, who -> bird x3, bye -> donkey x2, look -> TV x2, open -> all x2, open -> close x2
+seconds per clip 9; share of frames with a face 0.997, with a hand 0.47
+
+== All-250 set (1 clip per person per sign) ==
+clips planned 1321, run 1321, failed 0, no hand found 0
+top-1 1222/1321 = 92.5%   top-3 1299/1321 = 98.3%   always-one-sign baseline 0.8%
+app would show a suggestion (>= 0.5) on 1151/1321 = 87.1%; its top word right 97.7% of those
+per person: 16f0 0/1, 3d3f 0/1, 66e7 0/1, 933d 0/1, 66d7 170/199, af36 191/210, af6d 228/248, 111c 214/229, a1ba 210/217, 616e 209/214
+worst signs: wake 2/6, awake 3/6, close 2/4, snack 1/2, cut 6/10, hesheit 3/5, person 3/5, beside 2/3, carrot 2/3, chin 2/3
+top mix-ups: awake -> wake x3, wake -> awake x3, cut -> pencil x2, mouth -> lips x2, person -> beside x2, that -> stay x2, airplane -> same x1, all -> puppy x1, alligator -> cloud x1, arm -> garbage x1
+seconds per clip 10; share of frames with a face 0.996, with a hand 0.467

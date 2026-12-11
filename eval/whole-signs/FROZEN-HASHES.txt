@@ -1,0 +1,10 @@
+1b989699b4e475311bb0478ff2353f6e3a2c6039e3042f20294a67be7e6be5f4  eval/whole-signs/FROZEN.md
+ceb771617e0973485104ddd06263fc43732337d590ef55d1ab41b468d8052068  eval/whole-signs/fetch-popsign.mjs
+67815ba067396c63c28e7de02e9af84a6786e06156fdf59db734aeef07705c4b  src/signs/whole-signs.js
+f55a2bb1ebe6d1e912a98e31c6ef3f995c9ae261f408fe115f2008099d3f0bb7  models/whole-signs/model.tflite
+# after the Dec 10 7:48 AM link-pattern fix (see ../DEVIATIONS.md):
+6b9bfa02e9ebd3c3edd59a7bf47132ad9d551a1b2f6ef00db80c8fcd8fe89636  eval/whole-signs/fetch-popsign.mjs
+# test server, runner page and scoring code, hashed before any clip was scored (Dec 10):
+ba6d4f3233593b3f3b8804a663ecab64020dad83fa977efc5a032ac587abbe82  eval/whole-signs/serve.mjs
+d67016a788af47b3093702e2eaaf967cb51fe46764c0da62c20debf32207269f  eval/whole-signs/run.html
+4340a26a259962616f9084f9639e6560dcad605888bb039e37991cf5e35a155e  eval/whole-signs/score.mjs

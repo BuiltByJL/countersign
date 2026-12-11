@@ -1,0 +1,12 @@
+{
+  "name": "countersign",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "ASL live captions for any counter. No dependencies.",
+  "scripts": {
+    "start": "node server/server.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,652 @@
+{
+ "when": "2026-12-10T03:56:59.949Z",
+ "testRunNumber": 1,
+ "split": {
+  "seed": 20261209,
+  "devShare": 0.6
+ },
+ "setting": "canonical+0.5 k=1 votes=1 limit=0.25",
+ "photos": {
+  "all": 712,
+  "still": 652,
+  "dev": 392,
+  "test": 260
+ },
+ "handFound": {
+  "all": 641,
+  "allPct": 90,
+  "test": 234,
+  "testPct": 90
+ },
+ "tracker": {
+  "when": "2026-12-10T03:56:53.101Z",
+  "photos": 712,
+  "parts": 5,
+  "delegate": "GPU",
+  "tracker": "MediaPipe Hand Landmarker float16, tasks-vision 0.10.14, IMAGE mode, numHands 2",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.35363.2 Chrome/156.0.8078.129 Safari/537.36",
+  "cores": 15,
+  "msMedian": 9.9,
+  "msP90": 11,
+  "msMin": 4.3,
+  "msMax": 20.4,
+  "found": 641,
+  "errors": 0
+ },
+ "labels": {
+  "still": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E",
+   "F",
+   "G",
+   "H",
+   "I",
+   "K",
+   "L",
+   "M",
+   "N",
+   "O",
+   "P",
+   "Q",
+   "R",
+   "S",
+   "T",
+   "U",
+   "V",
+   "W",
+   "X",
+   "Y"
+  ],
+  "rules": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E",
+   "F",
+   "I",
+   "L",
+   "O",
+   "R",
+   "S",
+   "U",
+   "V",
+   "W",
+   "X",
+   "Y"
+  ]
+ },
+ "baselineAlwaysMostCommon": {
+  "letter": "F",
+  "photos": 260,
+  "right": 12,
+  "accuracy": 4.6
+ },
+ "rulesOnTheirLetters": {
+  "photos": 173,
+  "right": 35,
+  "wrong": 7,
+  "none": 131,
+  "accuracy": 20.2,
+  "rightWhenAnswered": 83.3,
+  "answered": 24.3,
+  "perLabel": {
+   "A": {
+    "photos": 12,
+    "right": 10,
+    "wrong": 0,
+    "none": 2,
+    "confusions": {}
+   },
+   "B": {
+    "photos": 10,
+    "right": 0,
+    "wrong": 0,
+    "none": 10,
+    "confusions": {}
+   },
+   "C": {
+    "photos": 10,
+    "right": 0,
+    "wrong": 0,
+    "none": 10,
+    "confusions": {}
+   },
+   "D": {
+    "photos": 11,
+    "right": 0,
+    "wrong": 0,
+    "none": 11,
+    "confusions": {}
+   },
+   "E": {
+    "photos": 10,
+    "right": 3,
+    "wrong": 0,
+    "none": 7,
+    "confusions": {}
+   },
+   "F": {
+    "photos": 12,
+    "right": 1,
+    "wrong": 0,
+    "none": 11,
+    "confusions": {}
+   },
+   "I": {
+    "photos": 12,
+    "right": 12,
+    "wrong": 0,
+    "none": 0,
+    "confusions": {}
+   },
+   "L": {
+    "photos": 11,
+    "right": 0,
+    "wrong": 0,
+    "none": 11,
+    "confusions": {}
+   },
+   "O": {
+    "photos": 11,
+    "right": 0,
+    "wrong": 1,
+    "none": 10,
+    "confusions": {
+     "A": 1
+    }
+   },
+   "R": {
+    "photos": 10,
+    "right": 2,
+    "wrong": 0,
+    "none": 8,
+    "confusions": {}
+   },
+   "S": {
+    "photos": 12,
+    "right": 0,
+    "wrong": 6,
+    "none": 6,
+    "confusions": {
+     "E": 4,
+     "A": 2
+    }
+   },
+   "U": {
+    "photos": 10,
+    "right": 2,
+    "wrong": 0,
+    "none": 8,
+    "confusions": {}
+   },
+   "V": {
+    "photos": 11,
+    "right": 2,
+    "wrong": 0,
+    "none": 9,
+    "confusions": {}
+   },
+   "W": {
+    "photos": 11,
+    "right": 0,
+    "wrong": 0,
+    "none": 11,
+    "confusions": {}
+   },
+   "X": {
+    "photos": 10,
+    "right": 0,
+    "wrong": 0,
+    "none": 10,
+    "confusions": {}
+   },
+   "Y": {
+    "photos": 10,
+    "right": 3,
+    "wrong": 0,
+    "none": 7,
+    "confusions": {}
+   }
+  }
+ },
+ "rulesOnAllStill": {
+  "photos": 260,
+  "right": 35,
+  "wrong": 26,
+  "none": 199,
+  "accuracy": 13.5,
+  "rightWhenAnswered": 57.4,
+  "answered": 23.5,
+  "perLabel": {
+   "A": {
+    "photos": 12,
+    "right": 10,
+    "wrong": 0,
+    "none": 2,
+    "confusions": {}
+   },
+   "B": {
+    "photos": 10,
+    "right": 0,
+    "wrong": 0,
+    "none": 10,
+    "confusions": {}
+   },
+   "C": {
+    "photos": 10,
+    "right": 0,
+    "wrong": 0,
+    "none": 10,
+    "confusions": {}
+   },
+   "D": {
+    "photos": 11,
+    "right": 0,
+    "wrong": 0,
+    "none": 11,
+    "confusions": {}
+   },
+   "E": {
+    "photos": 10,
+    "right": 3,
+    "wrong": 0,
+    "none": 7,
+    "confusions": {}
+   },
+   "F": {
+    "photos": 12,
+    "right": 1,
+    "wrong": 0,
+    "none": 11,
+    "confusions": {}
+   },
+   "G": {
+    "photos": 12,
+    "right": 0,
+    "wrong": 0,
+    "none": 12,
+    "confusions": {}
+   },
+   "H": {
+    "photos": 12,
+    "right": 0,
+    "wrong": 8,
+    "none": 4,
+    "confusions": {
+     "U": 8
+    }
+   },
+   "I": {
+    "photos": 12,
+    "right": 12,
+    "wrong": 0,
+    "none": 0,
+    "confusions": {}
+   },
+   "K": {
+    "photos": 11,
+    "right": 0,
+    "wrong": 1,
+    "none": 10,
+    "confusions": {
+     "V": 1
+    }
+   },
+   "L": {
+    "photos": 11,
+    "right": 0,
+    "wrong": 0,
+    "none": 11,
+    "confusions": {}
+   },
+   "M": {
+    "photos": 11,
+    "right": 0,
+    "wrong": 3,
+    "none": 8,
+    "confusions": {
+     "A": 3
+    }
+   },
+   "N": {
+    "photos": 11,
+    "right": 0,
+    "wrong": 0,
+    "none": 11,
+    "confusions": {}
+   },
+   "O": {
+    "photos": 11,
+    "right": 0,
+    "wrong": 1,
+    "none": 10,
+    "confusions": {
+     "A": 1
+    }
+   },
+   "P": {
+    "photos": 10,
+    "right": 0,
+    "wrong": 0,
+    "none": 10,
+    "confusions": {}
+   },
+   "Q": {
+    "photos": 10,
+    "right": 0,
+    "wrong": 1,
+    "none": 9,
+    "confusions": {
+     "A": 1
+    }
+   },
+   "R": {
+    "photos": 10,
+    "right": 2,
+    "wrong": 0,
+    "none": 8,
+    "confusions": {}
+   },
+   "S": {
+    "photos": 12,
+    "right": 0,
+    "wrong": 6,
+    "none": 6,
+    "confusions": {
+     "E": 4,
+     "A": 2
+    }
+   },
+   "T": {
+    "photos": 10,
+    "right": 0,
+    "wrong": 6,
+    "none": 4,
+    "confusions": {
+     "A": 5,
+     "S": 1
+    }
+   },
+   "U": {
+    "photos": 10,
+    "right": 2,
+    "wrong": 0,
+    "none": 8,
+    "confusions": {}
+   },
+   "V": {
+    "photos": 11,
+    "right": 2,
+    "wrong": 0,
+    "none": 9,
+    "confusions": {}
+   },
+   "W": {
+    "photos": 11,
+    "right": 0,
+    "wrong": 0,
+    "none": 11,
+    "confusions": {}
+   },
+   "X": {
+    "photos": 10,
+    "right": 0,
+    "wrong": 0,
+    "none": 10,
+    "confusions": {}
+   },
+   "Y": {
+    "photos": 10,
+    "right": 3,
+    "wrong": 0,
+    "none": 7,
+    "confusions": {}
+   }
+  }
+ },
+ "fittedOnAllStill": {
+  "photos": 260,
+  "right": 189,
+  "wrong": 37,
+  "none": 34,
+  "accuracy": 72.7,
+  "rightWhenAnswered": 83.6,
+  "answered": 86.9,
+  "perLabel": {
+   "A": {
+    "photos": 12,
+    "right": 9,
+    "wrong": 2,
+    "none": 1,
+    "confusions": {
+     "O": 1,
+     "T": 1
+    }
+   },
+   "B": {
+    "photos": 10,
+    "right": 10,
+    "wrong": 0,
+    "none": 0,
+    "confusions": {}
+   },
+   "C": {
+    "photos": 10,
+    "right": 3,
+    "wrong": 2,
+    "none": 5,
+    "confusions": {
+     "B": 2
+    }
+   },
+   "D": {
+    "photos": 11,
+    "right": 7,
+    "wrong": 1,
+    "none": 3,
+    "confusions": {
+     "G": 1
+    }
+   },
+   "E": {
+    "photos": 10,
+    "right": 7,
+    "wrong": 2,
+    "none": 1,
+    "confusions": {
+     "S": 1,
+     "O": 1
+    }
+   },
+   "F": {
+    "photos": 12,
+    "right": 11,
+    "wrong": 0,
+    "none": 1,
+    "confusions": {}
+   },
+   "G": {
+    "photos": 12,
+    "right": 10,
+    "wrong": 0,
+    "none": 2,
+    "confusions": {}
+   },
+   "H": {
+    "photos": 12,
+    "right": 10,
+    "wrong": 0,
+    "none": 2,
+    "confusions": {}
+   },
+   "I": {
+    "photos": 12,
+    "right": 11,
+    "wrong": 1,
+    "none": 0,
+    "confusions": {
+     "S": 1
+    }
+   },
+   "K": {
+    "photos": 11,
+    "right": 8,
+    "wrong": 2,
+    "none": 1,
+    "confusions": {
+     "V": 1,
+     "U": 1
+    }
+   },
+   "L": {
+    "photos": 11,
+    "right": 9,
+    "wrong": 1,
+    "none": 1,
+    "confusions": {
+     "G": 1
+    }
+   },
+   "M": {
+    "photos": 11,
+    "right": 8,
+    "wrong": 3,
+    "none": 0,
+    "confusions": {
+     "S": 2,
+     "N": 1
+    }
+   },
+   "N": {
+    "photos": 11,
+    "right": 6,
+    "wrong": 3,
+    "none": 2,
+    "confusions": {
+     "X": 1,
+     "M": 1,
+     "A": 1
+    }
+   },
+   "O": {
+    "photos": 11,
+    "right": 5,
+    "wrong": 3,
+    "none": 3,
+    "confusions": {
+     "N": 1,
+     "A": 2
+    }
+   },
+   "P": {
+    "photos": 10,
+    "right": 6,
+    "wrong": 3,
+    "none": 1,
+    "confusions": {
+     "X": 1,
+     "G": 1,
+     "U": 1
+    }
+   },
+   "Q": {
+    "photos": 10,
+    "right": 7,
+    "wrong": 0,
+    "none": 3,
+    "confusions": {}
+   },
+   "R": {
+    "photos": 10,
+    "right": 6,
+    "wrong": 3,
+    "none": 1,
+    "confusions": {
+     "U": 3
+    }
+   },
+   "S": {
+    "photos": 12,
+    "right": 11,
+    "wrong": 1,
+    "none": 0,
+    "confusions": {
+     "A": 1
+    }
+   },
+   "T": {
+    "photos": 10,
+    "right": 8,
+    "wrong": 0,
+    "none": 2,
+    "confusions": {}
+   },
+   "U": {
+    "photos": 10,
+    "right": 9,
+    "wrong": 1,
+    "none": 0,
+    "confusions": {
+     "R": 1
+    }
+   },
+   "V": {
+    "photos": 11,
+    "right": 8,
+    "wrong": 2,
+    "none": 1,
+    "confusions": {
+     "R": 2
+    }
+   },
+   "W": {
+    "photos": 11,
+    "right": 7,
+    "wrong": 2,
+    "none": 2,
+    "confusions": {
+     "V": 1,
+     "R": 1
+    }
+   },
+   "X": {
+    "photos": 10,
+    "right": 9,
+    "wrong": 1,
+    "none": 0,
+    "confusions": {
+     "G": 1
+    }
+   },
+   "Y": {
+    "photos": 10,
+    "right": 4,
+    "wrong": 4,
+    "none": 2,
+    "confusions": {
+     "I": 1,
+     "A": 2,
+     "O": 1
+    }
+   }
+  }
+ },
+ "fittedOnRulesLetters": {
+  "photos": 173,
+  "right": 126,
+  "wrong": 26,
+  "none": 21,
+  "accuracy": 72.8,
+  "answered": 87.9,
+  "rightWhenAnswered": 82.9
+ },
+ "savedShapes": 352,
+ "readerMs": {
+  "rules": 0.003243126495726501,
+  "fitted": 0.11286200085470086
+ }
+}

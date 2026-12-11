@@ -11,192 +11,249 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+  /* Direction: a calm counter screen, readable at arm's length.
+     Warm paper neutrals, one awning green accent, the big caption is the one bright moment.
+     Signature: the speaker stripe and dot (staff amber, customer green). */
   :root {
-    /* warm paper ramp */
     --bg: #f7f4ee;
     --card: #fdfbf7;
     --raised: #efe9df;
     --ink: #1f1b16;
     --ink-2: #5e554a;
-    --ink-3: #7b7266;
+    --ink-3: #6f665b;
     --line: rgba(31, 27, 22, 0.09);
-    --line-strong: rgba(31, 27, 22, 0.16);
-    /* one accent: awning green; owner gets a quiet warm mark */
+    --line-strong: rgba(31, 27, 22, 0.18);
     --accent: #1f6b57;
     --accent-ink: #ffffff;
     --accent-soft: rgba(31, 107, 87, 0.10);
     --owner: #9a5b13;
     --customer: #1f6b57;
-    --danger: #c2332f;
+    --danger: #b42d29;
+    --danger-fill: #b42d29;   /* behind white text: 4.5:1 or more (WCAG 1.4.3) */
+    --field-line: #8f877c;    /* typing-box edges: 3:1 or more against card and page (WCAG 1.4.11) */
     --shadow: 0 1px 2px rgba(31, 27, 22, 0.05);
     --shadow-float: 0 8px 24px rgba(31, 27, 22, 0.06);
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
     --msg-size: 3.5rem;
+    --tap: 44px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #161513; --card: #1c1a18; --raised: #262421;
-      --ink: #efe9de; --ink-2: #aaa398; --ink-3: #8a847a;
-      --line: rgba(239, 233, 222, 0.08); --line-strong: rgba(239, 233, 222, 0.14);
-      --accent: #5fbf9f; --accent-ink: #10201a; --accent-soft: rgba(95, 191, 159, 0.12);
-      --owner: #e0a458; --customer: #5fbf9f; --danger: #e5484d;
-      --shadow: none; --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.3);
+      --bg: #161513; --card: #1c1a18; --raised: #292623;
+      --ink: #efe9de; --ink-2: #b3ab9f; --ink-3: #958e83;
+      --line: rgba(239, 233, 222, 0.08); --line-strong: rgba(239, 233, 222, 0.16);
+      --accent: #5fbf9f; --accent-ink: #10201a; --accent-soft: rgba(95, 191, 159, 0.14);
+      --owner: #e0a458; --customer: #5fbf9f; --danger: #ea5558; --danger-fill: #c93a3e; --field-line: #736c62;
+      --shadow: none; --shadow-float: none;
     }
   }
 
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.45; background: var(--bg); color: var(--ink); }
+  body { margin: 0; font-family: var(--sans); font-size: 16px; line-height: 1.5; background: var(--bg); color: var(--ink); }
   svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  [hidden] { display: none !important; }
+  html { scroll-padding-top: 88px; }   /* the sticky top bar never covers a focused button */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
   /* ---------- buttons ---------- */
-  button { font: inherit; font-size: 14px; font-weight: 500; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease); }
+  button { font: inherit; font-size: 15px; font-weight: 500; min-height: var(--tap); padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease); }
   button:hover { background: var(--raised); }
   button:active { transform: scale(0.98); }
-  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button:disabled { opacity: .5; cursor: not-allowed; }
   button:disabled:hover { background: var(--card); }
   button.primary, button.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  button.primary:hover, button.go:hover { background: var(--accent); filter: brightness(0.95); }
-  button.icon { width: 40px; padding: 0; }
+  button.primary:hover, button.go:hover { background: var(--accent); filter: brightness(0.94); }
+  button.icon { width: var(--tap); padding: 0; }
   button.quiet { border-color: transparent; background: transparent; color: var(--ink-2); }
   button.quiet:hover { background: var(--raised); color: var(--ink); }
   button[aria-pressed="true"]:not(.seg button) { background: var(--raised); border-color: var(--line-strong); }
 
-  /* icons that sit in front of text the script rewrites */
+  /* icons in front of text the scripts rewrite */
   #listenBtn::before, #camBtn::before { content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; flex: none; }
   #listenBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z'/%3E%3Cpath d='M19 10v2a7 7 0 0 1-14 0v-2'/%3E%3Cpath d='M12 19v3'/%3E%3C/svg%3E"); }
   #camBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E"); }
-  #listenBtn.on, #camBtn.on { background: var(--danger); border-color: var(--danger); color: #fff; }
+  #listenBtn.on, #camBtn.on { background: var(--danger-fill); border-color: var(--danger-fill); color: #fff; }
   #listenBtn.on::before, #camBtn.on::before { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='2' fill='black'/%3E%3C/svg%3E"); }
 
+  /* segmented switches */
+  .seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 14px; background: var(--raised); border: 1px solid var(--line); }
+  .seg button { min-height: var(--tap); min-width: var(--tap); padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); }
+  .seg button:hover { background: transparent; color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow), 0 0 0 2px var(--accent); }
+  .seg.wide { display: flex; }
+  .seg.wide button { flex: 1; }
+  .short { display: none; }
+  .seg.list { flex-direction: column; }
+  .seg.list button { justify-content: flex-start; padding: 0 16px; }
+
   /* ---------- top bar ---------- */
-  header.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: saturate(1.2) blur(8px); -webkit-backdrop-filter: saturate(1.2) blur(8px); border-bottom: 1px solid var(--line); }
+  header.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
   .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .mark { width: 36px; height: 36px; flex: none; }
   .mark svg { width: 100%; height: 100%; display: block; }
-  h1 { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.2; letter-spacing: 0; }
-  .tagline { margin: 0; font-size: 13px; color: var(--ink-3); }
-  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line); }
-  .seg button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); }
-  .seg button:hover { background: transparent; color: var(--ink); }
-  .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow), 0 0 0 1px var(--line); }
-  .divider { width: 1px; height: 24px; background: var(--line-strong); }
+  h1 { font-size: 18px; font-weight: 600; margin: 0; line-height: 1.2; }
+  .tagline { margin: 0; font-size: 14px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ---------- layout ---------- */
-  .app { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; padding: 20px 24px 32px; max-width: 1600px; margin: 0 auto; align-items: start; }
-  .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "stage stage" "staff customer" "more customer"; grid-template-rows: auto auto 1fr; gap: 20px; padding: 20px 24px 32px; max-width: 1440px; margin: 0 auto; align-items: start; }
+  .stage { grid-area: stage; min-width: 0; }
+  .staff { grid-area: staff; }
+  .customer { grid-area: customer; }
+  .more { grid-area: more; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); min-width: 0; }
   .card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
-  .card-h h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin: 0; }
-  .meta { font-family: var(--mono); font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .card-h h2, .card h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; margin: 0; }
+  h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+  .meta { font-family: var(--mono); font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
   .dot.owner { background: var(--owner); }
   .dot.customer { background: var(--customer); }
-  .note { font-size: 13px; color: var(--ink-3); margin: 12px 0 0; }
+  .note { font-size: 14px; color: var(--ink-2); margin: 12px 0 0; }
   .note:empty { display: none; }
   .row { display: flex; gap: 8px; }
-  .row input { flex: 1; min-width: 0; height: 44px; font: inherit; font-size: 16px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); }
+  .row input { flex: 1; min-width: 0; height: 48px; font: inherit; font-size: 17px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--field-line); background: var(--bg); color: var(--ink); }
   .row input::placeholder, textarea::placeholder { color: var(--ink-3); }
-  .row button { height: 44px; }
+  .row button { min-height: 48px; }
+  .stack > * + * { margin-top: 16px; }
 
   /* ---------- the caption: the one bright moment ---------- */
-  #display { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 32px 40px; min-height: min(52vh, 520px); display: flex; flex-direction: column; justify-content: center; box-shadow: var(--shadow-float); transition: transform 420ms var(--ease); overflow: hidden; }
-  #display::before { content: ""; position: absolute; left: 0; top: 24px; bottom: 24px; width: 4px; border-radius: 0 4px 4px 0; background: var(--line-strong); transition: background-color 200ms var(--ease); }
+  #display { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 32px 40px; min-height: clamp(200px, 34vh, 400px); display: flex; flex-direction: column; justify-content: center; box-shadow: var(--shadow-float); transition: transform 420ms var(--ease); overflow: hidden; }
+  #display::before { content: ""; position: absolute; left: 0; top: 24px; bottom: 24px; width: 6px; border-radius: 0 4px 4px 0; background: var(--line-strong); transition: background-color 200ms var(--ease); }
   #display:has(#who.owner)::before { background: var(--owner); }
   #display:has(#who.customer)::before { background: var(--customer); }
+  /* New caption cue: one steady edge for 2 seconds (a Deaf customer can't hear that a caption came in). */
+  #display.new-caption { outline: 4px solid var(--ink); outline-offset: -4px; }
   #display.flipped { transform: rotate(180deg); }
-  #who { font-size: 15px; font-weight: 500; color: var(--ink-3); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  #who { font-size: 17px; font-weight: 500; color: var(--ink-3); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
   #who.owner { color: var(--owner); }
   #who.customer { color: var(--customer); }
   #message { white-space: pre-line; font-size: var(--msg-size); line-height: 1.08; font-weight: 500; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
+  /* "Captions first" layout (src/ui/captions-first.js): the hearing person does the work. */
+  .pref { margin-top: 16px; }
+  .pref-h { margin: 0 0 8px; font-size: 17px; font-weight: 600; color: var(--ink); }
+  .pref-h span { display: block; font-size: 14px; font-weight: 400; color: var(--ink-3); }
+  .pref .phrases button { font-size: 17px; min-height: 52px; }
+  #signToggle { display: none; width: 100%; margin-bottom: 12px; }
+  body.captions-first .app { grid-template-areas: "stage stage" "staff customer" "phone customer" "more customer"; grid-template-rows: auto auto auto 1fr; }
+  body.captions-first #phoneCard { grid-area: phone; }
+  body.signing-hidden .sign-extra { display: none; }
+  body.captions-first #signToggle { display: flex; }
+  .card.customer.signing-hidden #camBox, .card.customer.signing-hidden .cam-under, .card.customer.signing-hidden .cam-actions,
+  .card.customer.signing-hidden #sentenceTools, .card.customer.signing-hidden #wholeSignAsk, .card.customer.signing-hidden #camStatus,
+  .card.customer.signing-hidden #signSentence, .card.customer.signing-hidden .honest, .card.customer.signing-hidden hr.split { display: none; }
+  body.captions-first #message:empty::before { content: "Captions show here, big."; font-size: 24px; }
   #message:empty::before { content: "Tap a phrase, type, or start captions"; color: var(--ink-3); }
+  /* sentence mode: the signed sentence while it is still being signed */
+  #display.building #message { color: var(--ink-2); }
   #zh { font-size: calc(var(--msg-size) * 0.6); line-height: 1.2; color: var(--ink-2); margin-top: 16px; font-weight: 500; }
   #zh:empty { display: none; }
-  #interim { font-size: calc(var(--msg-size) * 0.45); color: var(--ink-3); margin-top: 12px; min-height: 0; overflow-wrap: anywhere; }
+  #interim { font-size: calc(var(--msg-size) * 0.45); color: var(--ink-3); margin-top: 12px; overflow-wrap: anywhere; }
   #interim:empty { display: none; }
+  /* Captions first only: the two captions before the newest stay on screen, and a stopped note. */
+  #earlier { display: none; }
+  body.captions-first #earlier:not(:empty) { display: block; font-size: calc(var(--msg-size) * 0.45); line-height: 1.25; color: var(--ink-2); margin-bottom: 16px; overflow-wrap: anywhere; }
+  #earlier p { margin: 0 0 6px; padding-left: 10px; }
+  #earlier p.by-owner { border-left: 3px solid var(--owner); }
+  #earlier p.by-customer { border-left: 3px solid var(--customer); }
+  #earlier p.by-other { border-left: 3px solid var(--ink-3); }
+  body.captions-first #interim { font-size: calc(var(--msg-size) * 0.7); color: var(--ink-2); }
+  #capStopped { display: none; }
+  body.captions-first #capStopped:not([hidden]) { display: block; margin-top: 16px; font-size: 20px; font-weight: 500; color: var(--danger); }
+  .caption-tools { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 
-  /* ---------- composers ---------- */
-  .composers { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .phrases { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  .phrases button { height: 40px; background: var(--bg); border-color: var(--line); font-weight: 400; font-size: 15px; }
+  /* ---------- staff and customer ---------- */
+  .phrases { display: flex; flex-wrap: wrap; gap: 8px; }
+  .phrases button { background: var(--bg); border-color: var(--line-strong); font-weight: 400; font-size: 16px; padding: 0 14px; }
   .phrases button:hover { background: var(--raised); }
-  .listen-row { margin-bottom: 16px; }
-  .listen-row button { width: 100%; height: 48px; font-size: 15px; }
-  label.check { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
-  label.check input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+  #listenBtn { width: 100%; min-height: 52px; font-size: 16px; }
+  label.check { display: flex; align-items: center; gap: 12px; min-height: var(--tap); font-size: 15px; color: var(--ink); cursor: pointer; }
+  label.check input { width: 22px; height: 22px; accent-color: var(--accent); margin: 0; flex: none; }
 
   /* ---------- camera ---------- */
-  #camBox { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #12110f; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
-  #camBox video, #camBox canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  #camBox video { z-index: 1; visibility: hidden; }
-  #camBox.live video { visibility: visible; }
+  #camBox { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 340px; background: #12110f; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
+  #camBox video, #camBox canvas, #camBox img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #camBox.file video, #camBox.file canvas, #camBox.file img { object-fit: contain; }
+  #camBox video, #camBox img { z-index: 1; visibility: hidden; }
+  #camBox.live:not(.still) video, #camBox.live.still img { visibility: visible; }
   #camBox canvas { z-index: 2; pointer-events: none; }
   #camBox .mirror { transform: scaleX(-1); }
-  #camBox .placeholder { position: relative; z-index: 0; color: #a8a196; font-size: 13px; text-align: center; padding: 16px 24px; display: grid; justify-items: center; gap: 12px; }
-  #camBox .placeholder svg { width: 32px; height: 32px; stroke: #6e675d; fill: none; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
-  #camBox.live .placeholder, #camBox .placeholder[hidden] { display: none; }
-  .live-tag { position: absolute; z-index: 3; top: 12px; left: 12px; display: none; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; background: rgba(18, 17, 15, 0.72); color: #fff; font-family: var(--mono); font-size: 12px; }
-  .live-tag .dot { background: #e5484d; }
+  #camBox .placeholder { position: relative; z-index: 0; color: #b5aea3; font-size: 15px; text-align: center; padding: 16px 24px; display: grid; justify-items: center; gap: 12px; max-width: 320px; }
+  #camBox .placeholder svg { width: 32px; height: 32px; stroke: #8a8378; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #camBox.live .placeholder { display: none; }
+  .live-tag { position: absolute; z-index: 3; top: 12px; left: 12px; display: none; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; background: rgba(18, 17, 15, 0.72); color: #fff; font-family: var(--mono); font-size: 12px; }
+  .live-tag .dot { width: 8px; height: 8px; background: #e5484d; }
   #camBox.live .live-tag { display: inline-flex; }
-  #signGuess { position: absolute; z-index: 3; bottom: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 4px 10px; border-radius: 16px; background: rgba(18, 17, 15, 0.78); color: #fff; font-weight: 600; font-size: 14px; text-align: center; overflow-wrap: anywhere; }
+  #camBox.file .live-tag .dot { background: #b5aea3; }
+  #signGuess { position: absolute; z-index: 3; bottom: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 4px 12px; border-radius: 8px; background: rgba(18, 17, 15, 0.8); color: #fff; font-weight: 600; font-size: 18px; text-align: center; overflow-wrap: anywhere; }
   #signGuess:empty { display: none; }
-  .cam-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
-  .cam-actions button { height: 44px; }
+  .cam-under { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+  #readerLine { font-size: 14px; color: var(--ink-2); min-width: 0; }
+  #flipCamBtn { flex: none; font-size: 14px; padding: 0 12px; }
+  .cam-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .cam-actions #camBtn { grid-column: 1 / -1; min-height: 48px; font-size: 16px; }
+  .sentence-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .whole-ask { margin-top: 8px; }
+  .whole-ask .note { margin: 0 0 8px; }
   #signSentence { font-weight: 500; margin-top: 12px; }
   #signSentence:empty { display: none; }
-  details.teach { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
-  details.teach summary { cursor: pointer; font-size: 14px; font-weight: 500; color: var(--ink-2); list-style: none; display: flex; align-items: center; justify-content: space-between; }
-  details.teach summary::-webkit-details-marker { display: none; }
-  details.teach summary::after { content: "+"; font-family: var(--mono); color: var(--ink-3); }
-  details.teach[open] summary::after { content: "–"; }
-  details.teach .row { margin-top: 12px; }
-  .chip { height: 32px; padding: 0 12px; font-size: 13px; font-weight: 400; border-radius: 8px; }
-  #taughtList { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--ink-3); }
+  .honest { font-size: 14px; color: var(--ink-3); margin: 12px 0 0; }
+  .split { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
 
-  .layers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  /* ---------- More ---------- */
+  .more { border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+  .more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 20px; border-radius: 16px; }
+  .more > summary::-webkit-details-marker { display: none; }
+  .more > summary:hover { background: var(--raised); }
+  .more > summary strong { font-size: 17px; font-weight: 600; }
+  .more > summary span { color: var(--ink-3); font-size: 14px; min-width: 0; }
+  .more > summary svg { margin-left: auto; color: var(--ink-3); transition: transform 180ms var(--ease); }
+  .more[open] > summary { border-bottom: 1px solid var(--line); border-radius: 16px 16px 0 0; }
+  .more[open] > summary svg { transform: rotate(180deg); }
+  .more-grid { display: flex; flex-direction: column; gap: 20px; padding: 20px; }
+  .more-grid .card { background: var(--bg); box-shadow: none; }
+  .more-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+  .chip { min-height: var(--tap); padding: 0 12px; font-size: 14px; font-weight: 400; border-radius: 10px; }
+  #taughtList { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--ink-3); }
+  #taughtList .chip svg { width: 16px; height: 16px; }
+  .layers { display: flex; flex-wrap: wrap; gap: 8px; }
   .layers .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--ink); }
   .layers .chip[aria-pressed="false"] { color: var(--ink-3); text-decoration: line-through; }
-  .readout { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; padding: 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; }
+  .readout { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; padding: 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
   .readout dt { color: var(--ink-3); }
-  .readout dd { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+  .readout dd { margin: 0; font-family: var(--mono); font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
 
-  /* ---------- notes ---------- */
-  textarea#notes { width: 100%; min-height: 140px; resize: vertical; font: inherit; font-size: 16px; line-height: 1.5; padding: 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); background-image: repeating-linear-gradient(to bottom, transparent 0 23px, var(--line) 23px 24px); background-position: 0 12px; background-attachment: local; }
+  textarea#notes { display: block; width: 100%; min-height: 140px; resize: vertical; font: inherit; font-size: 17px; line-height: 1.5; padding: 12px; border-radius: 10px; border: 1px solid var(--field-line); background: var(--card); color: var(--ink); }
   .notes-actions { display: flex; gap: 8px; margin-top: 12px; }
   .notes-actions button:first-child { flex: 1; }
 
-  /* ---------- conversation log ---------- */
   #history { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
-  #history li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; overflow-wrap: anywhere; }
+  #history li { display: grid; grid-template-columns: 48px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; overflow-wrap: anywhere; }
   #history li:first-child { border-top: 0; }
-  #history time { font-family: var(--mono); font-size: 12px; color: var(--ink-3); padding-top: 2px; font-variant-numeric: tabular-nums; }
+  #history time { font-family: var(--mono); font-size: 13px; color: var(--ink-3); padding-top: 2px; font-variant-numeric: tabular-nums; }
   #history b { font-weight: 500; margin-right: 4px; }
   #history b.owner { color: var(--owner); }
   #history b.customer { color: var(--customer); }
   #history b.note { color: var(--ink-2); }
-  #history:empty::before { content: "Messages appear here"; color: var(--ink-3); font-size: 13px; }
+  #history:empty::before { content: "Messages appear here"; color: var(--ink-3); font-size: 14px; }
 
-  #alphabet p { margin: 0 0 12px; color: var(--ink-2); font-size: 14px; }
-  #alphabet[hidden] { display: none; }
+  #alphabet p { margin: 0 0 12px; color: var(--ink-2); font-size: 15px; }
   a { color: var(--accent); text-underline-offset: 2px; }
 
-  footer.foot { max-width: 1600px; margin: 0 auto; padding: 0 24px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 13px; color: var(--ink-3); }
-
-  /* ---------- phone link ---------- */
   #qrBox { display: grid; justify-items: center; gap: 8px; margin-bottom: 12px; }
-  #qrBox[hidden] { display: none; }
   #qr { background: #fff; padding: 12px; border-radius: 12px; border: 1px solid var(--line); line-height: 0; }
   #qr svg { width: 188px; height: 188px; display: block; }
   #joinLink { word-break: break-all; text-align: center; }
 
+  footer.foot { max-width: 1440px; margin: 0 auto; padding: 0 24px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--ink-3); }
+
   /* ---------- phone mode (the customer's own phone) ---------- */
   body.phone-mode header.bar, body.phone-mode .app, body.phone-mode footer.foot { display: none; }
   #phoneApp { display: flex; flex-direction: column; height: 100dvh; }
-  #phoneApp[hidden] { display: none; }
   .p-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--card); }
   .p-bar > div:last-child { display: flex; flex-direction: column; }
   .p-bar strong { font-size: 16px; font-weight: 600; }
@@ -211,20 +268,29 @@
   .p-compose .phrases button { flex: none; }
 
   /* ---------- responsive ---------- */
-  @media (max-width: 1100px) { .app { grid-template-columns: minmax(0, 1fr) 320px; } }
   @media (max-width: 900px) {
-    .app { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
-    .col { gap: 16px; }
-    header.bar { flex-wrap: wrap; padding: 12px 16px; }
+    :root { --msg-size: 3rem; }
+    .app { padding: 16px; gap: 16px; }
+    header.bar { padding: 12px 16px; }
+    #display { padding: 28px 32px; }
+    .more-grid { gap: 16px; padding: 16px; }
+    .more-col { gap: 16px; }
   }
-  @media (max-width: 640px) {
+  @media (max-width: 720px) {
     :root { --msg-size: 2.25rem; }
-    .composers { grid-template-columns: 1fr; gap: 16px; }
-    #display { padding: 24px; min-height: 36vh; }
+    .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "staff" "customer" "more"; grid-template-rows: none; }
+    body.captions-first .app { grid-template-areas: "stage" "staff" "phone" "customer" "more"; grid-template-rows: none; }
+    #display { padding: 24px; min-height: 32vh; }
     .card { padding: 16px; }
     .tagline { display: none; }
-    .divider { display: none; }
     footer.foot { padding: 0 16px 24px; }
+  }
+  @media (max-width: 480px) {
+    header.bar { gap: 8px; }
+    .seg.lang button { padding: 0 10px; }
+    .seg.lang .long { display: none; }
+    .seg.lang .short { display: inline; }
+    .more > summary span { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -239,145 +305,210 @@
   <path fill="#5fbf9f" d="M48 51H31a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6h6v-5l8 5h3a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6Z"/>
   <path d="M13 56h38" stroke="#efe9de" stroke-width="4" stroke-linecap="round"/>
 </svg></div>
-    <div>
+    <div style="min-width:0">
       <h1>Countersign</h1>
-      <p class="tagline">ASL live captions for any counter · free prototype</p>
+      <p class="tagline">ASL live captions for any counter</p>
     </div>
   </div>
-  <div class="tools">
-    <div class="seg" role="group" aria-label="Caption language">
-      <button id="langEn" aria-pressed="true">English</button>
-      <button id="langEs" aria-pressed="false" lang="es">Español</button>
-      <button id="langZh" aria-pressed="false" lang="zh-Hans">中文</button>
-    </div>
-    <span class="divider" aria-hidden="true"></span>
-    <button id="smallerBtn" class="icon quiet" aria-label="Smaller text" title="Smaller text"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-    <button id="biggerBtn" class="icon quiet" aria-label="Bigger text" title="Bigger text"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
-    <button id="flipBtn" class="quiet" aria-pressed="false" title="Turn the caption upside down for the person across the counter"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Flip</button>
-    <button id="alphaBtn" class="quiet" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>Fingerspelling</button>
-    <button id="clearBtn" class="quiet"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Clear</button>
+  <div class="seg lang" role="group" aria-label="Caption language">
+    <button id="langEn" aria-pressed="true" aria-label="English"><span class="long">English</span><span class="short">EN</span></button>
+    <button id="langEs" aria-pressed="false" lang="es" aria-label="Español"><span class="long">Español</span><span class="short">ES</span></button>
+    <button id="langZh" aria-pressed="false" lang="zh-Hans">中文</button>
   </div>
 </header>
 
-<div class="app">
-  <div class="col">
-    <div id="display" aria-live="polite">
+<main class="app">
+  <div class="stage">
+    <div id="display">
+      <div id="earlier" aria-hidden="true"></div>
       <div id="who">Ready</div>
       <div id="message"></div>
       <div id="zh"></div>
       <div id="interim"></div>
+      <div id="capStopped" hidden></div>
     </div>
-
-    <div class="composers">
-      <section class="card">
-        <div class="card-h"><h2><span class="dot owner"></span>Staff</h2><span class="meta">speaks</span></div>
-        <div class="listen-row"><button id="listenBtn" class="primary">Start live captions</button></div>
-        <div class="seg" role="group" aria-label="Language staff speak" style="margin-top:8px"><button id="srEn" aria-pressed="true">Speaks English</button><button id="srZh" aria-pressed="false" lang="zh-Hans">说中文</button></div>
-        <div class="phrases" id="ownerPhrases"></div>
-        <div class="row">
-          <input id="ownerInput" placeholder="Type a reply" aria-label="Staff types a reply" enterkeyhint="send">
-          <button id="ownerSend" class="primary">Show</button>
-        </div>
-        <p id="speechStatus" class="note" role="status"></p>
-      </section>
-
-      <section class="card">
-        <div class="card-h"><h2><span class="dot customer"></span>Customer</h2><span class="meta">signs, taps or types</span></div>
-        <div class="phrases" id="customerPhrases"></div>
-        <div class="row">
-          <input id="customerInput" placeholder="Type a message" aria-label="Customer types a message" enterkeyhint="send">
-          <button id="customerSend" class="go">Show</button>
-        </div>
-        <label class="check" id="speakWrap"><input type="checkbox" id="speakToggle" checked> Read customer messages aloud</label>
-        <p id="ttsStatus" class="note"></p>
-      </section>
+    <!-- Screen readers: each finished caption, once (the box above also holds half-formed words). -->
+    <div id="srLog" class="sr-only" role="log" aria-live="polite"></div>
+      <p id="clearedNote" class="note" role="status" hidden>Cleared for privacy after 5 quiet minutes. Nothing was saved.</p>
+    <div class="caption-tools" role="group" aria-label="Caption display">
+      <button id="smallerBtn" class="icon quiet" aria-label="Smaller text" title="Smaller text"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="biggerBtn" class="icon quiet" aria-label="Bigger text" title="Bigger text"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+      <button id="flipBtn" class="quiet" aria-pressed="false" title="Turn the caption upside down for the person across the counter"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Flip</button>
+      <button id="layoutBtn" class="quiet" aria-pressed="false" title="Staff captions, typing and the phone link first; sign reading behind a button. Tap again for the usual layout.">Captions first</button>
+      <button id="clearBtn" class="quiet"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Clear</button>
     </div>
-
-    <section id="alphabet" class="card" hidden>
-      <div class="card-h"><h2>Fingerspelling</h2></div>
-      <p>Names, brands and words without a sign are often fingerspelled, spelled letter by letter with the hand. If a word is hard to catch, ask the customer to type it.</p>
-      <p>To learn the ASL manual alphabet, see Lifeprint, a free ASL course by Dr. Bill Vicars: <a href="https://www.lifeprint.com/asl101/fingerspelling/" target="_blank" rel="noopener">lifeprint.com fingerspelling lessons</a></p>
-      <p class="note">The camera reads fingerspelled letters and a few common signs. It's an early version and can make mistakes.</p>
-    </section>
+    <div id="prefCard" class="pref" role="group" aria-labelledby="prefTitle" hidden>
+      <p id="prefTitle" class="pref-h">How would you like to talk?<span>Customer: tap one. Staff will follow.</span></p>
+      <div class="phrases" id="prefChoices"></div>
+    </div>
   </div>
 
-  <aside class="col">
-    <section class="card camcard" aria-label="Signing customer camera">
-      <div class="card-h"><h2>Signing customer</h2><span class="meta">prototype</span></div>
-      <div id="camBox">
-        <div class="placeholder" id="camPlaceholder">
-          <svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-          <span>The customer appears here, with hand, arm and face tracking. Video stays on this device.</span>
-        </div>
-        <video id="cam" playsinline muted></video>
-        <canvas id="camOverlay"></canvas>
-        <span class="live-tag"><span class="dot"></span>live</span>
-        <div id="signGuess" aria-live="polite"></div>
-      </div>
-      <div class="cam-actions">
-        <button id="camBtn" class="go">Start camera</button>
-        <button id="flipCamBtn">Use back camera</button>
-      </div>
-      <div class="layers" role="group" aria-label="What to track">
-        <button class="chip" data-layer="hands" aria-pressed="true">Hands</button>
-        <button class="chip" data-layer="body" aria-pressed="true">Arms and body</button>
-        <button class="chip" data-layer="face" aria-pressed="true">Face and eyes</button>
-        <button class="chip" data-layer="builtIn" aria-pressed="true">Built-in shapes</button>
-      </div>
-      <p class="note" style="margin-top:8px">Reads 23 signs and letters live: A, B, C, D, E, F, I, L, O, R, S, U, V, W, X, Y, I love you, Open hand, hello, thank you, yes, no, and please. Early version, so it can miss or misread a sign. The customer can always tap or type instead.</p>
-      <dl class="readout" aria-label="Live tracking signals">
-        <dt>Hands</dt><dd id="rHands">–</dd>
-        <dt>Signing space</dt><dd id="rSpace">–</dd>
-        <dt>Arms</dt><dd id="rArms">–</dd>
-        <dt>Eyebrows</dt><dd id="rBrows">–</dd>
-        <dt>Mouth</dt><dd id="rMouth">–</dd>
-        <dt>Eyes</dt><dd id="rGaze">–</dd>
-        <dt>Head</dt><dd id="rHead">–</dd>
-        <dt>Speed</dt><dd id="rFps">–</dd>
-      </dl>
-      <p class="note" style="margin-top:8px">These are raw tracking signals that ASL uses (eyebrows, for example, help mark questions). The app does not interpret them as words.</p>
-      <p id="camStatus" class="note" role="status">Loading</p>
-      <div id="signSentence" aria-label="Signs recognized so far"></div>
-      <details class="teach">
-        <summary>Teach a sign (experiment)</summary>
-        <p class="note">Shapes you teach are saved in this browser and take priority over the built-in shapes. The camera matches hand shapes only.</p>
-        <div class="row">
-          <input id="teachWord" placeholder="Word, like thank you" aria-label="Word to teach">
-          <button id="teachBtn">Teach</button>
-        </div>
-        <div id="taughtList"></div>
-        <div class="row"><button id="signClear" class="chip quiet">Clear signed words</button></div>
-      </details>
-    </section>
-
-    <section class="card" id="phoneCard">
-      <div class="card-h"><h2>Text from a phone</h2><span class="meta" id="phoneState">off</span></div>
-      <p class="note" style="margin:0 0 12px">The customer scans the code and types on their own phone. Their messages appear here, and what staff say appears on their phone.</p>
-      <div id="qrBox" hidden>
-        <div id="qr" aria-label="QR code to connect a phone"></div>
-        <p class="meta" id="joinLink"></p>
-      </div>
+  <section class="card staff" aria-labelledby="staffTitle">
+    <div class="card-h"><h2 id="staffTitle"><span class="dot owner"></span>Staff</h2></div>
+    <div class="stack">
+      <button id="listenBtn" class="primary">Start live captions</button>
+      <div class="seg wide" role="group" aria-label="Language staff speak"><button id="srEn" aria-pressed="true">Speaks English</button><button id="srZh" aria-pressed="false" lang="zh-Hans">说中文</button></div>
+      <div class="phrases" id="ownerPhrases"></div>
       <div class="row">
-        <button id="phoneBtn" class="go" style="flex:1"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Connect a phone</button>
+        <input id="ownerInput" placeholder="Type a reply" aria-label="Staff types a reply" enterkeyhint="send">
+        <button id="ownerSend" class="primary">Show</button>
       </div>
-      <p id="phoneStatus" class="note" role="status"></p>
-    </section>
+    </div>
+    <p id="speechStatus" class="note" role="status"></p>
+    <button id="typeInstead" class="quiet" hidden>Type instead</button>
+  </section>
 
-    <section class="card">
-      <div class="card-h"><h2>Notes</h2><span class="meta">not saved</span></div>
-      <textarea id="notes" aria-label="Notes" placeholder="Anything that needs more room, like an order, an address or a price list"></textarea>
-      <div class="notes-actions">
-        <button id="notesShow" class="go">Show on caption</button>
-        <button id="notesClear" class="quiet">Clear</button>
+  <section class="card customer camcard" aria-labelledby="customerTitle">
+    <div class="card-h"><h2 id="customerTitle"><span class="dot customer"></span>Customer</h2></div>
+    <button id="signToggle" class="quiet" aria-expanded="true" aria-controls="camBox">Sign reading (experimental)</button>
+    <div id="camBox">
+      <div class="placeholder" id="camPlaceholder">
+        <svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <span>Start the camera, or use a video or photo of the customer signing.</span>
       </div>
-    </section>
+      <video id="cam" playsinline muted></video>
+      <img id="camPhoto" alt="The photo being read">
+      <canvas id="camOverlay"></canvas>
+      <span class="live-tag"><span class="dot"></span><span id="liveTagText">live</span></span>
+      <div id="signGuess" aria-live="polite"></div>
+    </div>
+    <div class="cam-under">
+      <span id="readerLine">Sign reader: Built-in rules</span>
+      <button id="flipCamBtn" class="quiet">Use back camera</button>
+    </div>
+    <div class="cam-actions">
+      <button id="camBtn" class="go">Start camera</button>
+      <button id="videoBtn"><svg class="i" viewBox="0 0 24 24"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>Use a video</button>
+      <button id="photoBtn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Use a photo</button>
+      <input type="file" id="videoFile" accept="video/*" aria-label="Choose a video of signing" hidden>
+      <input type="file" id="photoFile" accept="image/*" aria-label="Choose a photo of a sign" hidden>
+    </div>
+    <div class="sentence-tools" id="sentenceTools" role="group" aria-label="Signed sentence" hidden>
+      <button id="sentenceDone" disabled>Done</button>
+      <button id="sentenceUndo" disabled>Undo word</button>
+    </div>
+    <div class="whole-ask" id="wholeSignAsk" role="group" aria-labelledby="wholeSignAskTitle" hidden>
+      <p class="note" id="wholeSignAskTitle" aria-live="polite">Did they sign:</p>
+      <div class="phrases" id="wholeSignChoices"></div>
+    </div>
+    <p id="camStatus" class="note" role="status"></p>
+    <div id="signSentence" aria-label="Signs recognized so far"></div>
+    <p class="honest">Sign reading is an early version and can misread. <span id="privacyNote">Video and photos stay on this device.</span></p>
+    <hr class="split">
+    <div class="stack">
+      <div class="phrases" id="customerPhrases"></div>
+      <div class="row">
+        <input id="customerInput" placeholder="Type a message" aria-label="Customer types a message" enterkeyhint="send">
+        <button id="customerSend" class="go">Show</button>
+      </div>
+    </div>
+  </section>
 
-    <section class="card">
-      <div class="card-h"><h2>Conversation</h2><span class="meta" id="histCount">0 messages</span></div>
-      <ul id="history"></ul>
-    </section>
-  </aside>
-</div>
+  <details class="more" id="more">
+    <summary><strong>More</strong><span>Phone, notes, conversation, sign reader</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="more-grid">
+      <div class="more-col">
+        <section class="card" id="phoneCard" tabindex="-1" aria-labelledby="phoneTitle">
+          <div class="card-h"><h2 id="phoneTitle">Text from a phone</h2><span class="meta" id="phoneState">off</span></div>
+          <p class="note" style="margin:0 0 12px">The customer scans the code and types on their own phone. Their messages appear here, and what staff say appears on their phone.</p>
+          <div id="qrBox" hidden>
+            <div id="qr" aria-label="QR code to connect a phone"></div>
+            <p class="meta" id="joinLink"></p>
+          </div>
+          <div class="row">
+            <button id="phoneBtn" class="go" style="flex:1"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Connect a phone</button>
+          </div>
+          <p id="phoneStatus" class="note" role="status"></p>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>Conversation</h2><span class="meta" id="histCount">0 messages</span></div>
+          <ul id="history"></ul>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>Notes</h2><span class="meta">not saved</span></div>
+          <textarea id="notes" aria-label="Notes" placeholder="Anything that needs more room, like an order, an address or a price list"></textarea>
+          <div class="notes-actions">
+            <button id="notesShow" class="go">Show on caption</button>
+            <button id="notesClear" class="quiet">Clear</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Sound and help</h2>
+          <label class="check" id="speakWrap" style="margin-top:12px"><input type="checkbox" id="speakToggle" checked> Read customer messages aloud</label>
+          <label class="check"><input type="checkbox" id="autoClearToggle" checked> Clear the screen after 5 quiet minutes, for the next customer's privacy</label>
+          <p id="ttsStatus" class="note"></p>
+          <div class="row" style="margin-top:12px"><button id="alphaBtn" aria-expanded="false" aria-controls="alphabet"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>Fingerspelling help</button></div>
+        </section>
+
+        <section id="alphabet" class="card" hidden>
+          <div class="card-h"><h2>Fingerspelling</h2></div>
+          <p>Names, brands and words without a sign are often fingerspelled, spelled letter by letter with the hand. If a word is hard to catch, ask the customer to type it.</p>
+          <p>To learn the ASL manual alphabet, see Lifeprint, a free ASL course by Dr. Bill Vicars: <a href="https://www.lifeprint.com/asl101/fingerspelling/" target="_blank" rel="noopener">lifeprint.com fingerspelling lessons</a></p>
+          <p class="note">The camera reads fingerspelled letters and a few common signs. It's an early version and can make mistakes.</p>
+        </section>
+      </div>
+
+      <div class="more-col">
+        <section class="card sign-extra" aria-labelledby="readerTitle">
+          <h2 id="readerTitle">Sign reader</h2>
+          <p class="note" style="margin:8px 0 12px">How the camera, video or photo is read.</p>
+          <div class="seg wide list" role="group" aria-label="Sign reader" id="readerSwitch">
+            <button data-reader="rules" aria-pressed="true">Built-in rules</button>
+            <button data-reader="knn" aria-pressed="false">Trained on photos</button>
+            <button data-reader="remote" aria-pressed="false">Remote reader</button>
+          </div>
+          <p id="readerStatus" class="note" role="status"></p>
+          <p class="note">Built-in rules read 23 signs and letters: A, B, C, D, E, F, I, L, O, R, S, U, V, W, X, Y, I love you, Open hand, hello, thank you, yes, no, and please. Trained on photos compares the hand with labeled photos. Remote reader sends frames to the server this page came from. The customer can always tap or type instead.</p>
+          <h3 id="signModeTitle" style="margin-top:16px">Read signs as</h3>
+          <div class="seg wide" role="group" aria-labelledby="signModeTitle" id="signModeSwitch">
+            <button data-signmode="sentence" aria-pressed="true">Whole sentence</button>
+            <button data-signmode="word" aria-pressed="false">Word by word</button>
+          </div>
+          <p class="note">Whole sentence: the caption fills in while the customer signs. After a 2 second pause, or when someone taps Done, the sentence is shown, read aloud and saved once. Words stay in the order they were signed. The app does not turn ASL grammar into English.</p>
+          <h3 style="margin-top:16px">Whole signs</h3>
+          <label class="check"><input type="checkbox" id="wholeSignSwitch"> Suggest whole signs (experimental, 250 signs)</label>
+          <p id="wholeSignStatus" class="note" role="status"></p>
+          <p class="note">When a sign ends, up to 3 guesses can appear under the camera as buttons. Nothing is added to the caption until someone taps one. When the reader is torn between two words, both are shown and marked "Close call". These suggestions have not been tested with real signers. The first time, turning this on downloads about 23 MB. It reuses the winning entry of a 2023 Kaggle sign contest; credit in models/whole-signs/CREDIT.md.</p>
+        </section>
+
+        <section class="card sign-extra" aria-labelledby="trackTitle">
+          <h2 id="trackTitle" style="margin-bottom:12px">What to track</h2>
+          <div class="layers" role="group" aria-label="What to track">
+            <button class="chip" data-layer="hands" aria-pressed="true">Hands</button>
+            <button class="chip" data-layer="body" aria-pressed="true">Arms and body</button>
+            <button class="chip" data-layer="face" aria-pressed="true">Face and eyes</button>
+            <button class="chip" data-layer="builtIn" aria-pressed="true">Built-in shapes</button>
+          </div>
+          <dl class="readout" aria-label="Live tracking signals">
+            <dt>Hands</dt><dd id="rHands">–</dd>
+            <dt>Signing space</dt><dd id="rSpace">–</dd>
+            <dt>Arms</dt><dd id="rArms">–</dd>
+            <dt>Eyebrows</dt><dd id="rBrows">–</dd>
+            <dt>Mouth</dt><dd id="rMouth">–</dd>
+            <dt>Eyes</dt><dd id="rGaze">–</dd>
+            <dt>Head</dt><dd id="rHead">–</dd>
+            <dt>Speed</dt><dd id="rFps">–</dd>
+          </dl>
+          <p class="note">These are raw tracking signals that ASL uses (eyebrows, for example, help mark questions). The app does not read them as words.</p>
+        </section>
+
+        <section class="card sign-extra" aria-labelledby="teachTitle">
+          <h2 id="teachTitle">Teach a sign</h2>
+          <p class="note" style="margin:8px 0 12px">An experiment. Shapes you teach are saved in this browser and come before the built-in shapes. Only hand shapes are matched. Start the camera or a video first.</p>
+          <div class="row">
+            <input id="teachWord" placeholder="Word, like thank you" aria-label="Word to teach">
+            <button id="teachBtn">Teach</button>
+          </div>
+          <div id="taughtList"></div>
+          <div class="row" style="margin-top:12px"><button id="signClear" class="chip">Clear signed words</button></div>
+        </section>
+      </div>
+    </div>
+  </details>
+</main>
 
 <div id="phoneApp" hidden>
   <header class="p-bar">
@@ -401,7 +532,8 @@
 
 <footer class="foot">
   <span>Free to use, no account, no ads</span>
-  <span>Prototype: sign-to-text is the next step</span>
+  <span>Early prototype, not tested with Deaf users yet</span>
+  <span>Not a replacement for an interpreter</span>
   <span>Live captions use the browser's speech service</span>
 </footer>
 
@@ -420,7 +552,18 @@
   ];
 
   var $ = function (id) { return document.getElementById(id); };
-  var display = $("display"), who = $("who"), message = $("message"), interim = $("interim");
+  var display = $("display"), who = $("who"), message = $("message"), interim = $("interim"), srLog = $("srLog");
+  var clearedNote = $("clearedNote");
+  var earlier = $("earlier");
+  // Smooth scrolling, unless the device asks for less motion.
+  function scrollBehavior() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  }
+  window.CounterScroll = scrollBehavior;
+  // Offline copy (sw.js): a reload on bad or no wifi still opens the page. Quietly skipped where unsupported.
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
   var history = $("history");
 
   // ---------- showing messages ----------
@@ -472,7 +615,11 @@
     }
     return Promise.resolve("");
   }
-  function updateZh(text) {
+  // say: true = read the translation to screen readers once it arrives (finished captions);
+  // "settled" = word by word, where the caption keeps growing: read it once, after 2 quiet seconds.
+  var zhSayTimer = null, SETTLE_MS = 2000;
+  function updateZh(text, say) {
+    clearTimeout(zhSayTimer);
     zhEl.textContent = "";
     if (lang === "en" || !text) return;
     // Already Chinese (for example captions of Mandarin speech): no translation line needed.
@@ -483,12 +630,18 @@
     translate(text, want).then(function (t) {
       if (lang !== want || message.textContent !== text) return;
       zhEl.textContent = t || NONE[want];
+      if (!say || !t) return;
+      if (say !== "settled") { announce("", t, HTML_LANG[want]); return; }
+      zhSayTimer = setTimeout(function () {
+        if (lang === want && message.textContent === text) announce("", t, HTML_LANG[want]);
+      }, SETTLE_MS);
     });
   }
   var LABELS = {
     owner:    { en: "Staff says:", es: "El personal dice:", zh: "店员说：" },
     customer: { en: "Customer says:", es: "El cliente dice:", zh: "顾客说：" },
     signed:   { en: "Customer signed:", es: "El cliente dijo en señas:", zh: "顾客打手语：" },
+    signing:  { en: "Customer is still signing…", es: "El cliente sigue haciendo señas…", zh: "顾客还在打手语…" },
     note:     { en: "Note:", es: "Nota:", zh: "备注：" }
   };
   var lastKind = null;
@@ -502,21 +655,90 @@
   Object.keys(LANG_BTNS).forEach(function (k) { LANG_BTNS[k].addEventListener("click", function () { setLang(k); }); });
 
   // newWord: for the sign camera, only the newly signed word is logged and read aloud.
-  function show(text, from, label, newWord, viaPhone) {
+  // grows: word-by-word signing, where text is the whole sentence so far and grows with each word.
+  function show(text, from, label, newWord, viaPhone, grows) {
     text = (text || "").trim();
     if (!text) return;
     if (!viaPhone && window.CounterTalk.relay) window.CounterTalk.relay(newWord || text, from);
+    var growing = grows && lastFinal && lastFinal.kind === "signed";
     lastKind = label === "signed" ? "signed" : from;
     if (!LABELS[lastKind]) lastKind = "customer";
+    var same = lastFinal && lastFinal.text === text && lastFinal.kind === lastKind;
+    if (!growing && !same) keepLastFinal();
+    if (!same) lastFinal = { text: text, kind: lastKind, kept: false };
     who.textContent = LABELS[lastKind][lang];
     who.className = from;
+    display.classList.remove("building");
+    clearedNote.hidden = true;
+    if (!growing) cueNewCaption();
+    armAutoClear();
     message.textContent = text;
+    tagLang(message, text);
     interim.textContent = "";
-    updateZh(text);
+    announce(who.textContent, grows && newWord ? newWord : text, message.lang);
+    updateZh(text, grows ? "settled" : true);
     addHistory(newWord ? "(signed) " + newWord : text, from);
     if (from === "customer") speak(newWord || text);
   }
-  window.CounterTalk = { show: show, relay: null, customerPhrases: CUSTOMER_PHRASES };
+
+  // Sentence mode: the sentence so far, while the customer is still signing.
+  // Shown only: not logged, not read aloud, not sent to a phone. show() does that once at the end.
+  function showSigning(text) {
+    text = (text || "").trim();
+    if (!text) {
+      // The sentence was undone or cleared before it finished: back to an empty caption.
+      if (lastKind !== "signing") return;
+      who.textContent = "Ready"; who.className = ""; lastKind = null;
+      display.classList.remove("building");
+      message.textContent = ""; interim.textContent = ""; zhEl.textContent = "";
+      message.removeAttribute("lang");
+      return;
+    }
+    if (lastKind !== "signing") keepLastFinal();
+    armAutoClear();   // a customer part-way through a sentence is not "quiet"
+    lastKind = "signing";
+    who.textContent = LABELS.signing[lang];
+    who.className = "customer";
+    display.classList.add("building");
+    message.textContent = text;
+    tagLang(message, text);
+    interim.textContent = "";
+    updateZh(text);
+  }
+  window.CounterTalk = { show: show, showSigning: showSigning, onClear: null, relay: null, customerPhrases: CUSTOMER_PHRASES };
+
+  // Captions first shows the two captions before the newest one, so a slow reader can catch up.
+  // lastFinal: the newest finished caption; it moves up once, when the next caption starts.
+  var lastFinal = null;
+  function keepLastFinal() {
+    if (lastFinal && !lastFinal.kept) { keepEarlier(lastFinal.text, lastFinal.kind); lastFinal.kept = true; }
+  }
+  function keepEarlier(text, kind) {
+    var p = document.createElement("p");
+    p.textContent = text;
+    p.className = kind === "owner" ? "by-owner" : kind === "note" ? "by-other" : "by-customer";
+    earlier.appendChild(p);
+    while (earlier.children.length > 2) earlier.removeChild(earlier.firstChild);
+  }
+
+  // Chinese text is tagged so screen readers use a Chinese voice; anything else follows the page.
+  var CJK = /[\u4e00-\u9fff]/;
+  function tagLang(el, text) {
+    if (CJK.test(text)) el.lang = "zh-Hans"; else el.removeAttribute("lang");
+  }
+
+  // Adds a finished caption to the screen readers' log, keeping only the last few.
+  // The label ("Staff says:") keeps the page's voice; only the caption text gets langTag.
+  function announce(label, text, langTag) {
+    var p = document.createElement("p");
+    if (label) p.appendChild(document.createTextNode(label + " "));
+    var span = document.createElement("span");
+    span.textContent = text;
+    if (langTag) span.lang = langTag;
+    p.appendChild(span);
+    srLog.appendChild(p);
+    while (srLog.children.length > 5) srLog.removeChild(srLog.firstChild);
+  }
 
   function addHistory(text, from) {
     var li = document.createElement("li");
@@ -586,20 +808,92 @@
     document.documentElement.style.setProperty("--msg-size", size + "rem");
   }
   $("biggerBtn").addEventListener("click", function () { setSize(size + 0.5); });
+  // For the "Captions first" layout (src/ui/captions-first.js). Until + or - is used, the size
+  // follows the screen width (CSS), so it is measured fresh each time.
+  function hasFixedSize() { return !!document.documentElement.style.getPropertyValue("--msg-size"); }
+  window.CounterTalk.setSize = setSize;
+  window.CounterTalk.hasFixedSize = hasFixedSize;
+  window.CounterTalk.getSize = function () { return hasFixedSize() ? size : parseFloat(getComputedStyle(message).fontSize) / 16 || size; };
+  window.CounterTalk.resetSize = function () {
+    document.documentElement.style.removeProperty("--msg-size");
+    size = parseFloat(getComputedStyle(message).fontSize) / 16 || 3.5;
+  };
   $("smallerBtn").addEventListener("click", function () { setSize(size - 0.5); });
 
-  $("clearBtn").addEventListener("click", function () {
+  function clearScreen() {
+    clearedNote.hidden = true;
+    clearTimeout(cueTimer); display.classList.remove("new-caption");
     who.textContent = "Ready"; who.className = ""; lastKind = null;
+    display.classList.remove("building");
     message.textContent = ""; interim.textContent = ""; zhEl.textContent = "";
+    message.removeAttribute("lang");
+    earlier.textContent = ""; srLog.textContent = ""; lastFinal = null;
     history.innerHTML = ""; updateCount();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (window.CounterTalk.onClear) window.CounterTalk.onClear();   // drops a sentence still being signed
+  }
+  $("clearBtn").addEventListener("click", function () {
+    clearScreen();
   });
+
+  // Between customers (Dec 11). 1: a steady edge on the caption box for 2 seconds when a new caption
+  // arrives, since a Deaf customer can't hear it come in. No sound, no flashing.
+  var cueTimer = null;
+  function cueNewCaption() {
+    clearTimeout(cueTimer);
+    display.classList.add("new-caption");
+    cueTimer = setTimeout(function () { display.classList.remove("new-caption"); }, 2000);
+  }
+
+  // 2: after 5 quiet minutes (no new caption, touch or key press) the screen clears itself, so the
+  // next customer can't read the last one's words. A switch under "Sound and help" turns it off.
+  var AUTO_CLEAR_MS = 5 * 60 * 1000;
+  var AUTO_CLEAR_KEY = "countersign-autoclear";
+  var autoClearToggle = $("autoClearToggle"), autoClearTimer = null;
+  try { if (localStorage.getItem(AUTO_CLEAR_KEY) === "off") autoClearToggle.checked = false; } catch (e) { /* private mode */ }
+  function autoClearNow() {
+    if (!lastFinal && !history.firstChild && !message.textContent) return;
+    clearScreen();
+    // Typed text belongs to the last customer too. Programmatic changes don't fire "input", so
+    // this doesn't restart the timer.
+    $("notes").value = ""; $("customerInput").value = "";
+    if (window.CounterTalk.endPhone) window.CounterTalk.endPhone();
+    clearedNote.hidden = false;
+  }
+  function armAutoClear() {
+    clearTimeout(autoClearTimer);
+    if (!autoClearToggle.checked) return;
+    autoClearTimer = setTimeout(autoClearNow, AUTO_CLEAR_MS);
+  }
+  autoClearToggle.addEventListener("change", function () {
+    try { localStorage.setItem(AUTO_CLEAR_KEY, autoClearToggle.checked ? "on" : "off"); } catch (e) { /* private mode */ }
+    armAutoClear();
+  });
+  ["pointerdown", "keydown", "input"].forEach(function (t) { document.addEventListener(t, armAutoClear, { passive: true }); });
+  // For checking only: run the 5-minute clear now.
+  window.CounterTalk.autoClearNow = autoClearNow;
+
+  // 3: keep the screen on while the page is open, where the browser allows it (Screen Wake Lock).
+  var wakeLock = null, asking = false;
+  function keepScreenOn() {
+    if (!("wakeLock" in navigator) || document.visibilityState !== "visible" || wakeLock || asking) return;
+    asking = true;
+    navigator.wakeLock.request("screen").then(function (l) {
+      asking = false; wakeLock = l;
+      l.addEventListener("release", function () { wakeLock = null; });
+    }).catch(function () { asking = false; /* not allowed yet: the screen may dim; a touch asks again */ });
+  }
+  document.addEventListener("visibilitychange", keepScreenOn);
+  // Some browsers allow it only after a touch, so a refused first ask is tried again on the next one.
+  document.addEventListener("pointerdown", keepScreenOn, { passive: true });
+  keepScreenOn();
+  window.CounterTalk.screenLock = function () { return !!wakeLock; };
 
   $("alphaBtn").addEventListener("click", function () {
     var a = $("alphabet");
     a.hidden = !a.hidden;
     this.setAttribute("aria-expanded", a.hidden ? "false" : "true");
-    if (!a.hidden) a.scrollIntoView({ behavior: "smooth" });
+    if (!a.hidden) a.scrollIntoView({ behavior: scrollBehavior() });
   });
 
   // ---------- reading aloud (speech synthesis) ----------
@@ -621,12 +915,26 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var listenBtn = $("listenBtn"), status = $("speechStatus");
   var rec, listening = false, stopping = false, restartAvailable = false;
+  // When captions can't run, show one button that goes straight to the staff typing box.
+  // note: what the big caption says in Captions first (the customer is reading it).
+  function offerTyping(note) {
+    $("typeInstead").hidden = false;
+    var capStopped = $("capStopped");
+    capStopped.textContent = note || "Captions stopped.";
+    capStopped.hidden = false;
+  }
+  $("typeInstead").addEventListener("click", function () {
+    var box = $("ownerInput");
+    box.scrollIntoView({ behavior: window.CounterScroll(), block: "center" });
+    box.focus();
+  });
 
   if (!SR) {
     listenBtn.disabled = true;
     listenBtn.textContent = "Live captions not available";
     $("srEn").disabled = true; $("srZh").disabled = true;
     status.textContent = "This browser can't turn speech into text. Use the phrase buttons or type instead.";
+    offerTyping("No live captions in this browser.");
   } else {
     rec = new SR();
     rec.lang = "en-US";
@@ -665,9 +973,15 @@
         status.textContent = "Didn't hear anything. Tap to try again, or type instead.";
       } else if (e.error === "network") {
         status.textContent = "Live captions lost their connection. Tap to try again, or type instead.";
+      } else if (e.error === "audio-capture") {
+        status.textContent = "No microphone was found. Plug one in or check the sound settings, or type instead.";
+      } else if (e.error === "language-not-supported") {
+        status.textContent = "This browser can't make captions in this language. Try the other language button, or type instead.";
       } else {
-        status.textContent = "Captions stopped (" + e.error + "). Tap to try again.";
+        // Any other code (aborted, bad-grammar and so on) is not something staff can fix by hand.
+        status.textContent = "Captions stopped. Tap to try again, or type instead.";
       }
+      offerTyping();
     };
     // Retry once before requiring another tap if no new caption comes through.
     rec.onend = function () {
@@ -677,7 +991,7 @@
         startListening();
         return;
       }
-      if (listening) status.textContent = "Captions ended. Tap to try again, or type instead.";
+      if (listening) { status.textContent = "Captions ended. Tap to try again, or type instead."; offerTyping(); }
       if (stopping) status.textContent = "";
       resetListening();
     };
@@ -710,8 +1024,11 @@
     } catch (err) {
       resetListening();
       status.textContent = "Couldn't start live captions. Tap to try again, or type instead.";
+      offerTyping();
       return;
     }
+    $("typeInstead").hidden = true;
+    $("capStopped").hidden = true;
     listening = true;
     listenBtn.classList.add("on");
     listenBtn.textContent = "Stop live captions";
@@ -742,29 +1059,125 @@
 })();
 </script>
 <script type="module">
-// Sign camera (beta): live hand tracking, built-in shapes and taught signs.
-// Hand tracking: Google MediaPipe Hand Landmarker, running on this device.
-// No video or images leave the device. Taught signs are saved in this browser only.
+// Sign reading: camera, video file or photo in, signed words out to the big caption.
+// Hand tracking: Google MediaPipe (hands, body, face), running in this browser tab.
+// With the built-in or trained reader, no video or photo leaves the device.
+// The remote reader sends small frames to the server this page came from.
+// The sign-reading logic lives in src/signs/ and the inputs in src/camera/, so both can be tested.
+import { features } from "./src/signs/hand-shape.js";
+import { createRecognizer } from "./src/signs/recognizer.js";
+import { createPipeline } from "./src/signs/pipeline.js";
+import { createSentenceBuilder } from "./src/signs/sentence.js";
+import { createCaptionBuilder } from "./src/signs/caption-builder.js";
+import { openCamera, openVideoFile, openImageFile, sourceErrorFrom } from "./src/camera/sources.js";
+
+// The sign reader the page starts with: "rules", "knn" or "remote".
+// "knn" (Trained on photos) is the default because it beat the rules in the measured test: eval/RESULTS.md.
+const DEFAULT_READER = "knn";
+const READER_KEY = "countersign.reader.v1";
+const READER_NAMES = { rules: "Built-in rules", knn: "Trained on photos", remote: "Remote reader" };
+const KNN_URL = "models/letters-knn.json";
+const REMOTE_ENDPOINT = "api/recognize";       // relative, so it also works when the app sits in a subfolder
+const REMOTE_IMAGE_MAX = 384;                  // long side of a frame sent to the remote reader, in pixels
+const PHOTO_FRAMES = 10, PHOTO_STEP_MS = 33;   // a photo is one frame; the caption needs 10 same frames in a row
+const REMOTE_WAIT_MS = 15000;                  // how long a photo waits for the remote reader
+// "sentence": collect signs into one sentence, then show, log and read it once (src/signs/sentence.js).
+// "word": show, log and read each word as it comes, like the first version.
+const DEFAULT_SIGN_MODE = "sentence";
+const SIGN_MODE_KEY = "countersign.signMode.v1";
+const SENTENCE_CHECK_MS = 200;                 // how often a sentence checks for the pause when no frames come in
+
 const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
-let FilesetResolver, HandLandmarker, PoseLandmarker, FaceLandmarker, DrawingUtils;   // loaded when the camera starts
+let FilesetResolver, HandLandmarker, PoseLandmarker, FaceLandmarker, DrawingUtils;   // loaded on first use
 
 const $ = (id) => document.getElementById(id);
-const video = $("cam"), canvas = $("camOverlay"), ctx = canvas.getContext("2d");
-const camBox = $("camBox"), placeholder = $("camPlaceholder");
+const video = $("cam"), photo = $("camPhoto"), canvas = $("camOverlay"), ctx = canvas.getContext("2d");
+const camBox = $("camBox"), placeholder = $("camPlaceholder"), camBtn = $("camBtn");
 const placeholderText = placeholder.querySelector("span"), idlePlaceholder = placeholderText.textContent;
 const camStatus = $("camStatus"), guess = $("signGuess"), sentenceEl = $("signSentence");
+const readerLine = $("readerLine"), readerStatus = $("readerStatus"), privacyNote = $("privacyNote");
 const STORE = "counterTalkSigns.v1";
+const TRACKING_FAILED = "Hand tracking could not load. It needs an internet connection the first time.";
 
-let landmarker = null, stream = null, running = false, facing = "user";
+const layers = { hands: true, body: true, face: true, builtIn: true };
+let landmarker = null, poser = null, facer = null, trackMode = "VIDEO";
+let source = null;            // { kind: "camera" | "video" | "photo", stop() }
+let running = false;          // the tracking loop is on (camera or video)
+let opening = false;          // a source is being opened
+let job = 0;                  // goes up on every start and stop, so old work can tell it is out of date
+let facing = "user";
 let samples = loadSamples();
-let recording = null;          // { word, until, count }
-let lastLabel = null, streak = 0, streakStart = 0, heldShape = null;
-let lastTaughtEmit = { word: null, t: 0 }, lastLetterSeen = -Infinity;
-let words = [];
-let motionHistory = [], lastMotion = -Infinity, activeHand = null;
+let recording = null;         // { word, until, count }
+let activeHand = null, teachTimer = null;
 
-const STABLE_FRAMES = 10;      // same guess this many frames in a row before it counts
-const MATCH_LIMIT = 0.45;      // how close a hand shape must be to a taught one (palm-length units)
+// One frame in, caption words out. The reader can be swapped (see src/signs/recognizer.js).
+let reader = createRecognizer("rules");
+// The caption builder is made here (the pipeline would make the same one) so a tapped
+// whole-sign suggestion can enter the caption the same way a recognized whole word does.
+const captionBuilder = createCaptionBuilder();
+const pipeline = createPipeline({
+  recognizer: reader,
+  taughtSamples: () => samples,
+  builtIn: () => layers.builtIn,
+  builder: captionBuilder
+});
+
+// ---------- sentence mode ----------
+// Pause 2 s, Done button, or 30 s in all ends a sentence. Rules and tests: src/signs/sentence.js.
+let signMode = DEFAULT_SIGN_MODE;
+try { signMode = localStorage.getItem(SIGN_MODE_KEY) || DEFAULT_SIGN_MODE; } catch (e) { /* private mode */ }
+if (signMode !== "word") signMode = "sentence";
+const sentence = createSentenceBuilder({ now: () => performance.now() });
+const sentenceTools = $("sentenceTools"), sentenceDone = $("sentenceDone"), sentenceUndo = $("sentenceUndo");
+let sentenceTimer = null;
+
+// Whole-sign suggestions (experimental). Off by default; nothing loads until it is turned on.
+// The logic and its tests: src/signs/whole-signs.js, tests/whole-signs.test.mjs.
+const WHOLE_SIGNS_KEY = "countersign.wholeSigns.v1";
+const WHOLE_SIGNS_KEEP_MS = 20000;             // suggestions nobody taps go away after 20 s
+const wholeSigns = {
+  on: false,          // the switch
+  lib: null,          // the src/signs/whole-signs.js module, once loaded
+  reader: null,       // createWholeSignReader(), once loaded
+  segmenter: null,    // when a sign starts and ends
+  busy: false,        // a sign is being read now
+  hideTimer: null,
+  last: null          // the last read, for checking: { frames, reason, runMs, compileMs, backend, top }
+};
+
+function applySentence(events) {
+  for (const e of events) {
+    if (e.type === "update") {
+      sentenceEl.textContent = e.text;
+      window.CounterTalk.showSigning(e.text);
+    } else if (e.type === "done") {
+      // The one time this sentence is shown as final, logged, read aloud and sent to a phone.
+      sentenceEl.textContent = e.text;
+      window.CounterTalk.show(e.text, "customer", "signed", e.text);
+    }
+  }
+  if (sentence.active && !sentenceTimer) {
+    sentenceTimer = setInterval(() => applySentence(sentence.tick()), SENTENCE_CHECK_MS);
+  } else if (!sentence.active && sentenceTimer) {
+    clearInterval(sentenceTimer); sentenceTimer = null;
+  }
+  updateSentenceTools();
+}
+function updateSentenceTools() {
+  sentenceTools.hidden = signMode !== "sentence" || !(source || opening || sentence.active);
+  sentenceDone.disabled = sentenceUndo.disabled = !sentence.active;
+}
+const modeButtons = document.querySelectorAll("[data-signmode]");
+function setSignMode(mode, remember) {
+  if (mode !== "word") mode = "sentence";
+  if (mode === "word" && sentence.active) applySentence(sentence.finish());
+  // Each mode starts fresh, so word by word does not show words signed in sentence mode.
+  if (mode !== signMode) { pipeline.clear(); sentenceEl.textContent = ""; }
+  signMode = mode;
+  modeButtons.forEach((b) => b.setAttribute("aria-pressed", b.dataset.signmode === mode ? "true" : "false"));
+  if (remember) { try { localStorage.setItem(SIGN_MODE_KEY, mode); } catch (e) { /* private mode */ } }
+  updateSentenceTools();
+}
 
 function loadSamples() {
   try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) { return []; }
@@ -774,344 +1187,193 @@ function saveSamples() {
   catch (e) { camStatus.textContent = "Could not save taught signs in this browser."; }
 }
 
-// Turn 21 hand points into a shape that ignores where the hand is and how far away it is.
-function features(lm) {
-  const w = lm[0], m = lm[9];
-  const scale = Math.hypot(m.x - w.x, m.y - w.y, m.z - w.z) || 1;
-  const v = [];
-  for (const p of lm) v.push((p.x - w.x) / scale, (p.y - w.y) / scale, (p.z - w.z) / scale);
-  return v;
-}
-function distance(a, b) {
-  let s = 0;
-  for (let i = 0; i < a.length; i += 3) s += Math.hypot(a[i] - b[i], a[i + 1] - b[i + 1], a[i + 2] - b[i + 2]);
-  return s / (a.length / 3);
-}
-function classify(vec) {
-  if (!samples.length) return null;
-  const near = samples.map((s) => ({ w: s.w, d: distance(vec, s.v) }))
-    .sort((x, y) => x.d - y.d).slice(0, 5);
-  if (near[0].d > MATCH_LIMIT) return null;
-  const votes = {};
-  near.forEach((n) => { if (n.d <= MATCH_LIMIT) votes[n.w] = (votes[n.w] || 0) + 1; });
-  const best = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
-  return best && best[1] >= 3 ? best[0] : null;
-}
-
-// Angles and palm-relative distances work for either hand and any camera mirror.
-function handShape(lm) {
-  if (lm?.length !== 21) return null;
-  const vector = (a, b) => [lm[b].x - lm[a].x, lm[b].y - lm[a].y, lm[b].z - lm[a].z];
-  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const length = (v) => Math.hypot(...v);
-  const cosine = (a, b) => dot(a, b) / (length(a) * length(b));
-  const palm = length(vector(0, 9));
-  if (!(palm > 0)) return null;
-  const distance = (a, b) => length(vector(a, b)) / palm;
-  const joint = (a, b, c) => cosine(vector(b, a), vector(b, c));
-
-  const bends = [5, 9, 13, 17].map((base) => {
-    const pip = joint(base, base + 1, base + 2);
-    const dip = joint(base + 1, base + 2, base + 3);
-    const reach = distance(0, base + 3) - distance(0, base + 1);
-    const state = pip < -0.82 && dip < -0.80 && reach > 0.18 ? "E" :
-      (pip > -0.55 || dip > -0.55) && reach < 0.12 ? "C" : "?";
-    return { pip, dip, reach, state };
-  });
-  return { vector, dot, cosine, length, palm, distance, joint, bends,
-    fingers: bends.map((bend) => bend.state).join("") };
-}
-
-function classifyBuiltIn(lm, shape = handShape(lm)) {
-  if (!shape) return null;
-  const { vector, dot, cosine, length, palm, distance, joint, bends, fingers } = shape;
-  const across = vector(17, 5);
-  const thumbSide = dot(vector(5, 4), across) / (length(across) * palm);
-  const thumbOut = thumbSide > 0.35 && distance(2, 4) > 0.45 && joint(2, 3, 4) < -0.80;
-  const thumbFolded = thumbSide < -0.04 && distance(4, 9) < 0.85;
-  const thumbAcross = cosine(vector(2, 4), across) < -0.55;
-  const spread = (a, b) => distance(a + 3, b + 3) / distance(a, b);
-  const thumbGaps = [8, 12, 16, 20].map((tip) => distance(4, tip));
-
-  switch (fingers) {
-    case "CCCC":
-      if (thumbSide >= -0.12 && thumbSide <= 0.32 && distance(4, 5) < 0.55 &&
-          cosine(vector(2, 4), vector(0, 9)) > 0.65) return "A";
-      if (thumbFolded && thumbAcross && thumbGaps.every((gap) => gap < 0.45) &&
-          [8, 12, 16, 20].every((tip) => distance(0, tip) < distance(0, tip - 2) - 0.10)) return "E";
-      if (thumbFolded && cosine(vector(3, 4), across) < -0.55 && distance(4, 6) < 0.42 && distance(4, 10) < 0.48 &&
-          Math.min(thumbGaps[0], thumbGaps[1]) > 0.48) return "S";
-      break;
-    case "ECCE":
-      if (thumbOut) return "I love you";
-      break;
-    case "CCCE":
-      if (thumbOut) return "Y";
-      if (thumbFolded) return "I";
-      break;
-    case "ECCC":
-      if (thumbOut && Math.abs(cosine(vector(2, 4), vector(5, 8))) < 0.35) return "L";
-      if (distance(4, 12) < 0.23 && distance(4, 16) < 0.32 && distance(4, 20) < 0.4) return "D";
-      break;
-    case "EECC": {
-      const order = dot(vector(12, 8), across) / (length(across) * palm);
-      if (thumbFolded && spread(5, 9) < 1.35 && order < -0.08) return "R";
-      if (thumbFolded && spread(5, 9) > 1.6 && order > 0) return "V";
-      if (thumbFolded && spread(5, 9) < 1.25 && cosine(vector(5, 8), vector(9, 12)) > 0.96 &&
-          order > 0) return "U";
-      break;
-    }
-    case "EEEC":
-      if (thumbFolded && spread(5, 9) > 1.3 && spread(9, 13) > 1.3) return "W";
-      break;
-    case "EEEE": {
-      const gaps = [spread(5, 9), spread(9, 13), spread(13, 17)];
-      if (thumbFolded && gaps.every((gap) => gap < 1.3)) return "B";
-      if (thumbOut && gaps.every((gap) => gap > 1.35)) return "Open hand";
-      break;
-    }
-  }
-  if (fingers.slice(1) === "EEE" && (bends[0].pip > -0.7 || bends[0].dip > -0.65) &&
-      thumbGaps[0] < 0.23 && thumbGaps.slice(1).every((gap) => gap > 0.55)) return "F";
-  if (fingers.slice(1) === "CCC" && thumbFolded && bends[0].pip > -0.55 && bends[0].dip < -0.55 &&
-      cosine(vector(5, 6), vector(0, 9)) > 0.85 && cosine(vector(5, 8), vector(0, 9)) > 0.44 &&
-      distance(8, 5) > 0.38 && thumbGaps[0] > 0.35) return "X";
-
-  // A rounded cluster of fingertips distinguishes O from a fist or an open C.
-  if (bends.every(({ pip, reach }) => pip > -0.83 && reach > -0.06) &&
-      distance(0, 4) > 0.85 && thumbGaps.every((gap) => gap < 0.35)) return "O";
-  if (bends.every(({ pip, dip, reach }) => pip > -0.9 && pip < 0.20 && dip < -0.40 && reach > 0.10) &&
-      distance(0, 4) > 0.85 && thumbGaps.every((gap) => gap > 0.40 && gap < 1.2) &&
-      cosine(vector(3, 4), vector(4, 8)) > 0.30) return "C";
-  return null;
-}
-
-// Hand and face depth have different origins. Use apparent hand size relative to
-// face width as a cue for forward motion, and use image coordinates for position.
-function motionFrame(hand, shape, label, mesh, pose, aspect, t) {
-  const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-  const relative = (point, origin, width) => ({
-    x: (point.x - origin.x) / width,
-    y: (point.y - origin.y) * aspect / width
-  });
-  const center = midpoint(hand[0], hand[9]);
-  const fingertips = midpoint(hand[8], hand[12]);
-  let face = null, chest = null;
-  if (mesh?.[454] && mesh[234] && mesh[10] && mesh[152] && mesh[13] && mesh[127] && mesh[356]) {
-    const width = Math.abs(mesh[454].x - mesh[234].x);
-    if (width > 0.025) {
-      const palmSize = Math.hypot(hand[9].x - hand[0].x, (hand[9].y - hand[0].y) * aspect,
-        hand[17].x - hand[5].x, (hand[17].y - hand[5].y) * aspect);
-      face = {
-        ...relative(fingertips, midpoint(mesh[234], mesh[454]), width),
-        forehead: Math.min(...[10, 127, 356].map((i) => {
-          const p = relative(fingertips, mesh[i], width);
-          return Math.hypot(p.x, p.y);
-        })),
-        mouth: relative(fingertips, midpoint(mesh[13], mesh[152]), width),
-        wrist: relative(hand[0], mesh[152], width),
-        size: palmSize / width
-      };
-    }
-  }
-  const left = pose?.[11], right = pose?.[12];
-  if (left && right && (left.visibility ?? 1) >= 0.6 && (right.visibility ?? 1) >= 0.6) {
-    const width = Math.abs(left.x - right.x);
-    if (width > 0.05) {
-      const shoulders = midpoint(left, right);
-      const origin = { x: shoulders.x, y: shoulders.y + 0.35 * width / aspect };
-      chest = { ...relative(center, origin, width), wrist: relative(hand[0], shoulders, width) };
-    }
-  }
-  const { distance, fingers } = shape;
-  const grip = fingers.endsWith("CC") ? {
-    open: fingers.startsWith("EE") && Math.min(distance(4, 8), distance(4, 12)) > 0.60,
-    closed: Math.max(distance(4, 8), distance(4, 12)) < 0.24
-  } : null;
-  return { t, label, face, chest, grip, flat: label === "B" || label === "Open hand" };
-}
-
-function classifyMotion(history) {
-  const end = history[history.length - 1];
-  if (!end) return null;
-  // Only use the continuous tail of a gesture, within the current 1.2-second window.
-  const tail = (matches) => {
-    let i = history.length;
-    while (i > 0 && end.t - history[i - 1].t <= 1200 && matches(history[i - 1]) &&
-        (i === history.length || history[i].t - history[i - 1].t <= 250)) i--;
-    return history.slice(i);
-  };
-  const facePath = tail((frame) => frame.flat && frame.face);
-  if (facePath.length >= 4) {
-    const finish = end.face;
-    for (const frame of facePath) {
-      if (end.t - frame.t < 180) break;
-      const start = frame.face;
-      const away = Math.abs(finish.x) - Math.abs(start.x);
-      if (start.forehead < 0.30 && away > 0.42 && Math.abs(finish.x) > 0.68 &&
-          start.x * finish.x > -0.08 && Math.abs(finish.y - start.y) < 0.42) return "hello";
-      if (Math.hypot(start.mouth.x, start.mouth.y) < 0.30 && finish.mouth.y > 0.55 &&
-          finish.mouth.y - start.mouth.y > 0.40 && Math.abs(finish.x - start.x) < 0.48 &&
-          finish.size > start.size * 1.12) return "thank you";
-    }
-  }
-
-  const onBody = end.chest !== null;
-  const wrist = (frame) => onBody ? frame.chest?.wrist : frame.face?.wrist;
-  const fistPath = tail((frame) => {
-    const p = wrist(frame);
-    return (frame.label === "A" || frame.label === "S") && p &&
-      Math.abs(p.x) < (onBody ? 0.95 : 1.45) && p.y > -0.12 && p.y < (onBody ? 0.95 : 1.75);
-  });
-  if (fistPath.length >= 5 && end.t - fistPath[0].t >= 360) {
-    const threshold = onBody ? 0.13 : 0.22;
-    const first = wrist(fistPath[0]);
-    let extreme = first.y, direction = 0, strokes = 0;
-    for (const frame of fistPath) {
-      const p = wrist(frame);
-      if (Math.abs(p.x - first.x) > threshold * 1.6) break;
-      const delta = p.y - extreme;
-      if (direction && delta * direction > 0) extreme = p.y;
-      else if (Math.abs(delta) >= threshold) {
-        direction = Math.sign(delta);
-        extreme = p.y;
-        if (++strokes >= 4) return "yes";
-      }
-    }
-  }
-
-  const gripPath = tail((frame) => frame.grip);
-  if (end.grip?.closed && gripPath.length >= 4 && end.t - gripPath[0].t >= 220) {
-    let open = false, snaps = 0;
-    for (const { grip } of gripPath) {
-      if (grip.open) open = true;
-      if (open && grip.closed) { open = false; snaps++; }
-    }
-    if (snaps >= 2) return "no";
-  }
-
-  const chestPath = tail((frame) => frame.flat && frame.chest &&
-    Math.abs(frame.chest.x) < 0.42 && Math.abs(frame.chest.y) < 0.40);
-  if (chestPath.length >= 8 && end.t - chestPath[0].t >= 420 && makesChestCircle(chestPath)) return "please";
-  return null;
-}
-
-function makesChestCircle(path) {
-  const xs = path.map(({ chest }) => chest.x), ys = path.map(({ chest }) => chest.y);
-  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-  const rx = (maxX - minX) / 2, ry = (maxY - minY) / 2;
-  if (Math.min(rx, ry) < 0.09 || Math.max(rx, ry) > 0.26 || Math.max(rx, ry) / Math.min(rx, ry) > 1.8) return false;
-  const cx = minX + rx, cy = minY + ry;
-  let previous, positive = 0, negative = 0;
-  for (const { chest } of path) {
-    const x = (chest.x - cx) / rx, y = (chest.y - cy) / ry;
-    if (Math.hypot(x, y) < 0.55) return false;
-    const angle = Math.atan2(y, x);
-    if (previous !== undefined) {
-      const delta = Math.atan2(Math.sin(angle - previous), Math.cos(angle - previous));
-      if (Math.abs(delta) > Math.PI / 2) return false;
-      positive += Math.max(delta, 0);
-      negative += Math.max(-delta, 0);
-    }
-    previous = angle;
-  }
-  return Math.max(positive, negative) >= Math.PI * 1.8 && Math.min(positive, negative) < 0.65;
-}
-
-// Three trackers run together on this device: hands, body/arms, and face/eyes.
-let poser = null, facer = null;
+// ---------- tracking: hands, body and arms, face and eyes ----------
 const MODELS = "https://storage.googleapis.com/mediapipe-models/";
 async function make(Task, files, path, extra) {
   const opts = (delegate) => Object.assign({ baseOptions: { modelAssetPath: MODELS + path, delegate }, runningMode: "VIDEO" }, extra);
   try { return await Task.createFromOptions(files, opts("GPU")); }
   catch (e) { return await Task.createFromOptions(files, opts("CPU")); }
 }
-async function loadModel() {
-  if (landmarker) return landmarker;
-  camStatus.textContent = "Loading hand, body and face tracking (first time takes a few seconds)…";
-  ({ FilesetResolver, HandLandmarker, PoseLandmarker, FaceLandmarker, DrawingUtils } = await import(MP + "/vision_bundle.mjs"));
-  const files = await FilesetResolver.forVisionTasks(MP + "/wasm");
-  landmarker = await make(HandLandmarker, files, "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", { numHands: 2 });
-  // Body and face are extras: if one fails to load, hands still work.
-  [poser, facer] = await Promise.all([
-    make(PoseLandmarker, files, "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", { numPoses: 1 }).catch(() => null),
-    make(FaceLandmarker, files, "face_landmarker/face_landmarker/float16/1/face_landmarker.task", { numFaces: 1, outputFaceBlendshapes: true }).catch(() => null)
-  ]);
-  return landmarker;
+let loading = null;
+function loadTracking() {
+  if (landmarker) return Promise.resolve(landmarker);
+  if (!loading) {
+    loading = (async () => {
+      camStatus.textContent = "Loading hand, body and face tracking. The first time takes a few seconds.";
+      ({ FilesetResolver, HandLandmarker, PoseLandmarker, FaceLandmarker, DrawingUtils } = await import(MP + "/vision_bundle.mjs"));
+      const files = await FilesetResolver.forVisionTasks(MP + "/wasm");
+      const hands = await make(HandLandmarker, files, "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", { numHands: 2 });
+      // Body and face are extras: if one fails to load, hands still work.
+      [poser, facer] = await Promise.all([
+        make(PoseLandmarker, files, "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", { numPoses: 1 }).catch(() => null),
+        make(FaceLandmarker, files, "face_landmarker/face_landmarker/float16/1/face_landmarker.task", { numFaces: 1, outputFaceBlendshapes: true }).catch(() => null)
+      ]);
+      trackMode = "VIDEO";
+      landmarker = hands;
+      return hands;
+    })().finally(() => { loading = null; });
+  }
+  return loading;
+}
+// Photos use image mode, the camera and videos use video mode.
+async function setTrackMode(mode) {
+  if (trackMode === mode) return;
+  await Promise.all([landmarker, poser, facer].filter(Boolean).map((t) => t.setOptions({ runningMode: mode })));
+  trackMode = mode;
+}
+async function trackingReady(mode, myJob) {
+  try {
+    await loadTracking();
+    await setTrackMode(mode);
+  } catch (e) {
+    if (myJob === job) stopSource(TRACKING_FAILED);
+    return false;
+  }
+  return myJob === job;
 }
 
-let starting = false, teachTimer = null;
-async function startCamera() {
-  if (starting || running) return;
-  starting = true;
-  placeholderText.textContent = "Starting camera…";
-  try { await openCamera(); } finally {
-    starting = false;
-    placeholderText.textContent = idlePlaceholder;
-  }
-}
-function showCamera() {
+// ---------- sources: camera, video file, photo ----------
+function showSource(kind) {
   placeholder.hidden = true;
   camBox.classList.add("live");
+  camBox.classList.toggle("still", kind === "photo");
+  camBox.classList.toggle("file", kind !== "camera");
+  const mirror = kind === "camera" && facing === "user";
+  video.classList.toggle("mirror", mirror);
+  canvas.classList.toggle("mirror", mirror);
+  $("liveTagText").textContent = kind === "camera" ? "live" : kind;
+  camBtn.textContent = "Stop";
+  camBtn.classList.add("on");
+  updateSentenceTools();
 }
-video.addEventListener("playing", () => { if (video.srcObject) showCamera(); });
-async function openCamera() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    camStatus.textContent = "This browser can't use the camera here. Open the page over https (for example GitHub Pages).";
-    return;
-  }
-  try {
-    await loadModel();
-  } catch (e) {
-    camStatus.textContent = "Hand tracking could not load. It needs an internet connection the first time.";
-    return;
-  }
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
-  } catch (e) {
-    camStatus.textContent = "Camera is blocked or missing. Allow the camera for this page.";
-    return;
-  }
-  video.srcObject = stream;
-  video.classList.toggle("mirror", facing === "user");
-  canvas.classList.toggle("mirror", facing === "user");
-  try { await video.play(); }
-  catch (e) { stopCamera(); camStatus.textContent = "The camera opened but the video would not play. Tap Start again."; return; }
-  running = true;
-  showCamera();
-  $("camBtn").textContent = "Stop camera"; $("camBtn").classList.add("on");
-  camStatus.textContent = "Tracking " + ["hands", poser && "arms and body", facer && "face and eyes"].filter(Boolean).join(", ") + "." +
-    (samples.length ? " Watching for signs you taught it." : "");
-  requestAnimationFrame(loop);
-}
-function stopCamera() {
+function stopSource(message = "Stopped.") {
+  // A sentence still being signed is finished, not lost, when the camera or video stops.
+  if (sentence.active) applySentence(sentence.finish());
+  job++;
   running = false;
   if (teachTimer) { clearInterval(teachTimer); teachTimer = null; }
   recording = null;
-  if (stream) stream.getTracks().forEach((t) => t.stop());
-  stream = null;
-  video.srcObject = null;
+  if (source) { try { source.stop(); } catch (e) { /* already stopped */ } }
+  source = null;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  $("camBtn").textContent = "Start camera"; $("camBtn").classList.remove("on");
-  camBox.classList.remove("live");
+  camBtn.textContent = "Start camera";
+  camBtn.classList.remove("on");
+  camBox.classList.remove("live", "still", "file");
   placeholder.hidden = false;
   placeholderText.textContent = idlePlaceholder;
   lastTime = -1;
-  lastLabel = heldShape = null;
-  streak = 0;
-  lastLetterSeen = -Infinity;
-  motionHistory = [];
-  lastMotion = -Infinity;
+  pipeline.reset();
   activeHand = null;
   guess.textContent = "";
-  camStatus.textContent = "Camera off.";
+  if (wholeSigns.segmenter) wholeSigns.segmenter.reset();
+  clearWholeSignChoices();
+  showReader(null, true);
+  if (message !== null) camStatus.textContent = message;
+  updateSentenceTools();
 }
 
-const layers = { hands: true, body: true, face: true, builtIn: true };
-document.querySelectorAll("[data-layer]").forEach((btn) => btn.addEventListener("click", () => {
-  const k = btn.dataset.layer; layers[k] = !layers[k];
-  btn.setAttribute("aria-pressed", layers[k] ? "true" : "false");
-}));
+async function startCamera() {
+  if (opening) return;
+  opening = true;
+  stopSource(null);
+  const myJob = job;
+  placeholderText.textContent = "Starting camera";
+  camStatus.textContent = "Starting camera.";
+  try {
+    let handle;
+    try { handle = await openCamera(video, { facing }); }
+    catch (e) { if (myJob === job) stopSource(sourceErrorFrom(e, "camera").message); return; }
+    if (myJob !== job) { handle.stop(); return; }
+    source = { kind: "camera", stop: handle.stop };
+    showSource("camera");
+    if (!(await trackingReady("VIDEO", myJob))) return;
+    startLoop();
+  } finally { opening = false; }
+}
+
+async function startVideo(file) {
+  if (opening) return;
+  opening = true;
+  stopSource(null);
+  const myJob = job;
+  try {
+    if (!(await trackingReady("VIDEO", myJob))) return;
+    let handle;
+    try { handle = await openVideoFile(video, file); }
+    catch (e) { if (myJob === job) stopSource(sourceErrorFrom(e, "file").message); return; }
+    if (myJob !== job) { handle.stop(); return; }
+    source = { kind: "video", stop: handle.stop };
+    showSource("video");
+    startLoop();
+  } finally { opening = false; }
+}
+
+async function startPhoto(file) {
+  if (opening) return;
+  opening = true;
+  stopSource(null);
+  const myJob = job;
+  try {
+    if (!(await trackingReady("IMAGE", myJob))) return;
+    let handle;
+    try { handle = await openImageFile(photo, file); }
+    catch (e) { if (myJob === job) stopSource(sourceErrorFrom(e, "file").message); return; }
+    if (myJob !== job) { handle.stop(); return; }
+    source = { kind: "photo", stop: handle.stop };
+    showSource("photo");
+    const hands = landmarker.detect(photo);
+    const pose = poser && layers.body ? poser.detect(photo) : null;
+    const face = facer && layers.face ? facer.detect(photo) : null;
+    canvas.width = photo.naturalWidth; canvas.height = photo.naturalHeight;
+    const seen = drawTracking(hands, pose, face);
+    readout(hands, seen.body, seen.mesh, face);
+    setR("rFps", "1 photo");
+    if (!seen.hand) { showReader(null, true); camStatus.textContent = "No hand found in this photo. Try one where the whole hand is in view."; return; }
+    camStatus.textContent = "Reading the photo.";
+    await readPhoto(seen, photo.naturalHeight / photo.naturalWidth, myJob);
+  } finally { opening = false; }
+}
+
+// One photo is one frame. The caption only takes a sign after 10 same frames in a row,
+// so the same frame is fed 10 times, 33 ms apart, like a short still video.
+async function readPhoto(seen, aspect, myJob) {
+  pipeline.reset();
+  let t = performance.now(), emitted = null;
+  const feed = () => {
+    const out = handleHand(seen, t, aspect);
+    t += PHOTO_STEP_MS;
+    if (out && out.emitted) emitted = out.emitted;
+  };
+  for (let i = 0; i < PHOTO_FRAMES; i++) feed();
+  // The remote reader answers later, so keep showing it the same photo until it does.
+  const until = performance.now() + REMOTE_WAIT_MS;
+  while (!emitted && reader.name === "remote" && !reader.error && performance.now() < until) {
+    await new Promise((ok) => setTimeout(ok, 100));
+    if (myJob !== job) return;
+    feed();
+  }
+  if (myJob !== job) return;
+  // Sentence mode: a photo is one sign, so it is a whole sentence right away. No waiting for a pause.
+  if (signMode === "sentence") applySentence(sentence.finish());
+  if (emitted) camStatus.textContent = "Read this photo as " + emitted.label + ".";
+  else if (reader.name === "remote" && reader.error) camStatus.textContent = REMOTE_FAILED;
+  else camStatus.textContent = "A hand was found, but the sign was not recognized. Try another photo, or another sign reader in More.";
+}
+
+video.addEventListener("ended", () => {
+  if (source && source.kind === "video") camStatus.textContent = "The video ended. Pick another, or tap Stop.";
+});
+
+// ---------- the tracking loop for the camera and videos ----------
+function startLoop() {
+  running = true;
+  lastTime = -1;
+  const kind = source.kind;
+  camStatus.textContent = (kind === "camera" ? "Tracking " : "Tracking the video: ") +
+    ["hands", poser && "arms and body", facer && "face and eyes"].filter(Boolean).join(", ") + "." +
+    (samples.length ? " Watching for signs you taught it." : "");
+  requestAnimationFrame(loop);
+}
 
 const C = { hand: "#5fbf9f", joint: "#ffffff", body: "#e0a458", mesh: "rgba(255,255,255,0.14)", feature: "rgba(255,255,255,0.7)", iris: "#7dd3fc" };
 let lastTime = -1, lastReadout = 0, frames = 0, fpsT = performance.now(), fps = 0;
@@ -1124,44 +1386,56 @@ function loop() {
     const hands = landmarker.detectForVideo(video, now);
     const pose = poser && layers.body ? poser.detectForVideo(video, now) : null;
     const face = facer && layers.face ? facer.detectForVideo(video, now) : null;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const draw = new DrawingUtils(ctx);
-    const body = pose && pose.landmarks && pose.landmarks[0];
-    const mesh = face && face.faceLandmarks && face.faceLandmarks[0];
-    if (body) {
-      // Arms and shoulders only: the parts signing uses. Skip legs and face points (the face tracker covers those).
-      const ARMS = PoseLandmarker.POSE_CONNECTIONS.filter((c) => c.start >= 11 && c.end >= 11 && c.start <= 24 && c.end <= 24);
-      draw.drawConnectors(body, ARMS, { color: C.body, lineWidth: 4 });
-      draw.drawLandmarks(body.filter((p, i) => i >= 11 && i <= 16), { color: C.body, fillColor: "#12110f", radius: 5, lineWidth: 2 });
-    }
-    if (mesh) {
-      draw.drawConnectors(mesh, FaceLandmarker.FACE_LANDMARKS_TESSELATION, { color: C.mesh, lineWidth: 1 });
-      [FaceLandmarker.FACE_LANDMARKS_LEFT_EYEBROW, FaceLandmarker.FACE_LANDMARKS_RIGHT_EYEBROW,
-       FaceLandmarker.FACE_LANDMARKS_LEFT_EYE, FaceLandmarker.FACE_LANDMARKS_RIGHT_EYE, FaceLandmarker.FACE_LANDMARKS_LIPS]
-        .forEach((set) => draw.drawConnectors(mesh, set, { color: C.feature, lineWidth: 2 }));
-      draw.drawConnectors(mesh, FaceLandmarker.FACE_LANDMARKS_LEFT_IRIS, { color: C.iris, lineWidth: 2 });
-      draw.drawConnectors(mesh, FaceLandmarker.FACE_LANDMARKS_RIGHT_IRIS, { color: C.iris, lineWidth: 2 });
-    }
-    const handList = (hands.landmarks || []);
-    if (layers.hands) handList.forEach((h) => {
-      draw.drawConnectors(h, HandLandmarker.HAND_CONNECTIONS, { color: C.hand, lineWidth: 4 });
-      draw.drawLandmarks(h, { color: C.joint, radius: 3 });
-    });
-    // Follow the same hand when MediaPipe changes the order of two detections.
-    const sides = hands.handednesses || hands.handedness || [];
-    const tracked = activeHand === null ? -1 : sides.findIndex((side) => side[0]?.categoryName === activeHand);
-    const index = tracked < 0 ? 0 : tracked;
-    const side = sides[index]?.[0]?.categoryName ?? null;
-    if (!handList[index] || side !== activeHand || (side === null && handList.length > 1)) motionHistory = [];
-    activeHand = side;
-    handleHand(handList[index], hands.worldLandmarks?.[index], mesh, body, now);
+    const seen = drawTracking(hands, pose, face);
+    handleHand(seen, now, video.videoHeight / video.videoWidth);
+    if (wholeSigns.on && !recording) feedWholeSigns(seen, now);
 
     frames++;
     if (now - fpsT > 1000) { fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
-    if (now - lastReadout > 150) { lastReadout = now; readout(hands, body, mesh, face); }
+    if (now - lastReadout > 150) { lastReadout = now; readout(hands, seen.body, seen.mesh, face); }
   }
   if (recording && performance.now() > recording.until) finishRecording();
   requestAnimationFrame(loop);
+}
+
+// Draws what the trackers saw and picks the hand to read.
+function drawTracking(hands, pose, face) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const draw = new DrawingUtils(ctx);
+  const body = pose && pose.landmarks && pose.landmarks[0];
+  const mesh = face && face.faceLandmarks && face.faceLandmarks[0];
+  if (body) {
+    // Arms and shoulders only: the parts signing uses. Skip legs and face points (the face tracker covers those).
+    const ARMS = PoseLandmarker.POSE_CONNECTIONS.filter((c) => c.start >= 11 && c.end >= 11 && c.start <= 24 && c.end <= 24);
+    draw.drawConnectors(body, ARMS, { color: C.body, lineWidth: 4 });
+    draw.drawLandmarks(body.filter((p, i) => i >= 11 && i <= 16), { color: C.body, fillColor: "#12110f", radius: 5, lineWidth: 2 });
+  }
+  if (mesh) {
+    draw.drawConnectors(mesh, FaceLandmarker.FACE_LANDMARKS_TESSELATION, { color: C.mesh, lineWidth: 1 });
+    [FaceLandmarker.FACE_LANDMARKS_LEFT_EYEBROW, FaceLandmarker.FACE_LANDMARKS_RIGHT_EYEBROW,
+     FaceLandmarker.FACE_LANDMARKS_LEFT_EYE, FaceLandmarker.FACE_LANDMARKS_RIGHT_EYE, FaceLandmarker.FACE_LANDMARKS_LIPS]
+      .forEach((set) => draw.drawConnectors(mesh, set, { color: C.feature, lineWidth: 2 }));
+    draw.drawConnectors(mesh, FaceLandmarker.FACE_LANDMARKS_LEFT_IRIS, { color: C.iris, lineWidth: 2 });
+    draw.drawConnectors(mesh, FaceLandmarker.FACE_LANDMARKS_RIGHT_IRIS, { color: C.iris, lineWidth: 2 });
+  }
+  const handList = hands.landmarks || [];
+  // Thicker lines on big photos so the hand points stay visible when the photo is shrunk to fit.
+  const k = Math.max(1, Math.round(Math.max(canvas.width, canvas.height) / 640));
+  if (layers.hands) handList.forEach((h) => {
+    draw.drawConnectors(h, HandLandmarker.HAND_CONNECTIONS, { color: C.hand, lineWidth: 4 * k });
+    draw.drawLandmarks(h, { color: C.joint, radius: 3 * k });
+  });
+  // Follow the same hand when MediaPipe changes the order of two detections.
+  const sides = hands.handednesses || hands.handedness || [];
+  const tracked = activeHand === null ? -1 : sides.findIndex((s) => s[0]?.categoryName === activeHand);
+  const index = tracked < 0 ? 0 : tracked;
+  const side = sides[index]?.[0]?.categoryName ?? null;
+  if (!handList[index] || side !== activeHand || (side === null && handList.length > 1)) pipeline.resetMotion();
+  activeHand = side;
+  // allHands: every hand with MediaPipe's label, for the whole-sign suggestions only.
+  // The readers above still get just the one hand, unchanged.
+  const allHands = handList.map((points, i) => ({ points, label: sides[i]?.[0]?.categoryName ?? null }));
+  return { hand: handList[index] || null, world: hands.worldLandmarks?.[index] || null, side, mesh, body, allHands };
 }
 
 // ---------- live readout: raw signals ASL uses, not a translation ----------
@@ -1210,86 +1484,259 @@ function readout(hands, body, mesh, face) {
   setR("rFps", fps + " fps");
 }
 
-function emitSign(label, joinLetter) {
-  if (joinLetter) words[words.length - 1] += label;
-  else words.push(label);
-  sentenceEl.textContent = words.join(" ");
-  window.CounterTalk.show(sentenceEl.textContent, "customer", "signed", label);
+// ---------- reading one frame ----------
+// The remote reader gets a small JPEG of the current frame. The others never call this.
+const shot = document.createElement("canvas");
+function frameImage() {
+  const el = source && source.kind === "photo" ? photo : video;
+  const w = el.naturalWidth || el.videoWidth, h = el.naturalHeight || el.videoHeight;
+  const k = Math.min(1, REMOTE_IMAGE_MAX / Math.max(w, h, 1));
+  shot.width = Math.max(1, Math.round(w * k)); shot.height = Math.max(1, Math.round(h * k));
+  shot.getContext("2d").drawImage(el, 0, 0, shot.width, shot.height);
+  return shot.toDataURL("image/jpeg", 0.7);
 }
 
-function handleHand(landmarks, worldLandmarks, mesh, body, now) {
-  const vec = landmarks && features(landmarks);
+function handleHand(seen, now, aspect) {
   if (recording) {
-    motionHistory = [];
+    pipeline.resetMotion();
+    const vec = seen.hand && features(seen.hand);
     if (vec) {
       samples.push({ w: recording.word, v: vec.map((n) => Math.round(n * 1000) / 1000) });
       recording.count++;
     }
-    setR("signGuess", vec ? "Learning \"" + recording.word + "\"… " + recording.count : "Show your hand…");
-    return;
+    setR("signGuess", vec ? "Learning \"" + recording.word + "\" " + recording.count : "Show your hand");
+    return null;
   }
-  // MediaPipe's world points have equal units on all axes. For image points, y uses image height.
-  const aspect = video.videoHeight / video.videoWidth;
-  const points = landmarks && layers.builtIn && (worldLandmarks || landmarks.map((p) => ({ ...p, y: p.y * aspect })));
-  const shape = handShape(points);
-  const builtIn = classifyBuiltIn(points, shape);
-  if (shape && now - lastMotion >= 1500) {
-    motionHistory = motionHistory.filter((frame) => now - frame.t <= 1200);
-    motionHistory.push(motionFrame(landmarks, shape, builtIn, mesh, body, aspect, now));
-    const motion = classifyMotion(motionHistory);
-    if (motion) {
-      motionHistory = [];
-      lastMotion = now;
-      lastLetterSeen = -Infinity;
-      lastLabel = null;
-      streak = 0;
-      heldShape = builtIn;
-      setR("signGuess", motion);
-      emitSign(motion, false);
+  const out = pipeline.handle({
+    hand: seen.hand, worldHand: seen.world, handedness: seen.side,
+    face: seen.mesh || null, pose: seen.body || null,
+    aspect, t: now, image: frameImage
+  });
+  setR("signGuess", out.live || "");
+  showReader(out.guess);
+  if (signMode === "sentence") {
+    // forming: the reader sees a new shape that is not steady yet, so a letter may be on its way.
+    const g = out.guess && out.guess.label;
+    applySentence(out.emitted
+      ? sentence.sign(out.emitted)
+      : sentence.frame({ hand: !!seen.hand, forming: !!g && g !== out.live }));
+  } else if (out.emitted) {
+    sentenceEl.textContent = pipeline.text();
+    window.CounterTalk.show(sentenceEl.textContent, "customer", "signed", out.emitted.label, false, true);
+  }
+  return out;
+}
+
+// ---------- which sign reader ----------
+const REMOTE_FAILED = "The remote reader did not answer. Pick Built-in rules in More, or try again.";
+let lastSure = "", remoteErrorShown = null;
+function showReader(g, forget) {
+  if (forget) lastSure = "";
+  if (g && g.label && typeof g.confidence === "number" && g.source === reader.name) {
+    lastSure = ". Last guess " + g.label + ", " + Math.round(g.confidence * 100) + "% sure";
+  }
+  const text = "Sign reader: " + READER_NAMES[reader.name] + lastSure;
+  if (readerLine.textContent !== text) readerLine.textContent = text;
+  if (reader.name === "remote" && reader.error && reader.error !== remoteErrorShown && running) {
+    remoteErrorShown = reader.error;
+    camStatus.textContent = REMOTE_FAILED;
+  }
+}
+// The remote reader's own messages are already plain (src/signs/recognizer.js).
+function plainRemoteError(e) {
+  return (e && e.message) || "The server this page came from has no remote reader set up.";
+}
+const readerButtons = document.querySelectorAll("[data-reader]");
+function markReader(name) {
+  readerButtons.forEach((b) => b.setAttribute("aria-pressed", b.dataset.reader === name ? "true" : "false"));
+  privacyNote.textContent = name === "remote"
+    ? "Remote reader is on, so camera frames are sent to the server this page came from."
+    : "Video and photos stay on this device.";
+  showReader(null, true);
+}
+let readerJob = 0;
+async function useReader(name, remember) {
+  if (!READER_NAMES[name]) name = "rules";
+  const myJob = ++readerJob;
+  let next;
+  if (name === "rules") next = createRecognizer("rules");
+  else {
+    readerStatus.textContent = "Getting " + READER_NAMES[name] + " ready.";
+    next = name === "knn" ? createRecognizer("knn", { url: KNN_URL }) : createRecognizer("remote", { endpoint: REMOTE_ENDPOINT });
+    try { await next.ready(); }
+    catch (e) {
+      if (myJob !== readerJob) return;
+      const why = name === "knn" ? "This reader is not installed yet." : plainRemoteError(e);
+      const fallback = name === "knn" ? "rules" : DEFAULT_READER;   // remote failed: go back to the usual reader
+      await useReader(fallback, false);
+      const now = READER_NAMES[reader.name] || READER_NAMES.rules;
+      readerStatus.textContent = why + " Using " + now + ".";
+      camStatus.textContent = why + " Using " + now + ".";
       return;
     }
-  } else {
-    motionHistory = [];
   }
-  const taught = vec && classify(vec);
-  const label = taught || builtIn || null;
-  const key = taught ? "taught:" + label : label;
-  if (key === lastLabel) streak++;
-  else { lastLabel = key; streak = 1; streakStart = now; }
-  const stable = streak >= STABLE_FRAMES;
-  setR("signGuess", stable && label ? label : "");
-  if (!stable) return;
-  if (!label) { heldShape = null; return; }
-
-  const letter = !taught && /^[A-Z]$/.test(label);
-  if (streak === STABLE_FRAMES && (taught
-    ? lastTaughtEmit.word !== label || now - lastTaughtEmit.t >= 2500
-    : heldShape !== label)) {
-    if (taught) lastTaughtEmit = { word: label, t: now };
-    // Measure the pause from the last stable letter to the start of this candidate.
-    emitSign(label, letter && streakStart - lastLetterSeen < 1500);
-    if (!letter) lastLetterSeen = -Infinity;
-  }
-  heldShape = taught ? null : builtIn;
-  if (letter) lastLetterSeen = now;
+  if (myJob !== readerJob) return;
+  reader = next;
+  remoteErrorShown = null;
+  pipeline.setRecognizer(next);
+  markReader(name);
+  readerStatus.textContent = name === "rules" ? "" : READER_NAMES[name] + " is on.";
+  if (remember) { try { localStorage.setItem(READER_KEY, name); } catch (e) { /* private mode */ } }
 }
+readerButtons.forEach((b) => b.addEventListener("click", () => useReader(b.dataset.reader, true)));
+let savedReader = DEFAULT_READER;
+try { savedReader = localStorage.getItem(READER_KEY) || DEFAULT_READER; } catch (e) { /* private mode */ }
+if (savedReader !== "rules") useReader(savedReader, false);
+else markReader("rules");
+
+// ---------- whole-sign suggestions (experimental) ----------
+// Each camera or video frame goes in as 543 points (face, left hand, body, right hand).
+// When a sign ends (rule in src/signs/whole-signs.js, createSignSegmenter), the frames are read
+// once and up to 3 guesses are offered as buttons. A guess enters the caption only when tapped,
+// the same way a recognized whole word does. Photos are not read this way: one photo is not a sign.
+const wholeSwitch = $("wholeSignSwitch"), wholeStatus = $("wholeSignStatus");
+const wholeAsk = $("wholeSignAsk"), wholeChoices = $("wholeSignChoices");
+const WHOLE_FAILED = "Whole-sign suggestions could not load, so they are off. Everything else still works.";
+const WHOLE_MISSING = "Whole-sign suggestions are not included in this copy of Countersign. Everything else still works.";
+
+function feedWholeSigns(seen, now) {
+  const lib = wholeSigns.lib, seg = wholeSigns.segmenter;
+  if (!lib || !seg || !wholeSigns.reader) return;
+  const sides = lib.assignHandSides(seen.allHands || [], seen.body || null);
+  const data = lib.frameArray({ face: seen.mesh || null, leftHand: sides.left, rightHand: sides.right, pose: seen.body || null });
+  const done = seg.push({ t: now, wrists: lib.wristsOf(sides), data });
+  if (done) readWholeSign(done);
+}
+
+async function readWholeSign(window_) {
+  if (wholeSigns.busy) return;          // one at a time; a sign that ends while another is read is skipped
+  wholeSigns.busy = true;
+  const myJob = job;
+  try {
+    const result = await wholeSigns.reader.run(window_.frames);
+    if (myJob !== job || !wholeSigns.on) return;
+    const lib = wholeSigns.lib, labels = wholeSigns.reader.labels;
+    const probs = lib.toProbabilities(result.scores);
+    wholeSigns.last = {
+      frames: result.frames, reason: window_.reason, ms: Math.round(window_.end - window_.start),
+      runMs: Math.round(result.runMs * 10) / 10, compileMs: Math.round(result.compileMs * 10) / 10,
+      backend: wholeSigns.reader.backend, scores: result.scores.length,
+      top: lib.topSigns(probs, labels, 3).map((t) => ({ label: t.label, p: Math.round(t.p * 1000) / 1000 }))
+    };
+    const picks = lib.pickSuggestions(result.scores, labels);
+    if (picks.length) showWholeSignChoices(picks);
+  } catch (e) {
+    console.warn("Whole-sign suggestions:", e);
+  } finally { wholeSigns.busy = false; }
+}
+
+const WHOLE_ASK_SURE = "Did they sign:";
+const WHOLE_ASK_CLOSE = "Close call. The reader is torn between two words. Did they sign:";
+function showWholeSignChoices(picks) {
+  wholeChoices.textContent = "";
+  $("wholeSignAskTitle").textContent = picks.closeCall ? WHOLE_ASK_CLOSE : WHOLE_ASK_SURE;
+  for (const p of picks) {
+    const b = document.createElement("button");
+    b.textContent = p.word;
+    b.addEventListener("click", () => acceptWholeSign(p.word));
+    wholeChoices.appendChild(b);
+  }
+  const none = document.createElement("button");
+  none.className = "quiet";
+  none.textContent = "None of these";
+  none.addEventListener("click", clearWholeSignChoices);
+  wholeChoices.appendChild(none);
+  wholeAsk.hidden = false;
+  clearTimeout(wholeSigns.hideTimer);
+  wholeSigns.hideTimer = setTimeout(clearWholeSignChoices, WHOLE_SIGNS_KEEP_MS);
+}
+function clearWholeSignChoices() {
+  clearTimeout(wholeSigns.hideTimer);
+  wholeChoices.textContent = "";
+  wholeAsk.hidden = true;
+}
+
+// A tapped word goes in exactly like a whole word from the readers (see handleHand).
+function acceptWholeSign(word) {
+  clearWholeSignChoices();
+  const emitted = captionBuilder.motion(word, performance.now());
+  if (signMode === "sentence") applySentence(sentence.sign(emitted));
+  else {
+    sentenceEl.textContent = pipeline.text();
+    window.CounterTalk.show(sentenceEl.textContent, "customer", "signed", emitted.label, false, true);
+  }
+}
+
+let wholeJob = 0;
+async function setWholeSigns(on, remember) {
+  const myJob = ++wholeJob;
+  wholeSwitch.checked = on;
+  if (remember) { try { localStorage.setItem(WHOLE_SIGNS_KEY, on ? "on" : "off"); } catch (e) { /* private mode */ } }
+  if (!on) {
+    wholeSigns.on = false;
+    if (wholeSigns.segmenter) wholeSigns.segmenter.reset();
+    clearWholeSignChoices();
+    wholeStatus.textContent = "";
+    return;
+  }
+  wholeStatus.textContent = "Getting whole-sign suggestions ready. The first time downloads about 23 MB.";
+  try {
+    if (!wholeSigns.lib) wholeSigns.lib = await import("./src/signs/whole-signs.js");
+    if (!wholeSigns.reader) wholeSigns.reader = wholeSigns.lib.createWholeSignReader();
+    await wholeSigns.reader.load();
+  } catch (e) {
+    console.warn("Whole-sign suggestions:", e);
+    wholeSigns.reader = null;
+    if (myJob !== wholeJob) return;
+    wholeSigns.on = false;
+    wholeSwitch.checked = false;
+    // A copy without the model file (404) says so; any other failure keeps the general message.
+    const missing = await fetch(wholeSigns.lib ? wholeSigns.lib.MODEL_URL : "models/whole-signs/model.tflite", { method: "HEAD" })
+      .then((r) => r.status === 404, () => false);
+    if (myJob !== wholeJob) return;
+    wholeStatus.textContent = missing ? WHOLE_MISSING : WHOLE_FAILED;
+    return;
+  }
+  if (myJob !== wholeJob) return;
+  if (!wholeSigns.segmenter) wholeSigns.segmenter = wholeSigns.lib.createSignSegmenter();
+  wholeSigns.segmenter.reset();
+  wholeSigns.on = true;
+  wholeStatus.textContent = "Whole-sign suggestions are on. After a sign ends, guesses may appear under the camera. Low-confidence guesses are not shown, except a close call between two words, which is marked as one.";
+}
+wholeSwitch.addEventListener("change", () => setWholeSigns(wholeSwitch.checked, true));
+{
+  let saved = "off";
+  try { saved = localStorage.getItem(WHOLE_SIGNS_KEY) || "off"; } catch (e) { /* private mode */ }
+  if (saved === "on") setWholeSigns(true, false);
+}
+// For checking only. last and details are read-only. offerForCheck(scores) sends a list of 250
+// scores through the same threshold and buttons as a real read, so the buttons can be tested
+// without a signer; like a real read, it adds nothing until someone taps.
+window.CounterSignWholeSigns = {
+  get last() { return wholeSigns.last; },
+  get details() { return wholeSigns.reader?.details || null; },
+  offerForCheck(scores) {
+    if (!wholeSigns.on) return [];
+    const picks = wholeSigns.lib.pickSuggestions(scores, wholeSigns.reader.labels);
+    if (picks.length) showWholeSignChoices(picks);
+    return picks.map((p) => p.word);
+  }
+};
 
 // ---------- teaching ----------
 function startRecording() {
   const word = $("teachWord").value.trim();
   if (!word) { camStatus.textContent = "Type the word first, then hold the sign."; $("teachWord").focus(); return; }
-  if (!running) { camStatus.textContent = "Start the camera first."; return; }
+  if (!running) { camStatus.textContent = "Start the camera or a video first."; return; }
   if (teachTimer || recording) return;
   let n = 3;
-  camStatus.textContent = "Get ready… " + n;
+  camStatus.textContent = "Get ready. " + n;
   teachTimer = setInterval(() => {
     n--;
-    if (n > 0) { camStatus.textContent = "Get ready… " + n; return; }
+    if (n > 0) { camStatus.textContent = "Get ready. " + n; return; }
     clearInterval(teachTimer); teachTimer = null;
     recording = { word, until: performance.now() + 2500, count: 0 };
-    lastLabel = heldShape = null;
-    streak = 0;
-    lastLetterSeen = -Infinity;
+    pipeline.reset();
     camStatus.textContent = "Hold the sign for \"" + word + "\" and move it a little.";
   }, 700);
 }
@@ -1299,7 +1746,7 @@ function finishRecording() {
   saveSamples();
   renderTaught();
   camStatus.textContent = r.count
-    ? "Learned \"" + r.word + "\" from " + r.count + " frames. Teach it 2–3 times from different angles for better results."
+    ? "Learned \"" + r.word + "\" from " + r.count + " frames. Teach it 2 or 3 times from different angles for better results."
     : "No hand was seen, so nothing was learned. Try again.";
   $("teachWord").value = "";
 }
@@ -1314,7 +1761,9 @@ function renderTaught() {
     const chip = document.createElement("button");
     chip.className = "chip";
     chip.title = "Forget this sign";
-    chip.textContent = w + " ✕";
+    chip.setAttribute("aria-label", "Forget " + w);
+    chip.textContent = w;
+    chip.insertAdjacentHTML("beforeend", '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>');
     chip.addEventListener("click", () => {
       samples = samples.filter((s) => s.w !== w);
       saveSamples(); renderTaught();
@@ -1323,22 +1772,48 @@ function renderTaught() {
   });
 }
 
-$("camBtn").addEventListener("click", () => (running ? stopCamera() : startCamera()));
+// ---------- controls ----------
+document.querySelectorAll("[data-layer]").forEach((btn) => btn.addEventListener("click", () => {
+  const k = btn.dataset.layer; layers[k] = !layers[k];
+  btn.setAttribute("aria-pressed", layers[k] ? "true" : "false");
+}));
+camBtn.addEventListener("click", () => (source || opening ? stopSource() : startCamera()));
+// For the "Captions first" layout: hiding sign reading stops the camera (src/ui/captions-first.js).
+window.CounterSignCamera = { get on() { return !!source || opening; }, stop: () => stopSource() };
 $("flipCamBtn").addEventListener("click", () => {
   facing = facing === "user" ? "environment" : "user";
   $("flipCamBtn").textContent = facing === "user" ? "Use back camera" : "Use front camera";
-  if (running) { stopCamera(); startCamera(); }
+  if (source && source.kind === "camera") startCamera();
 });
+function pickFile(inputId, start) {
+  const input = $(inputId);
+  input.addEventListener("change", () => {
+    const file = input.files && input.files[0];
+    input.value = "";
+    if (file) start(file);
+  });
+  return () => input.click();
+}
+$("videoBtn").addEventListener("click", pickFile("videoFile", startVideo));
+$("photoBtn").addEventListener("click", pickFile("photoFile", startPhoto));
 $("teachBtn").addEventListener("click", startRecording);
 $("teachWord").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) startRecording(); });
 $("signClear").addEventListener("click", () => {
-  words = [];
-  motionHistory = [];
-  lastLetterSeen = -Infinity;
+  pipeline.clear();
+  applySentence(sentence.clear());
   sentenceEl.textContent = "";
 });
+sentenceDone.addEventListener("click", () => applySentence(sentence.finish()));
+sentenceUndo.addEventListener("click", () => { pipeline.breakWord(); applySentence(sentence.undo()); });
+window.CounterTalk.onClear = () => {
+  // Same as the sign card's own Clear: drop the word list, the sentence being built and the shown one.
+  pipeline.clear();
+  applySentence(sentence.clear());
+  sentenceEl.textContent = "";
+};
+modeButtons.forEach((b) => b.addEventListener("click", () => setSignMode(b.dataset.signmode, true)));
+setSignMode(signMode, false);
 renderTaught();
-camStatus.textContent = "Camera off. Tap Start to turn it on.";
 </script>
 <script>
 // ---------- Text from a phone ----------
@@ -1369,7 +1844,7 @@ camStatus.textContent = "Camera off. Tap Start to turn it on.";
   // ===== on the iPad at the counter =====
   function counterMode() {
     var btn = $("phoneBtn"), status = $("phoneStatus"), state = $("phoneState");
-    var peer = null, conns = [];
+    var peer = null, conns = [], slow = null, tries = 0;
 
     function setState(t) { state.textContent = t; }
     function send(msg) {
@@ -1378,6 +1853,12 @@ camStatus.textContent = "Camera off. Tap Start to turn it on.";
     window.CounterTalk.relay = function (text, from) {
       if (from === "customer") return;      // the customer already sees what they sent
       send({ t: "msg", from: from, text: text });
+    };
+    // The 5-minute privacy clear: the last customer's phone must not get the next customer's captions.
+    window.CounterTalk.endPhone = function () {
+      if (!peer) return;
+      stop(true);
+      status.textContent = "Phone link ended after 5 quiet minutes, for privacy. Connect again for the next customer.";
     };
 
     btn.addEventListener("click", function () {
@@ -1391,10 +1872,25 @@ camStatus.textContent = "Camera off. Tap Start to turn it on.";
       }
       btn.disabled = true;
       status.textContent = "Getting a code ready…";
+      // A slow or blocked connection: say so after 10 seconds, with another way to talk meanwhile.
+      clearTimeout(slow);
+      slow = setTimeout(function () {
+        if (!btn.disabled) return;
+        status.textContent = "Still getting a code ready. It needs the internet. Meanwhile, type here or write on paper.";
+        // Give the button back: Cancel stops the link; with no link yet, it tries again.
+        btn.disabled = false;
+        btn.lastChild.textContent = peer ? "Cancel" : "Connect a phone";
+      }, 10000);
+      var gen = ++tries;   // a newer tap or stop() makes this load out of date
       Promise.all([loadScript(PEERJS), loadScript(QRLIB)]).then(function () {
+        if (gen !== tries) return;
         var id = randomId();
         peer = new window.Peer(id);
+        if (!btn.disabled) btn.lastChild.textContent = "Cancel";   // the 10 s handback already gave the button back
+        var mine = peer;   // events from this link count only while it is still the current one
         peer.on("open", function () {
+          if (peer !== mine) return;
+          clearTimeout(slow);
           var url = location.href.split("#")[0] + "#join=" + id;
           var qr = window.qrcode(0, "M"); qr.addData(url); qr.make();
           $("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
@@ -1425,15 +1921,22 @@ camStatus.textContent = "Camera off. Tap Start to turn it on.";
           });
         });
         peer.on("error", function (e) {
-          status.textContent = "Phone link problem (" + (e.type || "error") + "). Check the internet and try again.";
+          if (peer !== mine) return;
+          clearTimeout(slow);
+          if (window.console) console.warn("phone link:", e.type || e);
+          status.textContent = "The phone link stopped working. Check the internet and try again, or type here instead.";
           if (e.type !== "peer-unavailable") stop(true);
         });
       }).catch(function () {
+        if (gen !== tries) return;
+        clearTimeout(slow);
         btn.disabled = false;
         status.textContent = "Couldn't load the phone link. It needs an internet connection.";
       });
     }
     function stop(keepStatus) {
+      clearTimeout(slow);
+      tries++;
       conns.forEach(function (c) { try { c.close(); } catch (e) {} });
       conns = [];
       if (peer) { try { peer.destroy(); } catch (e) {} }
@@ -1506,6 +2009,66 @@ camStatus.textContent = "Camera off. Tap Start to turn it on.";
     }).catch(function () { setState("offline"); add("Couldn't load. Check your internet.", "sys"); });
   }
 })();
+</script>
+<script type="module">
+// "Captions first" layout: the hearing person does the work. Logic and reasons: src/ui/captions-first.js.
+import { LAYOUT_KEY, readLayout, nextLayout, PREFERENCES, preferenceMessage, applyLayout, refitCaption, showSigning } from "./src/ui/captions-first.js";
+{
+  const $ = (id) => document.getElementById(id);
+  const captionWidth = () => $("message").clientWidth || innerWidth - 80;
+  const hooks = () => ({ talk: window.CounterTalk, camera: window.CounterSignCamera, captionWidth: captionWidth() });
+  let stored = null;
+  try { stored = localStorage.getItem(LAYOUT_KEY); } catch (e) { /* private mode */ }
+  let layout = readLayout({ search: location.search, stored });
+  // A ?layout= link sets the choice once: save it, then take it out of the address, so a later tap
+  // on the button is not undone by a reload (and the phone link's QR code doesn't carry it).
+  if (new URLSearchParams(location.search).has("layout")) {
+    try { localStorage.setItem(LAYOUT_KEY, layout); } catch (e) { /* private mode */ }
+    try {
+      const url = new URL(location.href);
+      url.searchParams.delete("layout");
+      history.replaceState(history.state, "", url);
+    } catch (e) { /* the address stays as it is; the layout still works */ }
+  }
+  const state = applyLayout(document, layout, { ...hooks(), state: {} });
+  let refit = null;   // a turned tablet or resized window: fit the big caption again
+  addEventListener("resize", () => {
+    clearTimeout(refit);
+    refit = setTimeout(() => refitCaption(window.CounterTalk, state, captionWidth()), 200);
+  });
+
+  $("layoutBtn").addEventListener("click", () => {
+    layout = nextLayout(layout);
+    applyLayout(document, layout, { ...hooks(), state });
+    try { localStorage.setItem(LAYOUT_KEY, layout); } catch (e) { /* private mode */ }
+  });
+  $("signToggle").addEventListener("click", () => {
+    const hidden = document.querySelector(".card.customer").classList.contains("signing-hidden");
+    showSigning(document, hidden, hooks());
+  });
+
+  // The customer's pick shows as their message (staff read it, and hear it if read-aloud is on),
+  // then the page does the next step for them.
+  const box = $("prefChoices");
+  for (const p of PREFERENCES) {
+    const btn = document.createElement("button");
+    btn.textContent = p.label;
+    btn.addEventListener("click", () => {
+      window.CounterTalk.show(preferenceMessage(p.key), "customer");
+      if (p.key === "phone") {
+        if ($("phoneState").textContent.trim() === "off") $("phoneBtn").click();
+        $("phoneCard").scrollIntoView({ behavior: window.CounterScroll(), block: "center" });
+        $("phoneCard").focus({ preventScroll: true });
+      } else if (p.key === "type") {
+        $("customerInput").focus();
+      } else if (p.key === "captions") {
+        const listen = $("listenBtn");
+        if (!listen.disabled && /^Start/.test(listen.textContent)) listen.click();
+      }
+    });
+    box.appendChild(btn);
+  }
+}
 </script>
 </body>
 </html>
