@@ -1,5 +1,5 @@
 // The framing hint: "Keep your hands in the picture" under the camera view.
-// Why it exists: the robustness study (eval/robustness/RESULTS.md on branch ultra-l12-build, EXPLORATORY)
+// Why it exists: the robustness study (EXPLORATORY; its files are not in this repo yet)
 // found that a signer partly out of the picture is the one camera problem that hurts the reader.
 // Hand positions here are MADE UP: 21 points, like MediaPipe's hand landmarks (x and y from 0 to 1).
 import { test } from "node:test";
