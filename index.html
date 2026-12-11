@@ -190,6 +190,9 @@
   #camBox.file .live-tag .dot { background: #b5aea3; }
   #signGuess { position: absolute; z-index: 3; bottom: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 4px 12px; border-radius: 8px; background: rgba(18, 17, 15, 0.8); color: #fff; font-weight: 600; font-size: 18px; text-align: center; overflow-wrap: anywhere; }
   #signGuess:empty { display: none; }
+  /* Framing hint: floats over the video (no layout jump), below the live tag, never over the captions. No motion. */
+  #framingHint { position: absolute; z-index: 3; top: 48px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 4px 12px; border-radius: 8px; background: rgba(18, 17, 15, 0.82); color: #fff; font-size: 16px; text-align: center; overflow-wrap: anywhere; }
+  #framingHint:empty { display: none; }
   .cam-under { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
   #readerLine { font-size: 14px; color: var(--ink-2); min-width: 0; }
   #flipCamBtn { flex: none; font-size: 14px; padding: 0 12px; }
@@ -371,6 +374,7 @@
       <canvas id="camOverlay"></canvas>
       <span class="live-tag"><span class="dot"></span><span id="liveTagText">live</span></span>
       <div id="signGuess" aria-live="polite"></div>
+      <div id="framingHint" aria-live="polite"></div>
     </div>
     <div class="cam-under">
       <span id="readerLine">Sign reader: Built-in rules</span>
@@ -706,6 +710,7 @@
     updateZh(text);
   }
   window.CounterTalk = { show: show, showSigning: showSigning, onClear: null, relay: null, customerPhrases: CUSTOMER_PHRASES };
+  window.CounterTalk.lang = function () { return lang; };   // caption language, for the camera's framing hint
 
   // Captions first shows the two captions before the newest one, so a slow reader can catch up.
   // lastFinal: the newest finished caption; it moves up once, when the next caption starts.
@@ -1070,6 +1075,7 @@ import { createPipeline } from "./src/signs/pipeline.js";
 import { createSentenceBuilder } from "./src/signs/sentence.js";
 import { createCaptionBuilder } from "./src/signs/caption-builder.js";
 import { openCamera, openVideoFile, openImageFile, sourceErrorFrom } from "./src/camera/sources.js";
+import { createFramingHint, FRAMING_HINT_TEXT } from "./src/camera/framing-hint.js";
 
 // The sign reader the page starts with: "rules", "knn" or "remote".
 // "knn" (Trained on photos) is the default because it beat the rules in the measured test: eval/RESULTS.md.
@@ -1265,6 +1271,8 @@ function stopSource(message = "Stopped.") {
   pipeline.reset();
   activeHand = null;
   guess.textContent = "";
+  framing.reset();
+  showFramingHint(false);
   if (wholeSigns.segmenter) wholeSigns.segmenter.reset();
   clearWholeSignChoices();
   showReader(null, true);
@@ -1364,6 +1372,21 @@ video.addEventListener("ended", () => {
   if (source && source.kind === "video") camStatus.textContent = "The video ended. Pick another, or tap Stop.";
 });
 
+// ---------- framing hint: "Keep your hands in the picture" (live camera only) ----------
+// Shows after 1.5 s with no hand fully in the picture; hides on the first frame one is back.
+// Logic and words: src/camera/framing-hint.js. Text is only written when it changes, so a screen reader
+// hears it once, not every frame. In the caption language the staff picked (English, Spanish or Chinese).
+const framing = createFramingHint();
+const framingEl = $("framingHint");
+const FRAMING_LANG = { es: "es", zh: "zh-Hans" };   // so screen readers say it in the right language
+function showFramingHint(on) {
+  const l = (window.CounterTalk && window.CounterTalk.lang && window.CounterTalk.lang()) || "en";
+  const text = on ? (FRAMING_HINT_TEXT[l] || FRAMING_HINT_TEXT.en) : "";
+  if (framingEl.textContent === text) return;
+  if (on && FRAMING_LANG[l]) framingEl.lang = FRAMING_LANG[l]; else framingEl.removeAttribute("lang");
+  framingEl.textContent = text;
+}
+
 // ---------- the tracking loop for the camera and videos ----------
 function startLoop() {
   running = true;
@@ -1389,6 +1412,7 @@ function loop() {
     const seen = drawTracking(hands, pose, face);
     handleHand(seen, now, video.videoHeight / video.videoWidth);
     if (wholeSigns.on && !recording) feedWholeSigns(seen, now);
+    if (source && source.kind === "camera") showFramingHint(framing.update(hands && hands.landmarks, now));
 
     frames++;
     if (now - fpsT > 1000) { fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }

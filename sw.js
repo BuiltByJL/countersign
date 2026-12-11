@@ -16,7 +16,7 @@ var PAGE = new URL("index.html", scope).href;
 // Saved at install, so a first visit is enough. tests/offline-sw.test.mjs fails if a module is missing.
 // Left out on purpose: the 11 MB whole-sign model (the camera also needs outside files to run).
 var SAVE_FIRST = ["./", "index.html", "models/letters-knn.json",
-  "src/camera/sources.js", "src/ui/captions-first.js",
+  "src/camera/framing-hint.js", "src/camera/sources.js", "src/ui/captions-first.js",
   "src/signs/caption-builder.js", "src/signs/double-letter.js", "src/signs/hand-shape.js",
   "src/signs/knn.js", "src/signs/motion.js", "src/signs/pipeline.js", "src/signs/recognizer.js",
   "src/signs/rules.js", "src/signs/sentence.js", "src/signs/whole-signs.js"];
