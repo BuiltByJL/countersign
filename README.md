@@ -1,6 +1,6 @@
 <p align="center"><img src="logo-wordmark.svg" width="360" alt="Countersign"></p>
 
-<p align="center"><b>ASL live captions for any counter.</b> Free, no account, one web page.</p>
+<p align="center"><b>Live captions and counter texting for Deaf customers.</b> Free, no account, one web page.</p>
 
 **Countersign is a prototype web app that helps a deaf customer and hearing staff talk at a counter when no interpreter is there:** a deli, a restaurant, a pharmacy, a corner store, a front desk, anywhere someone needs to be understood.
 

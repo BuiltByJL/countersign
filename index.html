@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Countersign: a free prototype web app for any counter without an interpreter. Live captions, tap-to-say phrases, texting from a phone, and English, Spanish or Chinese text between a deaf customer and hearing staff.">
 <meta name="theme-color" content="#f7f4ee">
-<title>Countersign · ASL live captions for any counter</title>
+<title>Countersign · Live captions and counter texting for Deaf customers</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Countersign%20logo%22%3E%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231f1b16%22/%3E%20%20%3Cpath%20fill%3D%22%23efe9de%22%20d%3D%22M16%2010h17a6%206%200%200%201%206%206v5a6%206%200%200%201-6%206h-6v5l-8-5h-3a6%206%200%200%201-6-6v-5a6%206%200%200%201%206-6Z%22/%3E%20%20%3Cpath%20fill%3D%22%235fbf9f%22%20d%3D%22M48%2051H31a6%206%200%200%201-6-6v-5a6%206%200%200%201%206-6h6v-5l8%205h3a6%206%200%200%201%206%206v5a6%206%200%200%201-6%206Z%22/%3E%20%20%3Cpath%20d%3D%22M13%2056h38%22%20stroke%3D%22%23efe9de%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -310,7 +310,7 @@
 </svg></div>
     <div style="min-width:0">
       <h1>Countersign</h1>
-      <p class="tagline">ASL live captions for any counter</p>
+      <p class="tagline">Live captions and counter texting for Deaf customers</p>
     </div>
   </div>
   <div class="seg lang" role="group" aria-label="Caption language">
@@ -836,6 +836,7 @@
     history.innerHTML = ""; updateCount();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     if (window.CounterTalk.onClear) window.CounterTalk.onClear();   // drops a sentence still being signed
+    if (window.CounterTalk.endPhone) window.CounterTalk.endPhone();
   }
   $("clearBtn").addEventListener("click", function () {
     clearScreen();
@@ -857,12 +858,14 @@
   var autoClearToggle = $("autoClearToggle"), autoClearTimer = null;
   try { if (localStorage.getItem(AUTO_CLEAR_KEY) === "off") autoClearToggle.checked = false; } catch (e) { /* private mode */ }
   function autoClearNow() {
-    if (!lastFinal && !history.firstChild && !message.textContent) return;
+    var hasTyped = !!($("notes").value || $("customerInput").value || $("ownerInput").value);
+    var hasPhone = !!(window.CounterTalk.hasPhone && window.CounterTalk.hasPhone());
+    if (!lastFinal && !history.firstChild && !message.textContent && !hasTyped && !hasPhone) return;
+    if (window.CounterTalk.endPhone) window.CounterTalk.endPhone("auto");
     clearScreen();
     // Typed text belongs to the last customer too. Programmatic changes don't fire "input", so
     // this doesn't restart the timer.
-    $("notes").value = ""; $("customerInput").value = "";
-    if (window.CounterTalk.endPhone) window.CounterTalk.endPhone();
+    $("notes").value = ""; $("customerInput").value = ""; $("ownerInput").value = "";
     clearedNote.hidden = false;
   }
   function armAutoClear() {
@@ -1410,8 +1413,8 @@ function loop() {
     const pose = poser && layers.body ? poser.detectForVideo(video, now) : null;
     const face = facer && layers.face ? facer.detectForVideo(video, now) : null;
     const seen = drawTracking(hands, pose, face);
-    handleHand(seen, now, video.videoHeight / video.videoWidth);
     if (wholeSigns.on && !recording) feedWholeSigns(seen, now);
+    handleHand(seen, now, video.videoHeight / video.videoWidth);
     if (source && source.kind === "camera") showFramingHint(framing.update(hands && hands.landmarks, now));
 
     frames++;
@@ -1531,6 +1534,12 @@ function handleHand(seen, now, aspect) {
     setR("signGuess", vec ? "Learning \"" + recording.word + "\" " + recording.count : "Show your hand");
     return null;
   }
+  if (wholeSigns.on && wholeSigns.segmenter?.state === "active") {
+    pipeline.reset();
+    setR("signGuess", "");
+    if (signMode === "sentence") applySentence(sentence.frame({ hand: !!seen.hand, forming: false, moving: false }));
+    return null;
+  }
   const out = pipeline.handle({
     hand: seen.hand, worldHand: seen.world, handedness: seen.side,
     face: seen.mesh || null, pose: seen.body || null,
@@ -1543,7 +1552,7 @@ function handleHand(seen, now, aspect) {
     const g = out.guess && out.guess.label;
     applySentence(out.emitted
       ? sentence.sign(out.emitted)
-      : sentence.frame({ hand: !!seen.hand, forming: !!g && g !== out.live }));
+      : sentence.frame({ hand: !!seen.hand, forming: !!g && g !== out.live, moving: out.moving }));
   } else if (out.emitted) {
     sentenceEl.textContent = pipeline.text();
     window.CounterTalk.show(sentenceEl.textContent, "customer", "signed", out.emitted.label, false, true);
@@ -1868,7 +1877,7 @@ renderTaught();
   // ===== on the iPad at the counter =====
   function counterMode() {
     var btn = $("phoneBtn"), status = $("phoneStatus"), state = $("phoneState");
-    var peer = null, conns = [], slow = null, tries = 0;
+    var peer = null, conns = [], slow = null, tries = 0, starting = false;
 
     function setState(t) { state.textContent = t; }
     function send(msg) {
@@ -1878,11 +1887,14 @@ renderTaught();
       if (from === "customer") return;      // the customer already sees what they sent
       send({ t: "msg", from: from, text: text });
     };
-    // The 5-minute privacy clear: the last customer's phone must not get the next customer's captions.
-    window.CounterTalk.endPhone = function () {
-      if (!peer) return;
+    window.CounterTalk.hasPhone = function () { return !!(peer || starting); };
+    // Clear or the 5-minute privacy clear: the last customer's phone must not get the next customer's captions.
+    window.CounterTalk.endPhone = function (reason) {
+      if (!peer && !starting) return;
       stop(true);
-      status.textContent = "Phone link ended after 5 quiet minutes, for privacy. Connect again for the next customer.";
+      status.textContent = reason === "auto"
+        ? "Phone link ended after 5 quiet minutes, for privacy. Connect again for the next customer."
+        : "Phone link ended for privacy. Connect again for the next customer.";
     };
 
     btn.addEventListener("click", function () {
@@ -1893,7 +1905,9 @@ renderTaught();
     function start() {
       if (location.protocol === "file:") {
         status.textContent = "Phones can only join when the page is on the web, for example on GitHub Pages. It can't work from a file on this computer.";
+        return;
       }
+      starting = true;
       btn.disabled = true;
       status.textContent = "Getting a code ready…";
       // A slow or blocked connection: say so after 10 seconds, with another way to talk meanwhile.
@@ -1908,6 +1922,7 @@ renderTaught();
       var gen = ++tries;   // a newer tap or stop() makes this load out of date
       Promise.all([loadScript(PEERJS), loadScript(QRLIB)]).then(function () {
         if (gen !== tries) return;
+        starting = false;
         var id = randomId();
         peer = new window.Peer(id);
         if (!btn.disabled) btn.lastChild.textContent = "Cancel";   // the 10 s handback already gave the button back
@@ -1926,22 +1941,32 @@ renderTaught();
           status.textContent = "Ask the customer to scan this with their phone camera.";
         });
         peer.on("connection", function (c) {
+          if (peer !== mine) { try { c.close(); } catch (e) {} return; }
           c.on("open", function () {
-            conns.push(c);
-            setState(conns.length === 1 ? "1 phone" : conns.length + " phones");
+            if (peer !== mine) { try { c.close(); } catch (e) {} return; }
+            // Cap to 1 active phone so a prior customer cannot stay connected alongside a new one.
+            var prev = conns;
+            conns = [c];
+            prev.forEach(function (x) { if (x !== c) { try { x.close(); } catch (e) {} } });
+            setState("1 phone");
             status.textContent = "Phone connected. Their messages show on the caption.";
             $("qrBox").hidden = true;
             c.send({ t: "hello" });
           });
           c.on("data", function (m) {
+            if (peer !== mine || conns.indexOf(c) === -1) return;
             if (!m || m.t !== "msg") return;
             var text = clean(m.text);
             if (text) window.CounterTalk.show(text, "customer", null, null, true);
           });
           c.on("close", function () {
+            if (peer !== mine || conns.indexOf(c) === -1) return;
             conns = conns.filter(function (x) { return x !== c; });
-            setState(conns.length ? conns.length + " phone" + (conns.length > 1 ? "s" : "") : "waiting");
-            if (!conns.length) { status.textContent = "Phone disconnected. Scan again to reconnect."; $("qrBox").hidden = false; }
+            if (!conns.length) {
+              // End the peer instead of re-showing the old QR code/Peer ID that stays in browser history.
+              stop(true);
+              status.textContent = "Phone disconnected. Tap Connect a phone for a new code.";
+            }
           });
         });
         peer.on("error", function (e) {
@@ -1953,6 +1978,7 @@ renderTaught();
         });
       }).catch(function () {
         if (gen !== tries) return;
+        starting = false;
         clearTimeout(slow);
         btn.disabled = false;
         status.textContent = "Couldn't load the phone link. It needs an internet connection.";
@@ -1961,10 +1987,12 @@ renderTaught();
     function stop(keepStatus) {
       clearTimeout(slow);
       tries++;
-      conns.forEach(function (c) { try { c.close(); } catch (e) {} });
+      starting = false;
+      var oldConns = conns, oldPeer = peer;
       conns = [];
-      if (peer) { try { peer.destroy(); } catch (e) {} }
       peer = null;
+      oldConns.forEach(function (c) { try { c.close(); } catch (e) {} });
+      if (oldPeer) { try { oldPeer.destroy(); } catch (e) {} }
       $("qrBox").hidden = true; $("qr").innerHTML = ""; $("joinLink").textContent = "";
       btn.disabled = false;
       btn.lastChild.textContent = "Connect a phone";

@@ -1,6 +1,6 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, writeFile, mkdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, writeFile, mkdir, readFile, rm, symlink } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { createServer, resolveStatic, parseLabel, modelConfig, VERSION, listenProblem } from "../server/server.mjs";
@@ -164,4 +164,92 @@ test("start-up problems come out in plain words", () => {
   assert.equal(listenProblem(denied, 80), "Port 80 needs special permission. Use a number above 1024, like: node server/server.mjs --port 8820 and then open http://127.0.0.1:8820 in Chrome.");
   assert.equal(listenProblem(Object.assign(new Error("x"), { code: "EOTHER" }), 8812), null);   // anything else: the normal error
   assert.equal(listenProblem(null, 8812), null);
+});
+
+test("static files: explicit public allowlist blocks internal files and symlinks", async () => {
+  const outside = await mkdtemp(path.join(os.tmpdir(), "countersign-outside-"));
+  try {
+    await writeFile(path.join(outside, "secret.txt"), "top-secret");
+    await writeFile(path.join(root, "BATON.md"), "internal notes");
+    await writeFile(path.join(root, "package.json"), "{}");
+    await writeFile(path.join(root, "sw.js"), "// sw");
+    await writeFile(path.join(root, "logo.svg"), "<svg/>");
+    await writeFile(path.join(root, "logo-wordmark.svg"), "<svg/>");
+    await writeFile(path.join(root, "manifest.webmanifest"), "{}");
+    await writeFile(path.join(root, "demo.gif"), "GIF89a");
+    await writeFile(path.join(root, "screenshot.png"), "PNG");
+    await writeFile(path.join(root, "screenshot-phone.png"), "PNG");
+    await mkdir(path.join(root, "server"), { recursive: true });
+    await writeFile(path.join(root, "server", "server.mjs"), "// private");
+    await mkdir(path.join(root, "eval"), { recursive: true });
+    await writeFile(path.join(root, "eval", "eval.html"), "<h1>eval</h1>");
+    await symlink(path.join(outside, "secret.txt"), path.join(root, "src", "escape.js"));
+    await symlink(path.join(root, "server", "server.mjs"), path.join(root, "src", "leak.mjs"));
+
+    const base = await start();
+    for (const okPath of ["/sw.js", "/logo.svg", "/logo-wordmark.svg", "/manifest.webmanifest", "/demo.gif", "/screenshot.png", "/screenshot-phone.png"]) {
+      assert.equal((await fetch(base + okPath)).status, 200, "should allow " + okPath);
+    }
+    for (const blocked of ["/BATON.md", "/package.json", "/server/server.mjs", "/eval/eval.html", "/src/escape.js", "/src/leak.mjs"]) {
+      assert.equal((await fetch(base + blocked)).status, 404, "should block " + blocked);
+    }
+    assert.equal(resolveStatic(root, "/src/escape.js"), null);
+    assert.equal(resolveStatic(root, "/src/leak.mjs"), null);
+
+    // dev mode still allows eval/ harness files while keeping server/ and symlinks blocked.
+    const devBase = await start({ dev: true });
+    assert.equal((await fetch(devBase + "/eval/eval.html")).status, 200);
+    assert.equal((await fetch(devBase + "/server/server.mjs")).status, 404);
+    assert.equal((await fetch(devBase + "/src/escape.js")).status, 404);
+  } finally {
+    await rm(outside, { recursive: true, force: true });
+  }
+});
+
+test("API POST CSRF defense: requires application/json (415) and rejects cross-origin headers (403)", async () => {
+  const base = await start({ dev: true });
+  const endpoints = ["/api/recognize", "/api/dev/save-eval"];
+  for (const ep of endpoints) {
+    // Non-JSON or missing Content-Type -> 415
+    assert.equal((await fetch(base + ep, { method: "POST", body: "{}" })).status, 415, ep + " missing content-type");
+    assert.equal((await fetch(base + ep, { method: "POST", headers: { "Content-Type": "text/plain" }, body: "{}" })).status, 415, ep + " text/plain");
+    assert.equal((await fetch(base + ep, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "a=1" })).status, 415, ep + " form");
+
+    // Cross-origin Origin -> 403
+    assert.equal((await fetch(base + ep, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "https://evil.example" },
+      body: "{}"
+    })).status, 403, ep + " evil origin");
+    assert.equal((await fetch(base + ep, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "http://127.0.0.1:9999" },
+      body: "{}"
+    })).status, 403, ep + " other localhost port");
+    assert.equal((await fetch(base + ep, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "null" },
+      body: "{}"
+    })).status, 403, ep + " null origin");
+
+    // Cross-site / same-site Sec-Fetch-Site -> 403
+    assert.equal((await fetch(base + ep, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Sec-Fetch-Site": "cross-site" },
+      body: "{}"
+    })).status, 403, ep + " cross-site");
+    assert.equal((await fetch(base + ep, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Sec-Fetch-Site": "same-site" },
+      body: "{}"
+    })).status, 403, ep + " same-site");
+  }
+
+  // Same-origin Origin + Sec-Fetch-Site + application/json; charset=utf-8 passes CSRF checks.
+  const sameOrigin = await fetch(base + "/api/dev/save-eval", {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8", Origin: base, "Sec-Fetch-Site": "same-origin" },
+    body: JSON.stringify({ name: "csrf-ok", data: { ok: true } })
+  });
+  assert.equal(sameOrigin.status, 200);
 });

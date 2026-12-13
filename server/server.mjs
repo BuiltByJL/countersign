@@ -11,6 +11,7 @@
 // No key or address is ever read from a file. Model settings come from environment variables.
 
 import http from "node:http";
+import { realpathSync } from "node:fs";
 import { readFile, writeFile, mkdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,6 +27,7 @@ const TYPES = {
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
   ".webp": "image/webp", ".mp4": "video/mp4", ".webm": "video/webm", ".md": "text/plain; charset=utf-8",
   ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
   ".tflite": "application/octet-stream"   // whole-sign file; there is no registered type for it
 };
 
@@ -73,17 +75,70 @@ async function readJson(req) {
   }
 }
 
-// Map a URL path to a file inside root. Returns null for anything that should not be served.
-export function resolveStatic(root, urlPath) {
+const PUBLIC_FILES = new Set([
+  "index.html", "sw.js", "logo.svg", "logo-wordmark.svg", "manifest.webmanifest", "demo.gif"
+]);
+const SCREENSHOT_RE = /^screenshot[a-z0-9-]*\.png$/i;
+const PUBLIC_DIRS = new Set(["src", "models"]);
+
+function isAllowedStatic(parts, dev = false) {
+  if (!parts.length) return false;
+  if (parts.some((p) => p.startsWith(".") || p === "node_modules" || p.includes("\\"))) return false;
+  if (parts.length === 1) return PUBLIC_FILES.has(parts[0]) || SCREENSHOT_RE.test(parts[0]);
+  return PUBLIC_DIRS.has(parts[0]) || (dev && parts[0] === "eval");
+}
+
+function checkApiPost(req) {
+  const fetchSite = String(req.headers["sec-fetch-site"] || "").trim().toLowerCase();
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") {
+    throw new HttpError(403, "cross_origin", "Cross-origin API requests are not allowed.");
+  }
+  const origin = req.headers.origin;
+  if (origin !== undefined) {
+    const host = String(req.headers.host || "").trim();
+    if (!host || /[\s/?#@]/.test(host)) {
+      throw new HttpError(403, "cross_origin", "Cross-origin API requests are not allowed.");
+    }
+    let originUrl, hostUrl;
+    try {
+      originUrl = new URL(origin);
+      hostUrl = new URL(originUrl.protocol + "//" + host);
+    } catch (e) {
+      throw new HttpError(403, "cross_origin", "Cross-origin API requests are not allowed.");
+    }
+    if ((originUrl.protocol !== "http:" && originUrl.protocol !== "https:") ||
+        originUrl.origin !== hostUrl.origin) {
+      throw new HttpError(403, "cross_origin", "Cross-origin API requests are not allowed.");
+    }
+  }
+  const contentType = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json") {
+    throw new HttpError(415, "unsupported_media_type", "Send Content-Type: application/json.");
+  }
+}
+
+// Map a URL path to a public file inside root. Returns null for anything that should not be served.
+export function resolveStatic(root, urlPath, { dev = false } = {}) {
   let decoded;
   try { decoded = decodeURIComponent(urlPath); } catch (e) { return null; }
-  if (decoded.includes("\0")) return null;
+  if (decoded.includes("\0") || decoded.includes("\\")) return null;
   if (decoded.endsWith("/")) decoded += "index.html";
   const parts = decoded.split("/").filter(Boolean);
-  if (parts.some((p) => p.startsWith(".") || p === "node_modules")) return null;   // no dotfiles, no .git
-  const file = path.resolve(root, parts.join(path.sep));
-  if (file !== root && !file.startsWith(root + path.sep)) return null;
-  return file;
+  if (!isAllowedStatic(parts, dev)) return null;
+  const base = path.resolve(root);
+  const file = path.resolve(base, parts.join(path.sep));
+  if (file !== base && !file.startsWith(base + path.sep)) return null;
+  let realBase, realFile;
+  try {
+    realBase = realpathSync(base);
+    realFile = realpathSync(file);
+  } catch (e) {
+    return null;
+  }
+  if (!realFile.startsWith(realBase + path.sep)) return null;
+  const realParts = path.relative(realBase, realFile).split(path.sep).filter(Boolean);
+  if (!isAllowedStatic(realParts, dev)) return null;
+  return realFile;
 }
 
 const IMAGE_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -156,11 +211,13 @@ export function createServer({ root = ROOT, dev = false, env = process.env, fetc
       }
       if (route === "/api/recognize") {
         if (req.method !== "POST") throw new HttpError(405, "method", "Use POST.");
+        checkApiPost(req);
         return send(res, 200, await recognize(await readJson(req), model, fetchImpl));
       }
       if (route === "/api/dev/save-eval") {
         if (!dev) throw new HttpError(404, "not_found", "Not found.");
         if (req.method !== "POST") throw new HttpError(405, "method", "Use POST.");
+        checkApiPost(req);
         const body = await readJson(req);
         if (typeof body.name !== "string" || !/^[a-z0-9-]{1,40}$/.test(body.name) || body.data === undefined) {
           throw new HttpError(400, "bad_name", "Send a \"name\" of lowercase letters, digits or dashes, and \"data\".");
@@ -173,7 +230,7 @@ export function createServer({ root = ROOT, dev = false, env = process.env, fetc
       if (route.startsWith("/api/")) throw new HttpError(404, "not_found", "Not found.");
 
       if (req.method !== "GET" && req.method !== "HEAD") throw new HttpError(405, "method", "Use GET.");
-      const file = resolveStatic(base, route);
+      const file = resolveStatic(base, route, { dev });
       if (!file) throw new HttpError(404, "not_found", "Not found.");
       let info;
       try { info = await stat(file); } catch (e) { throw new HttpError(404, "not_found", "Not found."); }

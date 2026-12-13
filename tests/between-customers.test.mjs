@@ -45,7 +45,7 @@ test("privacy clear: any new caption, touch or key press restarts the 5 minutes"
 
 test("privacy clear: does the same as the Clear button, says so, and never fires on an empty screen", () => {
   const fn = between("function autoClearNow() {", "\n  }\n");
-  assert.match(fn, /if \(!lastFinal && !history\.firstChild && !message\.textContent\) return;/);
+  assert.match(fn, /if \(!lastFinal && !history\.firstChild && !message\.textContent && !hasTyped && !hasPhone\) return;/);
   assert.match(fn, /clearScreen\(\);/);
   assert.match(fn, /clearedNote\.hidden = false;/);
   assert.match(between('$("clearBtn").addEventListener("click"', "});"), /clearScreen\(\);/);
@@ -77,15 +77,19 @@ test("clearing also empties the signed sentence and the word-by-word word list",
   assert.match(fn, /sentenceEl\.textContent = "";/);
 });
 
-test("the 5-minute clear also empties the notes and the customer's typing box, and ends a phone link", () => {
+test("the 5-minute clear also empties notes, customer and staff typing boxes, and ends a phone link (Clear ends it too)", () => {
   const fn = between("function autoClearNow() {", "\n  }\n");
   assert.match(fn, /\$\("notes"\)\.value = "";/);
   assert.match(fn, /\$\("customerInput"\)\.value = "";/);
-  assert.match(fn, /if \(window\.CounterTalk\.endPhone\) window\.CounterTalk\.endPhone\(\);/);
-  const end = between("window.CounterTalk.endPhone = function () {", "\n    };\n");
-  assert.match(end, /if \(!peer\) return;/);
+  assert.match(fn, /\$\("ownerInput"\)\.value = "";/);
+  assert.match(fn, /if \(window\.CounterTalk\.endPhone\) window\.CounterTalk\.endPhone\("auto"\);/);
+  const clear = between("function clearScreen() {", "\n  }\n");
+  assert.match(clear, /if \(window\.CounterTalk\.endPhone\) window\.CounterTalk\.endPhone\(\);/);
+  const end = between("window.CounterTalk.endPhone = function (reason) {", "\n    };\n");
+  assert.match(end, /if \(!peer && !starting\) return;/);
   assert.match(end, /stop\(true\);/);
-  assert.match(end, /status\.textContent = "Phone link ended after 5 quiet minutes, for privacy\./);
+  assert.match(end, /Phone link ended after 5 quiet minutes, for privacy\./);
+  assert.match(end, /Phone link ended for privacy\./);
 });
 
 test("a customer still signing keeps the screen from clearing, and typing of any kind counts", () => {
