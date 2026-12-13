@@ -1,0 +1,715 @@
+{
+ "label": "EXPLORATORY",
+ "credit": "PopSign ASL v2.1, Georgia Tech, CC BY 4.0",
+ "scored_at": "2026-12-13 16:54:12 Eastern Standard Time",
+ "models": {
+  "e80-d0.4-s1": "195a115fcaa210126a8478ab9b39713b0379ec2c9412b2074ee91f9d15049d28",
+  "e80-d0.4-s2": "3f91b25981c5eaacd64bde66310dfead0224cca18c222c3afcb3f827b6347f63",
+  "e80-d0.4-s3": "31ffc4f857e9f0b745e12a8ece0bb15f06e30b5375eefca721b9928abd632022"
+ },
+ "torch": "2.11.0+cu128",
+ "picked": {
+  "epochs": 80,
+  "drop": 0.4,
+  "val_top1": 95.86,
+  "gate": 30.0,
+  "passes_gate": true,
+  "val_baseline": 1.47
+ },
+ "val_runs": [
+  {
+   "name": "e40-d0.2-s1",
+   "val_top1": 95.73
+  },
+  {
+   "name": "e40-d0.4-s1",
+   "val_top1": 95.54
+  },
+  {
+   "name": "e80-d0.2-s1",
+   "val_top1": 95.28
+  },
+  {
+   "name": "e80-d0.4-s1",
+   "val_top1": 95.86
+  },
+  {
+   "name": "e80-d0.4-s2",
+   "val_top1": 95.73
+  },
+  {
+   "name": "e80-d0.4-s3",
+   "val_top1": 95.98
+  }
+ ],
+ "headline_both_scored": {
+  "clips": 766,
+  "K35_pc": 97.78,
+  "K35_saved": 97.78,
+  "O35_per_seed": [
+   95.82,
+   96.21,
+   96.48
+  ],
+  "O35_mean": 96.17,
+  "gap_K35_minus_O35mean": 1.61
+ },
+ "headline_all_766_missing_wrong": {
+  "clips": 766,
+  "K35_pc": 97.78,
+  "K35_saved": 97.78,
+  "O35_per_seed": [
+   95.82,
+   96.21,
+   96.48
+  ],
+  "O35_mean": 96.17,
+  "gap_K35_minus_O35mean": 1.61
+ },
+ "published_reference": "93.3% (Kaggle reader, choosing among 250, Dec 11 run)",
+ "K250_pc": 93.34,
+ "kaggle_pc_vs_saved_same_top35": {
+  "clips": 766,
+  "agree_pct": 100.0
+ },
+ "gap_interval_95": [
+  -0.72,
+  3.86
+ ],
+ "bootstrap": {
+  "draws": 10000,
+  "seed": 0
+ },
+ "reading": "about as well",
+ "firm": true,
+ "per_person": {
+  "111c": {
+   "clips": 137,
+   "K35": 99.27,
+   "O35_mean": 98.78,
+   "gap": 0.49
+  },
+  "616e": {
+   "clips": 121,
+   "K35": 100.0,
+   "O35_mean": 98.9,
+   "gap": 1.1
+  },
+  "66d7": {
+   "clips": 122,
+   "K35": 90.98,
+   "O35_mean": 93.72,
+   "gap": -2.73
+  },
+  "a1ba": {
+   "clips": 124,
+   "K35": 100.0,
+   "O35_mean": 97.31,
+   "gap": 2.69
+  },
+  "af36": {
+   "clips": 122,
+   "K35": 97.54,
+   "O35_mean": 93.99,
+   "gap": 3.55
+  },
+  "af6d": {
+   "clips": 140,
+   "K35": 98.57,
+   "O35_mean": 94.29,
+   "gap": 4.29
+  }
+ },
+ "per_sign": {
+  "hello": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "bye": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "please": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 97.22
+  },
+  "thankyou": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 95.83
+  },
+  "yes": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "no": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "fine": {
+   "clips": 20,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "bad": {
+   "clips": 20,
+   "K35": 100.0,
+   "O35_mean": 83.33
+  },
+  "not": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "same": {
+   "clips": 19,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "where": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "who": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "why": {
+   "clips": 14,
+   "K35": 64.29,
+   "O35_mean": 66.67
+  },
+  "wait": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "water": {
+   "clips": 20,
+   "K35": 100.0,
+   "O35_mean": 95.0
+  },
+  "drink": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "food": {
+   "clips": 24,
+   "K35": 95.83,
+   "O35_mean": 100.0
+  },
+  "like": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "finish": {
+   "clips": 24,
+   "K35": 95.83,
+   "O35_mean": 94.44
+  },
+  "sick": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 95.83
+  },
+  "milk": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "pizza": {
+   "clips": 21,
+   "K35": 95.24,
+   "O35_mean": 92.06
+  },
+  "snack": {
+   "clips": 8,
+   "K35": 100.0,
+   "O35_mean": 79.17
+  },
+  "hot": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 83.33
+  },
+  "store": {
+   "clips": 16,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "now": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "later": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "tomorrow": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  },
+  "time": {
+   "clips": 24,
+   "K35": 95.83,
+   "O35_mean": 100.0
+  },
+  "look": {
+   "clips": 20,
+   "K35": 100.0,
+   "O35_mean": 96.67
+  },
+  "give": {
+   "clips": 16,
+   "K35": 100.0,
+   "O35_mean": 91.67
+  },
+  "open": {
+   "clips": 24,
+   "K35": 87.5,
+   "O35_mean": 97.22
+  },
+  "close": {
+   "clips": 16,
+   "K35": 93.75,
+   "O35_mean": 64.58
+  },
+  "have": {
+   "clips": 24,
+   "K35": 83.33,
+   "O35_mean": 97.22
+  },
+  "can": {
+   "clips": 24,
+   "K35": 100.0,
+   "O35_mean": 100.0
+  }
+ },
+ "top3_35_per_seed": [
+  98.3,
+  98.69,
+  99.09
+ ],
+ "test39_all_per_seed": [
+  95.81,
+  96.28,
+  96.4
+ ],
+ "test39_new4_per_seed": [
+  97.87,
+  97.87,
+  97.87
+ ],
+ "new4_clips": 94,
+ "gap_unrounded": 1.6100957354221013,
+ "K35_pc_top3": 100.0,
+ "ensemble_O35": 96.74,
+ "per_sign_new4": {
+  "help": {
+   "clips": 24,
+   "O39_mean": 100.0
+  },
+  "bathroom": {
+   "clips": 24,
+   "O39_mean": 100.0
+  },
+  "eat": {
+   "clips": 24,
+   "O39_mean": 94.44
+  },
+  "more": {
+   "clips": 22,
+   "O39_mean": 96.97
+  }
+ },
+ "ensemble_test39_all": 96.63,
+ "shown_at_0.5": [
+  {
+   "shown_share": 97.56,
+   "right_when_shown": 97.14
+  },
+  {
+   "shown_share": 98.49,
+   "right_when_shown": 97.28
+  },
+  {
+   "shown_share": 98.14,
+   "right_when_shown": 97.04
+  }
+ ],
+ "baseline_most_common_train_sign": {
+  "sign": "hello",
+  "acc35": 3.13
+ },
+ "seen_person_control": {
+  "clips": 1062,
+  "O35_mean_seen": 98.05,
+  "O35_mean_test": 96.17,
+  "K35_seen": 98.59,
+  "K35_test": 97.78,
+  "our_familiarity_bonus": 1.88,
+  "kaggle_seen_minus_test": 0.81
+ },
+ "kaggle_per_person_all_sets": {
+  "seen/0ba8": {
+   "clips": 33,
+   "K35": 93.94
+  },
+  "seen/13e3": {
+   "clips": 28,
+   "K35": 100.0
+  },
+  "seen/163a": {
+   "clips": 29,
+   "K35": 100.0
+  },
+  "seen/19d3": {
+   "clips": 32,
+   "K35": 96.88
+  },
+  "seen/1bd5": {
+   "clips": 29,
+   "K35": 100.0
+  },
+  "seen/1f91": {
+   "clips": 29,
+   "K35": 100.0
+  },
+  "seen/2a7a": {
+   "clips": 32,
+   "K35": 100.0
+  },
+  "seen/2f35": {
+   "clips": 35,
+   "K35": 100.0
+  },
+  "seen/3a6e": {
+   "clips": 32,
+   "K35": 100.0
+  },
+  "seen/4c3d": {
+   "clips": 32,
+   "K35": 100.0
+  },
+  "seen/51f5": {
+   "clips": 32,
+   "K35": 100.0
+  },
+  "seen/5d33": {
+   "clips": 30,
+   "K35": 96.67
+  },
+  "seen/63a1": {
+   "clips": 35,
+   "K35": 100.0
+  },
+  "seen/675f": {
+   "clips": 31,
+   "K35": 100.0
+  },
+  "seen/6b92": {
+   "clips": 34,
+   "K35": 100.0
+  },
+  "seen/6f68": {
+   "clips": 34,
+   "K35": 94.12
+  },
+  "seen/711d": {
+   "clips": 34,
+   "K35": 97.06
+  },
+  "seen/740f": {
+   "clips": 31,
+   "K35": 100.0
+  },
+  "seen/7f32": {
+   "clips": 25,
+   "K35": 96.0
+  },
+  "seen/80fe": {
+   "clips": 32,
+   "K35": 100.0
+  },
+  "seen/8e3b": {
+   "clips": 31,
+   "K35": 100.0
+  },
+  "seen/92c6": {
+   "clips": 27,
+   "K35": 100.0
+  },
+  "seen/a362": {
+   "clips": 32,
+   "K35": 100.0
+  },
+  "seen/adfa": {
+   "clips": 28,
+   "K35": 92.86
+  },
+  "seen/bf49": {
+   "clips": 32,
+   "K35": 96.88
+  },
+  "seen/c82a": {
+   "clips": 35,
+   "K35": 100.0
+  },
+  "seen/d3ab": {
+   "clips": 26,
+   "K35": 100.0
+  },
+  "seen/d69c": {
+   "clips": 28,
+   "K35": 100.0
+  },
+  "seen/e2ca": {
+   "clips": 23,
+   "K35": 100.0
+  },
+  "seen/e96d": {
+   "clips": 30,
+   "K35": 100.0
+  },
+  "seen/ef07": {
+   "clips": 31,
+   "K35": 100.0
+  },
+  "seen/f608": {
+   "clips": 31,
+   "K35": 100.0
+  },
+  "seen/fb10": {
+   "clips": 24,
+   "K35": 100.0
+  },
+  "seen/fbb7": {
+   "clips": 28,
+   "K35": 89.29
+  },
+  "seen/fc15": {
+   "clips": 27,
+   "K35": 96.3
+  },
+  "test/111c": {
+   "clips": 137,
+   "K35": 99.27
+  },
+  "test/616e": {
+   "clips": 121,
+   "K35": 100.0
+  },
+  "test/66d7": {
+   "clips": 122,
+   "K35": 90.98
+  },
+  "test/a1ba": {
+   "clips": 124,
+   "K35": 100.0
+  },
+  "test/af36": {
+   "clips": 122,
+   "K35": 97.54
+  },
+  "test/af6d": {
+   "clips": 140,
+   "K35": 98.57
+  },
+  "train/0ba8": {
+   "clips": 268,
+   "K35": 98.13
+  },
+  "train/13e3": {
+   "clips": 247,
+   "K35": 98.79
+  },
+  "train/163a": {
+   "clips": 238,
+   "K35": 99.58
+  },
+  "train/19d3": {
+   "clips": 270,
+   "K35": 100.0
+  },
+  "train/1bd5": {
+   "clips": 232,
+   "K35": 98.71
+  },
+  "train/1f91": {
+   "clips": 232,
+   "K35": 98.71
+  },
+  "train/2a7a": {
+   "clips": 266,
+   "K35": 99.25
+  },
+  "train/2f35": {
+   "clips": 280,
+   "K35": 99.64
+  },
+  "train/3a6e": {
+   "clips": 259,
+   "K35": 100.0
+  },
+  "train/4c3d": {
+   "clips": 263,
+   "K35": 100.0
+  },
+  "train/51f5": {
+   "clips": 257,
+   "K35": 99.22
+  },
+  "train/5d33": {
+   "clips": 252,
+   "K35": 99.21
+  },
+  "train/63a1": {
+   "clips": 280,
+   "K35": 100.0
+  },
+  "train/675f": {
+   "clips": 256,
+   "K35": 100.0
+  },
+  "train/6b92": {
+   "clips": 273,
+   "K35": 100.0
+  },
+  "train/6f68": {
+   "clips": 272,
+   "K35": 99.26
+  },
+  "train/711d": {
+   "clips": 272,
+   "K35": 100.0
+  },
+  "train/740f": {
+   "clips": 249,
+   "K35": 100.0
+  },
+  "train/7f32": {
+   "clips": 230,
+   "K35": 97.83
+  },
+  "train/80fe": {
+   "clips": 257,
+   "K35": 98.83
+  },
+  "train/8e3b": {
+   "clips": 256,
+   "K35": 100.0
+  },
+  "train/92c6": {
+   "clips": 231,
+   "K35": 99.57
+  },
+  "train/a362": {
+   "clips": 269,
+   "K35": 99.63
+  },
+  "train/adfa": {
+   "clips": 240,
+   "K35": 88.75
+  },
+  "train/bf49": {
+   "clips": 259,
+   "K35": 99.23
+  },
+  "train/c82a": {
+   "clips": 280,
+   "K35": 100.0
+  },
+  "train/d3ab": {
+   "clips": 221,
+   "K35": 100.0
+  },
+  "train/d69c": {
+   "clips": 231,
+   "K35": 100.0
+  },
+  "train/e2ca": {
+   "clips": 223,
+   "K35": 94.62
+  },
+  "train/e96d": {
+   "clips": 244,
+   "K35": 99.59
+  },
+  "train/ef07": {
+   "clips": 256,
+   "K35": 100.0
+  },
+  "train/f608": {
+   "clips": 256,
+   "K35": 95.31
+  },
+  "train/fb10": {
+   "clips": 242,
+   "K35": 99.59
+  },
+  "train/fbb7": {
+   "clips": 242,
+   "K35": 94.21
+  },
+  "train/fc15": {
+   "clips": 238,
+   "K35": 100.0
+  },
+  "val/2b19": {
+   "clips": 255,
+   "K35": 97.25
+  },
+  "val/661f": {
+   "clips": 224,
+   "K35": 100.0
+  },
+  "val/a459": {
+   "clips": 266,
+   "K35": 98.12
+  },
+  "val/c6e5": {
+   "clips": 257,
+   "K35": 98.05
+  },
+  "val/d5fd": {
+   "clips": 221,
+   "K35": 99.55
+  },
+  "val/ebdb": {
+   "clips": 250,
+   "K35": 100.0
+  }
+ },
+ "test_completeness": {
+  "planned": 860,
+  "saved": 860,
+  "not_found_404": 0,
+  "failed_twice": 0,
+  "download_failed_3_runs": 0,
+  "open": 0,
+  "open_examples": []
+ },
+ "counts": {
+  "test35_planned": 766,
+  "test35_scored": 766,
+  "test35_no_hand": 0,
+  "test35_in_saved_kaggle": 766,
+  "test35_failed": 0,
+  "test35_missing": 0,
+  "failed_any_set": 0,
+  "missing_any_set": 0,
+  "test_new4_planned": 94
+ }
+}

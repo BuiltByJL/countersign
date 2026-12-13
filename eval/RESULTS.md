@@ -229,7 +229,27 @@ Only clips where a hand was found and the first guess was wrong.
 The two sets share 198 clips (the first clip per person of each counter word), so the all-250 number is not a fully separate second check, and 1889 different clips were run in all. Seconds per clip is **not** an app speed number: the test ran the trackers on the processor, other work shared the Mac, and the test pages were slowed on purpose at times (DEVIATIONS.md, Dec 11, 1:22 AM). Each clip was resized so its longer side is 640 pixels before tracking (small videos were enlarged too, not only shrunk) and read for at most 384 frames (`LONG_SIDE` and `MAX_FRAMES` in `eval/whole-signs/serve.mjs`). FROZEN.md says "every frame" and mentions only shrinking; this difference was found before scoring and is logged in DEVIATIONS.md. Whether the cut-off frames held part of the sign is UNVERIFIED.
 
 ### Could the reader have seen our test people? (checked Dec 11, public sources only)
-Unknown. The Kaggle contest data and PopSign were both recorded by Deaf signers recruited by the same group (DPAN); PopSign v1.0 had 47 signers, split 31 / 8 / 8 by person, with no names listed. No public page says which people went into the contest's training set, or which are in PopSign v2.1's test split, and there is no public map between their ID numbers. Our 93.3% is also above the winning model's own score on the contest's hidden test (about 88%, per the winner's write-up, not re-checked by us). That fits overlap, but cleaner clips could explain it too. So the "at best" label stays. What would settle it: train our own reader on PopSign train only ("Step B"), or ask the PopSign team. Details and sources: [docs/LEAKAGE-CHECK-2026-12-11.md](../docs/LEAKAGE-CHECK-2026-12-11.md).
+Unknown. The Kaggle contest data and PopSign were both recorded by Deaf signers recruited by the same group (DPAN); PopSign v1.0 had 47 signers, split 31 / 8 / 8 by person, with no names listed. No public page says which people went into the contest's training set, or which are in PopSign v2.1's test split, and there is no public map between their ID numbers. Our 93.3% is also above the winning model's own score on the contest's hidden test (about 88%, per the winner's write-up, not re-checked by us). That fits overlap, but cleaner clips could explain it too. So the "at best" label stays. Training our own reader on PopSign train only is done (next section): it shows overlap is not needed to explain the score. Only the PopSign team could say whether there was any. Details and sources: [docs/LEAKAGE-CHECK-2026-12-11.md](../docs/LEAKAGE-CHECK-2026-12-11.md).
+
+### Independent check: our own reader, trained without the test people (EXPLORATORY, scored once on Dec 13, 2026)
+The doubt above was that the contest reader may have met our 6 test people in training. So we trained a separate, smaller reader from scratch on PopSign ASL v2.1's training split only (Georgia Tech, CC BY 4.0): 10,005 clips, 39 signs (the 35 counter words plus help, bathroom, eat and more). No person code appears in more than one split. Both readers then took the same 766 test clips and chose among the same 35 words. The method and the meaning of each outcome were written down before training.
+
+| Reader | Right on the 766 clips, choosing among 35 words |
+|---|---|
+| Contest reader (trained by others; may have seen these people) | 97.8% |
+| **Ours (never trained on these people), average of 3 training runs** | **96.2%** (95.8%, 96.2%, 96.5%) |
+| Always answer "hello" | 3.1% |
+
+**The gap is 1.6 points** (95% range -0.7 to 3.9, drawing people, then clips). Our rule, fixed beforehand, said a gap of 5 points or less means: an independent reader that never saw these people does about as well, so signer overlap is not needed to explain the 93.3%.
+
+- **Do not compare 96.2% with 93.3%.** The 93.3% came from choosing among all 250 signs, which is harder. On the 35-word choice the contest reader gets 97.8%.
+- **This does not prove there was no overlap.** The caveat above stays. It only shows a high score is possible without it.
+- **The 4 new words:** 97.9% right on 94 clips, choosing among 39 signs.
+- **Weak words for our reader:** close 65%, why 67%, snack 79%, bad 83%, hot 83% (8 to 24 clips each). For the contest reader, why was also weakest, 64%.
+- **By person:** ours ranged from 93.7% to 98.9%. Knowing a person helped ours by 1.9 points (98.1% on new clips of people it trained on).
+- **Same limits as above:** 6 people, phone clips already cut to one sign. No live camera, no counter, no Deaf reviewer. Our reader is **not in the app**.
+
+Full numbers: [stepb-score-result.json](stepb-score-result.json). The training code is not in this public copy yet.
 
 ### What this does not show
 - **It may be memory, not reading.** See "Read this first". Treat every number above as an upper bound.
