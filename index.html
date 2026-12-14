@@ -1088,7 +1088,7 @@ import { createPipeline } from "./src/signs/pipeline.js";
 import { createSentenceBuilder } from "./src/signs/sentence.js";
 import { createCaptionBuilder } from "./src/signs/caption-builder.js";
 import { openCamera, openVideoFile, openImageFile, sourceErrorFrom } from "./src/camera/sources.js";
-import { assignHandSides, createWholeSignReader, frameArray, wristsOf } from "./src/signs/whole-signs.js";
+import { assignHandSides, createWholeSignReader, frameArray, stretchFor, wristsOf } from "./src/signs/whole-signs.js";
 import { createCounterSignReader } from "./src/signs/counter-signs.js";
 import { createWordReader } from "./src/signs/word-reader.js";
 import { createSignLog, wantsSignLog } from "./src/signs/sign-log.js";
@@ -1662,7 +1662,8 @@ const WORDS_HARDER = "bad, bathroom, can, close, have, help, look, more, pizza, 
 const wordsLive = () => words.on && words.ready && running;
 
 function feedWords(seen, now) {
-  const data = frameArray({ face: seen.mesh || null, leftHand: seen.arms.left, rightHand: seen.arms.right, pose: seen.body || null });
+  const data = frameArray({ face: seen.mesh || null, leftHand: seen.arms.left, rightHand: seen.arms.right, pose: seen.body || null,
+    stretch: stretchFor(video.videoWidth, video.videoHeight) });
   words.reader.push({ t: now, wrists: wristsOf(seen.arms), data });
 }
 

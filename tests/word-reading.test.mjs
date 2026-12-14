@@ -12,7 +12,7 @@ import { createSignWindows } from "../src/signs/sign-windows.js";
 import { createWordReader } from "../src/signs/word-reader.js";
 import { judgeWord } from "../src/signs/word-rule.js";
 import { COUNTER_WORDS, frameHasHand, pickFrames } from "../src/signs/counter-signs.js";
-import { frameArray } from "../src/signs/whole-signs.js";
+import { frameArray, stretchFor } from "../src/signs/whole-signs.js";
 import { createSignLog, wantsSignLog } from "../src/signs/sign-log.js";
 import { SHAPES, handAt, mirror } from "./helpers/fake-hand.mjs";
 
@@ -192,7 +192,7 @@ test("word rule: help, bathroom, and eat or food", () => {
   assert.ok(help.auto && help.word === "help");
   assert.equal(judgeWord({ contest: contest({ zebra: 0.8 }), shares: shares({ help: 0.9 }) }).auto, false);
   assert.equal(judgeWord({ contest: contest({ food: 0.9 }), shares: shares({ food: 0.4, eat: 0.4 }) }).word, "eat or food");
-  assert.equal(judgeWord({ contest: contest({ food: 0.9 }), shares: shares({ food: 0.02, eat: 0.9 }) }).word, "eat");
+  assert.equal(judgeWord({ shares: shares({ eat: 0.5, food: 0.45 }) }).word, "eat or food");
 });
 
 test("word rule: our reader alone must be surer, and an unsure word is only offered", () => {
@@ -284,6 +284,15 @@ test("our reader gets 32 frames, only ones with a hand, spread over the sign", (
   assert.ok(Math.abs(x(0) - 1 / 64) < 1e-6 && Math.abs(x(31) - 63 / 64) < 1e-6);
   assert.equal(pickFrames([frameArray({})]), null);
   assert.equal(COUNTER_WORDS.length, 39);
+});
+
+test("a wide webcam picture is stretched back to the upright phone shape the readers learned from", () => {
+  assert.equal(stretchFor(480, 640), 1);
+  assert.ok(Math.abs(stretchFor(1280, 720) - 64 / 27) < 1e-9);
+  assert.equal(stretchFor(0, 0), 1);
+  const a = frameArray({ rightHand: Array.from({ length: 21 }, () => ({ x: 0.6, y: 0.3, z: 0 })), stretch: 2 });
+  assert.ok(Math.abs(a[522 * 3] - 0.7) < 1e-6 && Math.abs(a[522 * 3 + 1] - 0.3) < 1e-6);
+  assert.match(readFileSync(new URL("../index.html", import.meta.url), "utf8"), /stretch: stretchFor\(video\.videoWidth, video\.videoHeight\)/);
 });
 
 // ---------- the developer check and the page ----------

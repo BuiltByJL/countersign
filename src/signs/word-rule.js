@@ -20,7 +20,7 @@ export const WORD_RULE = {
 const NEW_WORDS = new Set(["help", "more"]);
 // Signs of the contest's 250 that it tends to call these two, for want of the right word: no objection.
 const STAND_INS = { help: ["every", "yourself"], more: ["kiss", "blow"] };
-const EAT = COUNTER_WORDS.indexOf("eat"), FOOD = COUNTER_WORDS.indexOf("food");
+const EAT = COUNTER_WORDS.indexOf("eat");
 const SAME_SIGN = { potty: "bathroom" };       // the contest list calls the same sign "potty"
 
 // contest: { probs, labels } or null. shares: 39 numbers or null. reason: why the window was read.
@@ -40,20 +40,16 @@ export function judgeWord({ contest = null, shares = null, reason = "hands-down"
   const need = (contest && shares ? rule.both : contest ? rule.contestOnly : rule.counterOnly) + (contest ? extra : 0);
   const knownTop = Math.max(0, ...known.values());
   const list = COUNTER_WORDS.map((label, i) => {
-    const ours = shares ? shares[i] : null;
-    if (!contest) return { label, p: ours };
-    if (!shares) return { label, p: known.get(label) || 0 };
-    if (label === "eat") return { label, p: 0 };        // judged together with food, below
-    if (label === "food") return { label, p: ((known.get("food") || 0) + ours + shares[EAT]) / 2 };
-    if (!NEW_WORDS.has(label)) return { label, p: ((known.get(label) || 0) + ours) / 2 };
+    // Eat and food are nearly the same sign, and on webcam clips neither reader can tell them apart:
+    // they are judged together, and the caption says both.
+    if (label === "eat") return { label, p: 0 };
+    const both = label === "food" ? { word: "eat or food" } : {};
+    const ours = shares ? shares[i] + (label === "food" ? shares[EAT] : 0) : null;
+    if (!contest) return { label, p: ours, ...both };
+    if (!shares) return { label, p: known.get(label) || 0, ...both };
+    if (!NEW_WORDS.has(label)) return { label, p: ((known.get(label) || 0) + ours) / 2, ...both };
     return { label, p: Math.max(knownTop, standIn(label) ? 0 : other.p) >= rule.newWordOther ? 0 : ours * rule.both / rule.newWord };
   }).sort((a, b) => b.p - a.p);
-  // Eat and food are nearly the same sign. Unless our reader is sure which one, say both.
-  if (list[0].label === "food" && contest) {
-    const food = shares ? shares[FOOD] : 0, eat = shares ? shares[EAT] : 0;
-    if (eat >= rule.newWord) list[0].label = "eat";
-    else if (food < rule.newWord) list[0].word = "eat or food";
-  }
   const best = list[0], auto = best.p >= need;
   const name = (x) => ({ word: displayWord(x.label), ...x });
   const floor = contest ? rule.offer : rule.offerCounterOnly;

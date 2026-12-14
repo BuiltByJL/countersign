@@ -106,10 +106,17 @@ export function wristsOf(sides) {
   return [sides && sides.left, sides && sides.right].filter(Boolean).map((h) => h[0]);
 }
 
+// Both readers learned from upright phone video, 3 wide by 4 tall, where x runs 0 to 1 across the narrow
+// side. A webcam picture is wide, so the same person comes out squashed sideways (to 42% at 16:9). This is
+// the number x must be stretched by, around the middle, to give the readers the shape they know. Added
+// Dec 14; measured on real webcam clips in eval/DEVIATIONS.md.
+export const TRAINED_SHAPE = 3 / 4;
+export const stretchFor = (width, height) => (width > 0 && height > 0 ? width / height / TRAINED_SHAPE : 1);
+
 // One frame as 543 x 3 numbers. face may have 478 points (the face tracker adds 10 iris points
 // at the end); only the first 468 are used. That the first 468 match the old Holistic face mesh
 // is the documented layout of the 478-point mesh, but it was not checked point by point here.
-export function frameArray({ face = null, leftHand = null, rightHand = null, pose = null } = {}) {
+export function frameArray({ face = null, leftHand = null, rightHand = null, pose = null, stretch = 1 } = {}) {
   const a = new Float32Array(FRAME_SIZE).fill(NaN);
   const put = (points, offset, count) => {
     if (!Array.isArray(points) || points.length < count) return;
@@ -117,7 +124,7 @@ export function frameArray({ face = null, leftHand = null, rightHand = null, pos
       const p = points[i];
       if (!okPoint(p)) continue;
       const k = (offset + i) * 3;
-      a[k] = p.x; a[k + 1] = p.y; a[k + 2] = Number.isFinite(p.z) ? p.z : NaN;
+      a[k] = 0.5 + (p.x - 0.5) * stretch; a[k + 1] = p.y; a[k + 2] = Number.isFinite(p.z) ? p.z : NaN;
     }
   };
   put(face, LAYOUT.face, FACE_POINTS);
