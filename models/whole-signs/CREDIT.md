@@ -1,6 +1,6 @@
 # Whole-sign files: where they came from
 
-These three files power the experimental "Suggest whole signs" switch. They were made by other people. In the public copy only this credit page is included: the model and its sign list stay out until the Kaggle notebook's license is confirmed.
+These three files are one of the two word readers behind the experimental "Read whole words too" switch. They were made by other people. In the public copy only this credit page is included: the model and its sign list stay out until the Kaggle notebook's license is confirmed.
 
 | File | What it is |
 |---|---|
@@ -30,6 +30,6 @@ The `model.tflite` size and hash match the expected values written down before d
 
 ## How the app runs it
 
-LiteRT.js 2.6.0 (Google, Apache 2.0), loaded from jsDelivr only after the switch is turned on. The file is not changed on disk. Before running, the app writes the real frame count into a copy in memory, because LiteRT.js 2.6.0 cannot match the file's "any number of frames" input. See `src/signs/whole-signs.js` (`withFrameCount`).
+LiteRT.js 2.6.0 (Google, Apache 2.0), loaded from jsDelivr the first time the camera or a video starts with the switch on. The file is not changed on disk. Before running, the app writes the real frame count into a copy in memory, because LiteRT.js 2.6.0 cannot match the file's "any number of frames" input. See `src/signs/whole-signs.js` (`withFrameCount`).
 
-These suggestions have not been tested with real signers.
+Not tested with Deaf signers at a counter. What was measured: eval/RESULTS.md and eval/DEVIATIONS.md.

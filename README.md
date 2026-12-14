@@ -45,8 +45,16 @@ Countersign is free. No account, no ads, no paid version. Being understood at a 
 - **The contest reader is not in this public copy**, because the license of the original Kaggle notebook is not confirmed. Without it the app uses our reader alone, with a higher bar. That works, but it misses more words and is wrong more often, because our reader has never been shown a movement that is not a word.
 - Both run in the browser (ONNX Runtime Web, MIT; LiteRT.js, Apache 2.0; both loaded from jsDelivr the first time the camera starts). No video leaves the device. If they cannot load, letters still work.
 - **What we measured, on recorded clips only** (people not used for tuning; details and limits in [eval/DEVIATIONS.md](eval/DEVIATIONS.md), Dec 13):
-MEASURED
-- **Weak spots.** Help and more are often missed. Eat and food are nearly the same sign, so the app often writes "eat or food". A sign outside the 39 words is sometimes read as one of them. Signs that flow straight into each other work less well on real people than in our joined clips.
+
+  | Recorded clips played into the page as a live camera (40 clips, 20 words, 4 people) | Words right | Wrong words | Letters typed by mistake |
+  |---|---|---|---|
+  | Before Dec 13 (letters only) | 0 | 0 | 37 groups |
+  | Both readers | 38 | 2 | 5 letters |
+  | Our reader alone (this public copy) | 30 | 3 | 7 letters |
+
+  On saved tracking points of fluent signers at webcams, both readers got 141 of 193 clips right and added 3 wrong words; our reader alone got 111 right and added 6 wrong ones. On 130 clips of signs outside the 39 words, they added 10 wrong words (both) and 11 (ours alone).
+- **Why it got better on webcams (Dec 14).** Both readers learned from upright phone video. A webcam picture is wide, so people reached the readers squashed sideways. The points are now stretched back first.
+- **Weak spots.** Help, more, time, sick, pizza and close are often missed on webcams. Eat and food are nearly the same sign, so the app often writes "eat or food". A sign outside the 39 words is sometimes read as one of them. Signs that flow straight into each other work less well on real people than in our joined clips.
 - **Not tested:** Deaf signers at a counter, an ordinary person at a live webcam, phones and tablets.
 
 Earlier measurements of the contest reader alone:
@@ -149,7 +157,7 @@ Then open `http://127.0.0.1:8812`. Double-clicking `index.html` no longer loads 
 **At the counter:** the app starts with the front camera. Tap "Use back camera" if the screen should face staff while the back camera faces the customer.
 
 ## Tested so far
-- 360 automatic checks of the sign logic, double letters, caption builder, sentence builder, scoring, back end, accessibility (contrast, screen readers, focus) and the offline copy (`node --test 'tests/*.test.mjs'`).
+- 364 automatic checks of the sign logic, double letters, caption builder, sentence builder, scoring, back end, accessibility (contrast, screen readers, focus) and the offline copy (`node --test 'tests/*.test.mjs'`).
 - The letter readers on 712 real photos (see [Measured](#measured)).
 - The page in a desktop browser at tablet and phone width, using photo and video files in place of a live camera. A photo went all the way to a caption. A short test video was tracked, but that clip was too short to produce a caption in our check.
 - Phone texting between two browser windows over the real PeerJS service (earlier version).

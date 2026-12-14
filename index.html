@@ -199,7 +199,7 @@
   .cam-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .cam-actions #camBtn { grid-column: 1 / -1; min-height: 48px; font-size: 16px; }
   .sentence-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .whole-ask { margin-top: 8px; }
+  .whole-ask { margin: 8px 0 12px; }
   #wordsBox { margin: 4px 0 12px; }
   #wordsBox .note { margin: 0 0 4px; }
   #wordHeard:not(:empty) { margin: 0 0 4px; font-size: 16px; color: var(--ink); }
@@ -388,6 +388,10 @@
     <div id="wordsBox">
       <label class="check"><input type="checkbox" id="wholeSignSwitch" checked> Read whole words too (experimental)</label>
       <p id="wordHeard" class="note" aria-live="polite"></p>
+      <div class="whole-ask" id="wholeSignAsk" role="group" aria-labelledby="wholeSignAskTitle" hidden>
+        <p class="note" id="wholeSignAskTitle" aria-live="polite">Did they sign:</p>
+        <div class="phrases" id="wholeSignChoices"></div>
+      </div>
       <p id="wholeSignStatus" class="note" role="status"></p>
       <p id="wordsTry" class="note" hidden></p>
       <button id="signLogBtn" class="quiet" hidden>Save log</button>
@@ -402,10 +406,6 @@
     <div class="sentence-tools" id="sentenceTools" role="group" aria-label="Signed sentence" hidden>
       <button id="sentenceDone" disabled>Done</button>
       <button id="sentenceUndo" disabled>Undo word</button>
-    </div>
-    <div class="whole-ask" id="wholeSignAsk" role="group" aria-labelledby="wholeSignAskTitle" hidden>
-      <p class="note" id="wholeSignAskTitle" aria-live="polite">Did they sign:</p>
-      <div class="phrases" id="wholeSignChoices"></div>
     </div>
     <p id="camStatus" class="note" role="status"></p>
     <div id="signSentence" aria-label="Signs recognized so far"></div>
@@ -1657,8 +1657,8 @@ const WORDS_LOADING = "Getting word reading ready. Letters already work. The fir
 const WORDS_FAILED = "Word reading could not load, so only letters are read. Check the internet, then turn the switch off and on.";
 const WORDS_READY = "Word reading is on. Sign one word at a time, with face and shoulders in view.";
 // Best first, by how often each was read right on the tuning clips (eval/DEVIATIONS.md, Dec 13).
-const WORDS_TRY = "hello, please, thank you, yes, no, water, like, now, later, tomorrow, where, why, wait, fine, finish, not, eat or food, drink, milk, hot, who, open, give, bye";
-const WORDS_HARDER = "bad, bathroom, can, close, have, help, look, more, pizza, same, sick, snack, store, time";
+const WORDS_TRY = "hello, please, thank you, yes, no, bathroom, eat or food, water, like, give, now, later, tomorrow, where, why, who, wait, fine, finish, not, milk, drink, bye, bad, have";
+const WORDS_HARDER = "can, close, help, hot, look, more, open, pizza, same, sick, snack, store, time";
 const wordsLive = () => words.on && words.ready && running;
 
 function feedWords(seen, now) {

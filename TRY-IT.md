@@ -47,4 +47,4 @@ Keep the row numbers with your one-word answers, plus anything odd. That is the 
 ## Known limits
 - No Deaf person has tested this. It is not a replacement for an interpreter.
 - It does not translate ASL grammar. Words come out in the order they were signed.
-- Words: 39 only. "Harder to read" under the camera lists the ones that often fail. Help and more are the weakest.
+- Words: 39 only. "Harder to read" under the camera lists the ones that often fail. Time, sick, pizza and close are the weakest at a webcam.
