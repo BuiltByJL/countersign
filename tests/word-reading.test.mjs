@@ -222,6 +222,14 @@ test("a sure word is heard once, with no tap", async () => {
   assert.equal(x.offers.length, 0);
 });
 
+test("a fast camera is thinned to about 30 pictures a second, what the readers learned from", async () => {
+  let seen = 0;
+  const r = createWordReader({ contest: { labels: LABELS, run: async (f) => { seen = f.length; return { scores: contest({ water: 1 }).probs }; } } });
+  for (let t = 0; t < 1200; t += 1000 / 60) r.push({ t, wrists: t < 700 ? at(0.2 + t / 1500) : [], data: t });
+  await new Promise((ok) => setTimeout(ok, 10));
+  assert.ok(seen > 0 && seen <= 23, String(seen));
+});
+
 test("an unsure word is offered, not added", async () => {
   const x = reader({ p: 0.75 });
   await sign(x.r);

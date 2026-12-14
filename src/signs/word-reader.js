@@ -11,7 +11,8 @@ import { createSignWindows } from "./sign-windows.js";
 import { judgeWord, WORD_RULE } from "./word-rule.js";
 import { toProbabilities } from "./whole-signs.js";
 
-export const WORD_READER = { repeatMs: 900, overLetter: 0.7, overSpelling: 0.8, queue: 3 };
+export const WORD_READER = { repeatMs: 900, overLetter: 0.7, overSpelling: 0.8, queue: 3,
+  minStepMs: 24 };   // both readers learned from video at about 30 pictures a second: a faster camera is thinned to that
 
 // contest: { labels, run(frames) -> { scores } } or null. counter: { run(frames) -> { shares } } or null.
 // lettersSince(t): the letters read since t, [{ label, moving }]. heard({ word, label, p, start, end }): put it in the
@@ -20,7 +21,7 @@ export function createWordReader({ contest = null, counter = null, lettersSince 
     log = () => {}, windows = createSignWindows(), rule = WORD_RULE, options = {} } = {}) {
   const o = { ...WORD_READER, ...options };
   const alone = !contest;
-  let queue = [], busy = null, usedUpTo = -Infinity, last = null, round = 0;
+  let queue = [], busy = null, usedUpTo = -Infinity, last = null, round = 0, fed = -Infinity;
 
   async function read(w) {
     const a = contest ? await contest.run(w.frames) : null;
@@ -66,9 +67,11 @@ export function createWordReader({ contest = null, counter = null, lettersSince 
 
   return {
     get moving() { return windows.moving; },
-    reset() { round++; queue = []; usedUpTo = -Infinity; last = null; windows.reset(); },
+    reset() { round++; queue = []; usedUpTo = fed = -Infinity; last = null; windows.reset(); },
     // Returns a promise while something is being read (tests wait for it), or null.
     push(frame) {
+      if (frame.t >= fed && frame.t - fed < o.minStepMs) return busy;
+      fed = frame.t;
       let w = windows.push(frame);
       if (w && alone && w.reason === "tick") w = null;
       if (w && !(w.reason === "tick" && busy)) {          // a look at a running sign can be skipped, an ended sign cannot
