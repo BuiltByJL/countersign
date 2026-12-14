@@ -26,7 +26,8 @@
 //   - the five motion signs (hello, thank you, yes, no, please) are left to the word reader
 //   - no still letter is read while the hand travels fast, and "Open hand" is not captioned: both
 //     are normal in the middle of a word sign (J and Z are still read: they are movements)
-//   - a still letter must be held for 0.4 s instead of 10 frames (a third of that on a fast camera)
+//   - a still letter must be held for 0.33 s instead of 10 frames (which is half that time on a fast camera)
+//   - no still letter is read from a hand resting low, well under the shoulders (only with a body in view)
 //   - after a word (afterWord), the shape left on screen is not read as a letter until the hand
 //     leaves or goes somewhere else
 //
@@ -48,10 +49,12 @@ const MOTION_REST_MS = 1500;     // quiet time after a motion sign fires
 const LETTER_REST_MS = 500;      // shorter quiet time after a moving letter, so spelling can go on
 const HOLD_GAP_MS = LETTER_MOTION.gapMs;   // a longer break ends a hold
 const SAME_HAND_PALMS = 0.8;     // a hand that moved less than this since the last frame, but got the other name, is the same hand
-const LETTER_HOLD_MS = 400;      // with words on: a still letter counts after this long, at any frame rate
+const LETTER_HOLD_MS = 330;      // with words on: a still letter counts after this long, at any frame rate
 const TRAVEL_PALMS = 2.5;        // with words on: a wrist faster than this (palm lengths a second) is travelling, not spelling
-const AFTER_WORD_MS = 500;       // after a word: at least this long, and the hand moved AFTER_WORD_PALMS away, before letters count again
+const AFTER_WORD_MS = 1200;      // after a word: at least this long, and the hand moved AFTER_WORD_PALMS away, before letters count again
 const AFTER_WORD_PALMS = 0.8;
+const LOW_HAND = 0.6;            // with words on: a hand this many shoulder widths below the shoulders is resting, not spelling
+                                 //    (95% of hand frames in real webcam clips of a spelled word were above 0.36)
 const DROPOUT_MS = 150;          // longest gap between two frames with a hand that is still one movement
                                  //    (3 lost frames at 30 a second, 2 at 20, 1 at 15)
 
@@ -90,6 +93,12 @@ export function createPipeline({ recognizer, taughtSamples = () => [], builtIn =
     if (quiet && frame && onlyFingerUp(frame.fingers, quiet.finger, true)) return true;
     quiet = null;
     return false;
+  }
+  function restsLow({ hand, pose, aspect = 1 }) {
+    const a = pose?.[11], b = pose?.[12];
+    if (!a || !b || (a.visibility ?? 1) < 0.6 || (b.visibility ?? 1) < 0.6) return false;
+    const width = Math.abs(a.x - b.x);
+    return width > 0.05 && ((hand[0].y + hand[9].y) / 2 - (a.y + b.y) / 2) * aspect / width > LOW_HAND;
   }
   function forget() { history = []; hold = null; pinkyHold = null; quiet = null; doubles.reset(); }
 
@@ -145,7 +154,7 @@ export function createPipeline({ recognizer, taughtSamples = () => [], builtIn =
         if (muted && muted.spot && t - muted.t > AFTER_WORD_MS && !travelling && far(muted.spot) > AFTER_WORD_PALMS) muted = null;
         spot = { ...wrist, t };
       } else if (!dropout) { spot = null; muted = null; }
-      const skipStill = !!frame.words && (travelling || muted !== null);
+      const skipStill = !!frame.words && (travelling || muted !== null || (now !== null && restsLow(frame)));
 
       if (now && t >= restUntil) {
         history = history.filter((f) => t - f.t <= MOTION_WINDOW_MS);

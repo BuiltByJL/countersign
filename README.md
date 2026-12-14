@@ -6,7 +6,7 @@
 
 Set a tablet on the counter. Staff speak and their words appear as large captions. The customer taps a phrase, types, or texts from their own phone by scanning a QR code. Captions can show in English, Spanish or Chinese.
 
-> **Status: early version.** Captions from speech, typed messages, tapped phrases and texting from the customer's own phone work today. The camera reads fingerspelled letters and a few common signs (I love you, hello, thank you, yes, no, and please), shown as captions. On our own small photo test the letter reader was right 72.7% of the time ([details below](#measured)). It still misses and misreads signs, so the customer can always tap or type instead.
+> **Status: early version.** Captions from speech, typed messages, tapped phrases and texting from the customer's own phone work today. The camera reads fingerspelled letters and 39 common counter words (hello, thank you, water, where, and so on), shown as captions. This part is experimental and has not been tested with Deaf signers. On our own small photo test the letter reader was right 72.7% of the time ([details below](#measured)). It still misses and misreads signs, so the customer can always tap or type instead.
 
 <p align="center"><img src="demo.gif" width="720" alt="Countersign demo in the Captions-first layout: staff tap a price phrase and type the amount, the customer types a reply, and each line appears as a large caption with the earlier lines above it"></p>
 
@@ -35,19 +35,23 @@ Countersign is free. No account, no ads, no paid version. Being understood at a 
 
 ## Whole sentences, and J and Z (added Dec 9)
 - **Whole sentence at once.** The caption builds while the customer signs. Two seconds after the last sign, the app reads the full sentence aloud once and logs one line. Done and Undo word buttons sit by the camera. Word by word is still there under More. The app never adds, drops or reorders words, so it does not turn ASL grammar into English.
-- **J and Z.** These two letters are movements. The app now watches the pinky tip (J) or index tip (Z) trace the shape. **Tested only on made-up tracking points, never on a real person signing.** Known weak spot: a hand waving around fast in the I shape can still trigger a false J (63 of 300 made-up fast-wander paths on our test bench, down from 89).
+- **J and Z.** These two letters are movements. **J (changed Dec 13):** the app now looks for the wrist turning over while the pinky stays up, which is how fluent signers make it. On saved webcam tracking points of fluent signers it finds J in 53 of 57 clips (the old rule, which looked for a drawn hook: 1 of 57). The rule was written after looking at three of those clips, and there was no untouched set left to check it on, so expect less from a new person. It also sees a J in 27 of 360 clips of other signs, 160 of which were picked because many use the pinky. **Z** is still tested only on made-up tracking points. Known weak spot: a hand waving around fast in the I shape can still trigger a false J (63 of 300 made-up fast-wander paths on our test bench, down from 89).
 - **Double letters (added Dec 11).** The LL in HELLO: hold the letter, slide the hand a little to the side, hold it again, and the letter counts twice. A slow drift or a long still hold never counts, and a letter never comes out three times in a row. One-finger letters (like the II in SKIING) double the same way. A bounce in place is not counted yet, only a slide. **Tested only on made-up tracking points.** On our made-up bench (`node tests/helpers/double-bench.mjs`), 89 to 94 of 100 made-up slides were caught at 15, 20 and 30 frames a second, and still hands, slow drift and shaking gave no false doubles; a hand wandering fast while it holds a letter gave a false double in 68 of 100 runs (at most one extra letter each). Off switch for developers: `createPipeline({ doubleLetters: false })`.
 - Checked in a desktop browser with a test video made from letter photos: "CAB" built up, then "CAB." was spoken once. Not checked: live camera, real speech sound.
 
-## Whole-sign suggestions (added Dec 9, experimental, off by default)
+## Whole words (on by default since Dec 13, experimental)
+- Sign a word and it goes into the caption by itself; "Undo word" takes it out. A word the app is not sure of is offered as a button instead. The switch is under the camera, with a list of words to try. Letters, J and Z keep working at the same time: when a movement turns out to be a word, the letters read inside it are taken back.
+- **Two readers look at each sign.** One is ours: 39 counter words, trained from scratch on PopSign ASL v2.1 (Georgia Tech, CC BY 4.0). The other is the first-place entry from Google's 2023 Isolated Sign Language Recognition contest, 250 signs, as posted on Hugging Face (`sign/kaggle-asl-signs-1st-place`, labeled MIT); we did not train it. A word counts when their average confidence reaches 60%.
+- **The contest reader is not in this public copy**, because the license of the original Kaggle notebook is not confirmed. Without it the app uses our reader alone, with a higher bar. That works, but it misses more words and is wrong more often, because our reader has never been shown a movement that is not a word.
+- Both run in the browser (ONNX Runtime Web, MIT; LiteRT.js, Apache 2.0; both loaded from jsDelivr the first time the camera starts). No video leaves the device. If they cannot load, letters still work.
+- **What we measured, on recorded clips only** (people not used for tuning; details and limits in [eval/DEVIATIONS.md](eval/DEVIATIONS.md), Dec 13):
+MEASURED
+- **Weak spots.** Help and more are often missed. Eat and food are nearly the same sign, so the app often writes "eat or food". A sign outside the 39 words is sometimes read as one of them. Signs that flow straight into each other work less well on real people than in our joined clips.
+- **Not tested:** Deaf signers at a counter, an ordinary person at a live webcam, phones and tablets.
 
-**Not included in this public copy.** The model files stay out until the license of the original Kaggle notebook is confirmed. Turning the switch on says "not included in this copy"; everything else works.
-- Under More there is a switch, "Suggest whole signs". When on, the app loads a ready-made sign reader for 250 signs and shows up to three guesses as buttons after a sign ends. Nothing enters the caption until someone taps a guess.
-- **We did not train this reader.** It is the first-place entry from Google's Isolated Sign Language Recognition contest, as posted on Hugging Face (`sign/kaggle-asl-signs-1st-place`, labeled MIT). Credit and file hashes: `models/whole-signs/CREDIT.md`. The license of the original Kaggle notebook was not verified by us.
-- It runs in the browser with LiteRT.js 2.6.0 (Apache 2.0), loaded from jsDelivr only when the switch is on. It uses hand, body and face points; no video leaves the device.
-- **Not tested with any real signer.** We have only shown that it loads, runs (6 to 23 ms per sign on a Mac's processor) and that a tapped guess enters the sentence once. Whether its guesses are right for a person at a counter is unknown. It covers 35 of our 80-word counter list; it lacks help, bathroom, eat, more and how much.
+Earlier measurements of the contest reader alone:
 - **Measured once, as an "at best" number.** On 766 PopSign ASL v2.1 test-split clips of the 35 counter words (Georgia Tech, CC BY 4.0; 6 people), the reader's first guess was right 93.3% of the time and the right word was in its top three 99.3% (always guessing one common sign: 3.1%; all 250 signs: 92.5% top-1). The reader was built for a contest on data from the same project, and these test people may have been in its training data (UNVERIFIED), so this is an upper bound, not proof it works for a new signer at a real counter. Details: [eval/RESULTS.md](eval/RESULTS.md).
-- **Independent check (Dec 13, exploratory).** We trained our own reader without those test people. On the same 766 clips, choosing among the 35 counter words, it got 96.2% and the contest reader got 97.8%. So overlap is not needed to explain the high score, though this does not prove there was none. Our reader is not in the app. Details: [eval/RESULTS.md](eval/RESULTS.md).
+- **Independent check (Dec 13, exploratory).** We trained our own reader without those test people. On the same 766 clips, choosing among the 35 counter words, it got 96.2% and the contest reader got 97.8%. So overlap is not needed to explain the high score, though this does not prove there was none. Our reader has been in the app since later that day. Details: [eval/RESULTS.md](eval/RESULTS.md).
 - **Close calls (added Dec 11, exploratory).** When the reader is torn between two words, the app now shows both, marked "Close call", instead of nothing. Looked at once on the same test clips: the right word was one of the two in 21 of 22 counter-set close calls, often as the second word. Small numbers, not the headline: [eval/RESULTS.md](eval/RESULTS.md), "Close calls".
 
 ## How it works
@@ -88,7 +92,7 @@ Read these numbers with care:
 - Only still letters were tested. The motion signs, J and Z, whole words (except one "at best" number on recorded test clips, in the whole-sign section above), live video, phones and tablets, and real conversations were **not measured**.
 
 ## Limits
-- Sign reading is early. It reads single fingerspelled letters and seven signs. It works best with one hand in clear view and it confuses similar shapes (R with U, M with S, O with A in our test). Full-sentence ASL, with its grammar on the face and body, is not covered.
+- Sign reading is early. It reads single fingerspelled letters and 39 counter words. It works best with one hand in clear view and it confuses similar shapes (R with U, M with S, O with A in our test). Full-sentence ASL, with its grammar on the face and body, is not covered.
 - The fitted reader learned from 352 hand shapes from a few people. The motion signs have only been tested on made-up tracking points.
 - It is not a replacement for a qualified interpreter, especially for medical, legal or other high-stakes conversations.
 - Translating free speech into Spanish or Chinese needs a browser with a built-in translator (recent desktop Chrome). Elsewhere, like iPad Safari, only the built-in phrases and common words get a translation.
@@ -145,14 +149,14 @@ Then open `http://127.0.0.1:8812`. Double-clicking `index.html` no longer loads 
 **At the counter:** the app starts with the front camera. Tap "Use back camera" if the screen should face staff while the back camera faces the customer.
 
 ## Tested so far
-- 309 automatic checks of the sign logic, double letters, caption builder, sentence builder, scoring, back end, accessibility (contrast, screen readers, focus) and the offline copy (`node --test 'tests/*.test.mjs'`).
+- 360 automatic checks of the sign logic, double letters, caption builder, sentence builder, scoring, back end, accessibility (contrast, screen readers, focus) and the offline copy (`node --test 'tests/*.test.mjs'`).
 - The letter readers on 712 real photos (see [Measured](#measured)).
 - The page in a desktop browser at tablet and phone width, using photo and video files in place of a live camera. A photo went all the way to a caption. A short test video was tracked, but that clip was too short to produce a caption in our check.
 - Phone texting between two browser windows over the real PeerJS service (earlier version).
 
 ## Not tested yet
 - No deaf customer has used it yet.
-- J, Z, double letters, whole sentences and whole-sign suggestions have never been tried by a real person signing. To try them yourself: [TRY-IT.md](TRY-IT.md).
+- J, Z, double letters, whole sentences and whole words have not been tested with a person signing live, only on recorded clips or made-up points. To try them yourself: [TRY-IT.md](TRY-IT.md).
 - The live camera and live captions have not been tried with a real person signing or a real voice in this version. The test browser had no camera or microphone.
 - Not tried on a real tablet, or with phone texting between two real devices.
 - The optional remote model path has only been tested with a stand-in model, never a real one.
@@ -161,11 +165,11 @@ Then open `http://127.0.0.1:8812`. Double-clicking `index.html` no longer loads 
 1. **Build it with Deaf people.** Find Deaf testers and advisers, through a local Deaf organization or school, before expanding sign recognition. Deaf communities ask that tools like this be led by Deaf people and treated as a supplement to interpreters, not a replacement.
 2. Test the letter reader on new people and a palm-facing camera, and add examples from more signers.
 3. Have fluent speakers check the Spanish and Chinese, and add more languages.
-4. **Our own whole-sign reader, labeled as limited.** The suggestions switch reuses someone else's trained reader and misses counter words like help, bathroom and how much. The plan is to train a small one on [PopSign ASL v2.1](https://signdata.cc.gatech.edu/) from Georgia Tech (CC BY 4.0, which allows sharing a trained model with credit), holding back whole people for the test. Datasets like [ASL Citizen](https://www.microsoft.com/en-us/research/project/asl-citizen/dataset-license/) are limited to non-commercial research use, so they are not part of the plan.
+4. **Teach our word reader to say "none of these".** Our 39-word reader always leans toward one of its words. It needs training examples of other movements, spelling and idle hands, and more words (how much). Datasets like [ASL Citizen](https://www.microsoft.com/en-us/research/project/asl-citizen/dataset-license/) are limited to non-commercial research use, so nothing in this repo is trained on them. We did use tracking points from some ASL Citizen clips to find out why J failed and to check the word reader on webcams.
 5. Full-sentence ASL translation is not on the plan. Researchers have not solved it yet. Signs blend together, and grammar is carried by the face and body as well as the hands.
 
 ## How it was made
-Built by Jayden Ling with AI help: Claude (Anthropic) wrote most of the code, the tests, the measurement and this README, and Codex (OpenAI) reviewed an earlier version. Plain HTML and JavaScript, no accounts, no API keys, no build step. Phone link: [PeerJS](https://peerjs.com) (MIT) and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Hand tracking: [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) (Apache 2.0). Whole-sign suggestions: the first-place Google ISLR contest reader as posted on Hugging Face (`sign/kaggle-asl-signs-1st-place`, labeled MIT) run with [LiteRT.js](https://www.npmjs.com/package/@litertjs/core) (Apache 2.0). Test photos: "American Sign Language Letters" by David Lee, via the Roboflow 100 copy `sign-language-sokdr` (CC BY 4.0).
+Built by Jayden Ling with AI help: Claude (Anthropic) wrote most of the code, the tests, the measurement and this README, and Codex (OpenAI) reviewed an earlier version. Plain HTML and JavaScript, no accounts, no API keys, no build step. Phone link: [PeerJS](https://peerjs.com) (MIT) and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Hand tracking: [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) (Apache 2.0). Whole words: our own reader trained on [PopSign ASL v2.1](https://signdata.cc.gatech.edu/) (Georgia Tech, CC BY 4.0) run with [ONNX Runtime Web](https://onnxruntime.ai) (MIT), and the first-place Google ISLR contest reader as posted on Hugging Face (`sign/kaggle-asl-signs-1st-place`, labeled MIT) run with [LiteRT.js](https://www.npmjs.com/package/@litertjs/core) (Apache 2.0). Test photos: "American Sign Language Letters" by David Lee, via the Roboflow 100 copy `sign-language-sokdr` (CC BY 4.0).
 
 ## License
 [MIT](LICENSE) for the code. The test photos are not in this repo; they are CC BY 4.0 (credit above).

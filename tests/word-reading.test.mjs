@@ -86,15 +86,15 @@ test("with words on, a hand travelling fast leaves no letter; a hand holding sti
   assert.deepEqual(p.words, ["L"]);
 });
 
-test("with words on, a letter must be held 0.4 s at any frame rate; with words off the old 10 frames stand", () => {
+test("with words on, a letter must be held 0.33 s at any frame rate; with words off the old 10 frames stand", () => {
   const letters = (fps, ms, words) => {
     const p = createPipeline({ recognizer: createRecognizer("rules") });
     for (let t = 0; t < ms; t += 1000 / fps) p.handle({ ...still(SHAPES.L, 1, t)[0], words });
     return p.words.join("");
   };
   for (const fps of [12, 20, 30, 60]) {
-    assert.equal(letters(fps, 330, true), "", fps + " fps, too short");
-    assert.equal(letters(fps, 560, true), "L", fps + " fps, long enough");
+    assert.equal(letters(fps, 270, true), "", fps + " fps, too short");
+    assert.equal(letters(fps, 480, true), "L", fps + " fps, long enough");
   }
   assert.equal(letters(60, 200, false), "L");
 });
@@ -103,10 +103,23 @@ test("after a word, its last hand shape is not read as a letter until the hand g
   const p = createPipeline({ recognizer: createRecognizer("rules") });
   for (const f of still(SHAPES.V, 3, 0)) p.handle({ ...f, words: true });
   p.afterWord(99);
-  for (const f of still(SHAPES.V, 40, 100)) p.handle({ ...f, words: true });
+  for (const f of still(SHAPES.V, 60, 100)) p.handle({ ...f, words: true });
   assert.deepEqual(p.words, []);
-  for (const f of still(SHAPES.V, 18, 1450, { x: 0.75, y: 0.35 })) p.handle({ ...f, words: true });
+  for (const f of still(SHAPES.V, 18, 2100, { x: 0.75, y: 0.35 })) p.handle({ ...f, words: true });
   assert.deepEqual(p.words, ["V"]);
+});
+
+test("with words on, a hand resting low under the shoulders is not read as a letter", () => {
+  const pose = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
+  pose[11] = { x: 0.65, y: 0.45, z: 0 }; pose[12] = { x: 0.35, y: 0.45, z: 0 };
+  const read = (y, words) => {
+    const p = createPipeline({ recognizer: createRecognizer("rules") });
+    for (const f of still(SHAPES.L, 20, 0, { x: 0.5, y })) p.handle({ ...f, pose, words });
+    return p.words.join("");
+  };
+  assert.equal(read(0.35, true), "L");
+  assert.equal(read(0.7, true), "");
+  assert.equal(read(0.7, false), "L");     // only with words on
 });
 
 test("letters read inside a word sign are taken back; earlier ones stay", () => {
@@ -216,16 +229,29 @@ test("an unsure word is offered, not added", async () => {
   assert.deepEqual(x.offers.map((o) => o.map((i) => i.word)), [["water"]]);
 });
 
-test("two letters or a J in the same stretch are spelling: a middling word loses, and no buttons appear", async () => {
-  const rule = { p: 0.93, letters: [{ label: "J", t: 100, moving: true }] };
-  const sure = reader(rule);
-  await sign(sure.r);
-  assert.equal(sure.heard.length, 1);                 // very sure still wins
-  const heard = [], offers = [];
-  const r = createWordReader({ contest: { labels: LABELS, run: async () => ({ scores: contest({ water: 0.7, zebra: 0.3 }).probs }) }, counter: { run: async () => ({ shares: shares({ water: 0.7 }) }) },
-    lettersSince: () => [{ label: "H", t: 1 }, { label: "I", t: 2 }], heard: (w) => heard.push(w), offer: (o) => offers.push(o) });
-  await sign(r);
-  assert.equal(heard.length + offers.length, 0);
+test("letters in the same stretch: with both readers a very sure word still wins, a middling one loses, and no buttons appear", async () => {
+  const both = async (p, letters) => {
+    const heard = [], offers = [];
+    const r = createWordReader({ contest: { labels: LABELS, run: async () => ({ scores: contest({ water: p, zebra: 1 - p }).probs }) },
+      counter: { run: async () => ({ shares: shares({ water: p }) }) }, lettersSince: () => letters, heard: (w) => heard.push(w), offer: (o) => offers.push(o) });
+    await sign(r);
+    assert.equal(offers.length, 0);
+    return heard.length;
+  };
+  const J = [{ label: "J", moving: true }], HI = [{ label: "H" }, { label: "I" }];
+  assert.equal(await both(0.7, J), 0);
+  assert.equal(await both(0.7, HI), 0);
+  assert.equal(await both(0.9, HI), 1);
+});
+
+test("our reader alone: any letter in the stretch beats the word, and a running sign is not read", async () => {
+  const x = reader({ letters: [{ label: "H", t: 100 }] });
+  await sign(x.r);
+  assert.equal(x.heard.length, 0);
+  const y = reader();
+  for (const [t, wrists] of run(0, 1500, (u) => at(0.5 + 0.2 * Math.sin(u / 120)))) y.r.push({ t, wrists, data: t });
+  await new Promise((ok) => setTimeout(ok, 10));
+  assert.equal(y.log.length, 0);
 });
 
 test("a sign that ends while another is being read is read too, and reset drops what is waiting", async () => {
