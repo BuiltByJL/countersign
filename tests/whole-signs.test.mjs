@@ -363,12 +363,12 @@ test("reset drops a sign in progress", () => {
   assert.equal(out.length, 0);
 });
 
-// A copy of Countersign without the model file (for example a public copy while the model's license
-// is unconfirmed) says so plainly instead of "could not load". Done in index.html only: the reader
-// module is frozen for the whole-sign test.
-test("the switch says 'not included' when the model file is missing (404)", async () => {
+// A copy of Countersign without the contest file (the public copy, while its license is unconfirmed)
+// still reads words with our own reader. Only when neither loads does the page say so.
+// Changed Dec 13: there used to be one reader, and a "not included" message when its file was missing.
+test("one word reader is enough; with none, the page says only letters are read", async () => {
   const page = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(page, /const WHOLE_MISSING = "Whole-sign suggestions are not included in this copy of Countersign\. Everything else still works\.";/);
-  assert.match(page, /const missing = await fetch\(wholeSigns\.lib \? wholeSigns\.lib\.MODEL_URL : "models\/whole-signs\/model\.tflite", \{ method: "HEAD" \}\)\s*\.then\(\(r\) => r\.status === 404, \(\) => false\);/);
-  assert.match(page, /wholeStatus\.textContent = missing \? WHOLE_MISSING : WHOLE_FAILED;/);
+  assert.match(page, /words\.ready = !!\(a \|\| b\);/);
+  assert.match(page, /const WORDS_FAILED = "Word reading could not load, so only letters are read\./);
+  assert.match(page, /wholeStatus\.textContent = words\.ready \? WORDS_READY : WORDS_FAILED;/);
 });

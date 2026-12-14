@@ -18,6 +18,8 @@ export const WORD_RULE = {
   offerCounterOnly: 0.7
 };
 const NEW_WORDS = new Set(["help", "more"]);
+// Signs of the contest's 250 that it tends to call these two, for want of the right word: no objection.
+const STAND_INS = { help: ["every", "yourself"], more: ["kiss", "blow"] };
 const EAT = COUNTER_WORDS.indexOf("eat"), FOOD = COUNTER_WORDS.indexOf("food");
 const SAME_SIGN = { potty: "bathroom" };       // the contest list calls the same sign "potty"
 
@@ -29,13 +31,14 @@ export function judgeWord({ contest = null, shares = null, reason = "hands-down"
   if (!contest && !shares) return none;
   const known = new Map();                     // counter word -> contest share
   let other = { label: null, p: 0 };           // the contest's best sign outside the counter words
+  const standIn = (word) => STAND_INS[word].includes(other.label);
   if (contest) contest.labels.forEach((name, i) => {
     const label = SAME_SIGN[name] || name, p = contest.probs[i];
     if (COUNTER_WORDS.includes(label)) known.set(label, Math.max(known.get(label) || 0, p));
     else if (p > other.p) other = { label, p };
   });
   const need = (contest && shares ? rule.both : contest ? rule.contestOnly : rule.counterOnly) + (contest ? extra : 0);
-  const contestTop = Math.max(other.p, ...known.values());
+  const knownTop = Math.max(0, ...known.values());
   const list = COUNTER_WORDS.map((label, i) => {
     const ours = shares ? shares[i] : null;
     if (!contest) return { label, p: ours };
@@ -43,7 +46,7 @@ export function judgeWord({ contest = null, shares = null, reason = "hands-down"
     if (label === "eat") return { label, p: 0 };        // judged together with food, below
     if (label === "food") return { label, p: ((known.get("food") || 0) + ours + shares[EAT]) / 2 };
     if (!NEW_WORDS.has(label)) return { label, p: ((known.get(label) || 0) + ours) / 2 };
-    return { label, p: contestTop >= rule.newWordOther ? 0 : ours * rule.both / rule.newWord };
+    return { label, p: Math.max(knownTop, standIn(label) ? 0 : other.p) >= rule.newWordOther ? 0 : ours * rule.both / rule.newWord };
   }).sort((a, b) => b.p - a.p);
   // Eat and food are nearly the same sign. Unless our reader is sure which one, say both.
   if (list[0].label === "food" && contest) {

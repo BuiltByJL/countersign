@@ -17,7 +17,7 @@ export function createCaptionBuilder({ stableFrames = 10, letterJoinMs = 1500, t
     replaceMs = 1500 } = {}) {
   let words = [];
   let stamps = [];       // next to words: for a spelled word, when each of its letters was added; null for a sign
-  let lastKey = null, streak = 0, streakStart = 0, held = null;
+  let lastKey = null, streak = 0, streakStart = 0, counted = false, held = null;
   let lastTaught = { word: null, t: 0 }, lastLetterSeen = -Infinity;
   let lastEmit = null;   // { label, t, letter, joined, moving }: the newest thing added to words
 
@@ -51,13 +51,15 @@ export function createCaptionBuilder({ stableFrames = 10, letterJoinMs = 1500, t
     clear() { words = []; stamps = []; reset(); },
 
     // One frame's guess. guess: { label, kind } or null. t: milliseconds.
-    push(guess, t) {
+    // holdMs: 0 = a guess counts after stableFrames frames. Above 0 = it counts after this long and at least
+    // half of stableFrames, so a fast camera does not count a passing shape and a slow one is not left behind.
+    push(guess, t, { holdMs = 0 } = {}) {
       const label = guess?.label ?? null;
       const taught = label !== null && guess.kind === "taught";
       const key = taught ? "taught:" + label : label;
       if (key === lastKey) streak++;
-      else { lastKey = key; streak = 1; streakStart = t; }
-      const stable = streak >= stableFrames;
+      else { lastKey = key; streak = 1; streakStart = t; counted = false; }
+      const stable = holdMs > 0 ? t - streakStart >= holdMs && streak >= stableFrames / 2 : streak >= stableFrames;
       const out = { live: stable && label ? label : null, emitted: null };
       if (!stable) return out;
       // Nothing read for stableFrames frames (the hand left, or no shape): the next sign is new,
@@ -68,7 +70,9 @@ export function createCaptionBuilder({ stableFrames = 10, letterJoinMs = 1500, t
       const fresh = taught
         ? lastTaught.word !== label || t - lastTaught.t >= taughtRepeatMs
         : held !== label;
-      if (streak === stableFrames && fresh) {
+      const first = !counted;
+      counted = true;
+      if (first && fresh) {
         if (taught) lastTaught = { word: label, t };
         // The pause is measured from the last stable letter to the start of this one.
         const join = letter && streakStart - lastLetterSeen < letterJoinMs;

@@ -143,7 +143,7 @@
   body.signing-hidden .sign-extra { display: none; }
   body.captions-first #signToggle { display: flex; }
   .card.customer.signing-hidden #camBox, .card.customer.signing-hidden .cam-under, .card.customer.signing-hidden .cam-actions,
-  .card.customer.signing-hidden #sentenceTools, .card.customer.signing-hidden #wholeSignAsk, .card.customer.signing-hidden #camStatus,
+  .card.customer.signing-hidden #sentenceTools, .card.customer.signing-hidden #wholeSignAsk, .card.customer.signing-hidden #wordsBox, .card.customer.signing-hidden #camStatus,
   .card.customer.signing-hidden #signSentence, .card.customer.signing-hidden .honest, .card.customer.signing-hidden hr.split { display: none; }
   body.captions-first #message:empty::before { content: "Captions show here, big."; font-size: 24px; }
   #message:empty::before { content: "Tap a phrase, type, or start captions"; color: var(--ink-3); }
@@ -200,6 +200,11 @@
   .cam-actions #camBtn { grid-column: 1 / -1; min-height: 48px; font-size: 16px; }
   .sentence-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .whole-ask { margin-top: 8px; }
+  #wordsBox { margin: 4px 0 12px; }
+  #wordsBox .note { margin: 0 0 4px; }
+  #wordHeard:not(:empty) { margin: 0 0 4px; font-size: 16px; color: var(--ink); }
+  #wordHeard b { color: var(--customer); font-weight: 600; }
+  #signLogBtn { margin-top: 8px; }
   .whole-ask .note { margin: 0 0 8px; }
   #signSentence { font-weight: 500; margin-top: 12px; }
   #signSentence:empty { display: none; }
@@ -380,6 +385,13 @@
       <span id="readerLine">Sign reader: Built-in rules</span>
       <button id="flipCamBtn" class="quiet">Use back camera</button>
     </div>
+    <div id="wordsBox">
+      <label class="check"><input type="checkbox" id="wholeSignSwitch" checked> Read whole words too (experimental)</label>
+      <p id="wordHeard" class="note" aria-live="polite"></p>
+      <p id="wholeSignStatus" class="note" role="status"></p>
+      <p id="wordsTry" class="note" hidden></p>
+      <button id="signLogBtn" class="quiet" hidden>Save log</button>
+    </div>
     <div class="cam-actions">
       <button id="camBtn" class="go">Start camera</button>
       <button id="videoBtn"><svg class="i" viewBox="0 0 24 24"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>Use a video</button>
@@ -472,10 +484,8 @@
             <button data-signmode="word" aria-pressed="false">Word by word</button>
           </div>
           <p class="note">Whole sentence: the caption fills in while the customer signs. After a 2 second pause, or when someone taps Done, the sentence is shown, read aloud and saved once. Words stay in the order they were signed. The app does not turn ASL grammar into English.</p>
-          <h3 style="margin-top:16px">Whole signs</h3>
-          <label class="check"><input type="checkbox" id="wholeSignSwitch"> Suggest whole signs (experimental, 250 signs)</label>
-          <p id="wholeSignStatus" class="note" role="status"></p>
-          <p class="note">When a sign ends, up to 3 guesses can appear under the camera as buttons. Nothing is added to the caption until someone taps one. When the reader is torn between two words, both are shown and marked "Close call". These suggestions have not been tested with real signers. The first time, turning this on downloads about 23 MB. It reuses the winning entry of a 2023 Kaggle sign contest; credit in models/whole-signs/CREDIT.md.</p>
+          <h3 style="margin-top:16px">Whole words</h3>
+          <p class="note">On by default; the switch is under the camera. A word the reader is sure of goes into the caption by itself, and "Undo word" takes it out. A word it is not sure of is offered as a button under the camera. When the reader is torn between two words, both are shown and marked "Close call". Letters keep working at the same time. It knows 39 counter words, and has not been tested with Deaf signers at a counter. The first time, word reading downloads 15 to 40 MB. Credits: models/counter-signs/CREDIT.md and models/whole-signs/CREDIT.md.</p>
         </section>
 
         <section class="card sign-extra" aria-labelledby="trackTitle">
@@ -1078,6 +1088,10 @@ import { createPipeline } from "./src/signs/pipeline.js";
 import { createSentenceBuilder } from "./src/signs/sentence.js";
 import { createCaptionBuilder } from "./src/signs/caption-builder.js";
 import { openCamera, openVideoFile, openImageFile, sourceErrorFrom } from "./src/camera/sources.js";
+import { assignHandSides, createWholeSignReader, frameArray, wristsOf } from "./src/signs/whole-signs.js";
+import { createCounterSignReader } from "./src/signs/counter-signs.js";
+import { createWordReader } from "./src/signs/word-reader.js";
+import { createSignLog, wantsSignLog } from "./src/signs/sign-log.js";
 import { createFramingHint, FRAMING_HINT_TEXT } from "./src/camera/framing-hint.js";
 
 // The sign reader the page starts with: "rules", "knn" or "remote".
@@ -1140,19 +1154,23 @@ const sentence = createSentenceBuilder({ now: () => performance.now() });
 const sentenceTools = $("sentenceTools"), sentenceDone = $("sentenceDone"), sentenceUndo = $("sentenceUndo");
 let sentenceTimer = null;
 
-// Whole-sign suggestions (experimental). Off by default; nothing loads until it is turned on.
-// The logic and its tests: src/signs/whole-signs.js, tests/whole-signs.test.mjs.
-const WHOLE_SIGNS_KEY = "countersign.wholeSigns.v1";
-const WHOLE_SIGNS_KEEP_MS = 20000;             // suggestions nobody taps go away after 20 s
-const wholeSigns = {
-  on: false,          // the switch
-  lib: null,          // the src/signs/whole-signs.js module, once loaded
-  reader: null,       // createWholeSignReader(), once loaded
-  segmenter: null,    // when a sign starts and ends
-  busy: false,        // a sign is being read now
+// Whole words (experimental). On by default: the readers load in the background the first time the
+// camera or a video starts. Rules and tests: src/signs/word-reader.js, word-rule.js, sign-windows.js.
+const WORDS_KEY = "countersign.words.v1";      // "off" only if someone turned it off
+const WORD_KEEP_MS = 20000;                    // suggestions nobody taps go away after 20 s
+const words = {
+  on: true,           // the switch
+  ready: false,       // at least one reader is loaded
+  contest: null,      // 250 signs (not in the public copy): src/signs/whole-signs.js
+  counter: null,      // our 39 counter words: src/signs/counter-signs.js
+  reader: null,       // createWordReader(), once loaded
+  letters: [],        // letters added lately, so a word sign can take back the ones read inside it
   hideTimer: null,
-  last: null          // the last read, for checking: { frames, reason, runMs, compileMs, backend, top }
+  last: null,         // the last read, for checking
+  log: []             // the last 40 reads, for checking
 };
+// Local developer check: only with ?signlog=1 in the address (src/signs/sign-log.js).
+const signLog = wantsSignLog(location.search) ? createSignLog() : null;
 
 function applySentence(events) {
   for (const e of events) {
@@ -1276,7 +1294,9 @@ function stopSource(message = "Stopped.") {
   guess.textContent = "";
   framing.reset();
   showFramingHint(false);
-  if (wholeSigns.segmenter) wholeSigns.segmenter.reset();
+  if (words.reader) words.reader.reset();
+  words.letters = [];
+  $("wordHeard").textContent = "";
   clearWholeSignChoices();
   showReader(null, true);
   if (message !== null) camStatus.textContent = message;
@@ -1393,6 +1413,7 @@ function showFramingHint(on) {
 // ---------- the tracking loop for the camera and videos ----------
 function startLoop() {
   running = true;
+  if (words.on) loadWords();        // in the background: letters work while it loads, or if it fails
   lastTime = -1;
   const kind = source.kind;
   camStatus.textContent = (kind === "camera" ? "Tracking " : "Tracking the video: ") +
@@ -1413,7 +1434,7 @@ function loop() {
     const pose = poser && layers.body ? poser.detectForVideo(video, now) : null;
     const face = facer && layers.face ? facer.detectForVideo(video, now) : null;
     const seen = drawTracking(hands, pose, face);
-    if (wholeSigns.on && !recording) feedWholeSigns(seen, now);
+    if (wordsLive() && !recording) feedWords(seen, now);
     handleHand(seen, now, video.videoHeight / video.videoWidth);
     if (source && source.kind === "camera") showFramingHint(framing.update(hands && hands.landmarks, now));
 
@@ -1462,7 +1483,11 @@ function drawTracking(hands, pose, face) {
   // allHands: every hand with MediaPipe's label, for the whole-sign suggestions only.
   // The readers above still get just the one hand, unchanged.
   const allHands = handList.map((points, i) => ({ points, label: sides[i]?.[0]?.categoryName ?? null }));
-  return { hand: handList[index] || null, world: hands.worldLandmarks?.[index] || null, side, mesh, body, allHands };
+  // Which arm the hand belongs to, from the body tracker. Steadier than the hand tracker's own label,
+  // which can change while a wrist turns over (a J). Used for the direction of a J.
+  const arms = assignHandSides(allHands, body || null);
+  const bodySide = arms.method !== "body" || !handList[index] ? null : arms.left === handList[index] ? "left" : "right";
+  return { hand: handList[index] || null, world: hands.worldLandmarks?.[index] || null, side, bodySide, arms, mesh, body, allHands };
 }
 
 // ---------- live readout: raw signals ASL uses, not a translation ----------
@@ -1534,17 +1559,17 @@ function handleHand(seen, now, aspect) {
     setR("signGuess", vec ? "Learning \"" + recording.word + "\" " + recording.count : "Show your hand");
     return null;
   }
-  if (wholeSigns.on && wholeSigns.segmenter?.state === "active") {
-    pipeline.reset();
-    setR("signGuess", "");
-    if (signMode === "sentence") applySentence(sentence.frame({ hand: !!seen.hand, forming: false, moving: false }));
-    return null;
-  }
-  const out = pipeline.handle({
-    hand: seen.hand, worldHand: seen.world, handedness: seen.side,
+  const frame = {
+    hand: seen.hand, worldHand: seen.world, handedness: seen.side, bodySide: seen.bodySide ?? null,
     face: seen.mesh || null, pose: seen.body || null,
-    aspect, t: now, image: frameImage
-  });
+    aspect, t: now, image: frameImage, words: wordsLive()
+  };
+  const out = pipeline.handle(frame);
+  if (out.emitted) {
+    words.letters = words.letters.filter((l) => now - l.t < 5000);
+    words.letters.push({ label: out.emitted.label, t: now, moving: out.guess.source === "motion" });
+  }
+  if (signLog) signLog.frame(frame, out, seen.allHands);
   setR("signGuess", out.live || "");
   showReader(out.guess);
   if (signMode === "sentence") {
@@ -1552,7 +1577,7 @@ function handleHand(seen, now, aspect) {
     const g = out.guess && out.guess.label;
     applySentence(out.emitted
       ? sentence.sign(out.emitted)
-      : sentence.frame({ hand: !!seen.hand, forming: !!g && g !== out.live, moving: out.moving }));
+      : sentence.frame({ hand: !!seen.hand, forming: !!g && g !== out.live, moving: out.moving || (wordsLive() && words.reader.moving) }));
   } else if (out.emitted) {
     sentenceEl.textContent = pipeline.text();
     window.CounterTalk.show(sentenceEl.textContent, "customer", "signed", out.emitted.label, false, true);
@@ -1622,45 +1647,46 @@ try { savedReader = localStorage.getItem(READER_KEY) || DEFAULT_READER; } catch 
 if (savedReader !== "rules") useReader(savedReader, false);
 else markReader("rules");
 
-// ---------- whole-sign suggestions (experimental) ----------
-// Each camera or video frame goes in as 543 points (face, left hand, body, right hand).
-// When a sign ends (rule in src/signs/whole-signs.js, createSignSegmenter), the frames are read
-// once and up to 3 guesses are offered as buttons. A guess enters the caption only when tapped,
-// the same way a recognized whole word does. Photos are not read this way: one photo is not a sign.
+// ---------- whole words (experimental) ----------
+// Each camera or video frame goes in as 543 points (face, left hand, body, right hand). The word reader
+// decides when to read and whether it is a word, spelling, or nothing. A sure word goes into the caption
+// by itself; an unsure one is offered as buttons. Photos are not read this way: one photo is not a sign.
 const wholeSwitch = $("wholeSignSwitch"), wholeStatus = $("wholeSignStatus");
 const wholeAsk = $("wholeSignAsk"), wholeChoices = $("wholeSignChoices");
-const WHOLE_FAILED = "Whole-sign suggestions could not load, so they are off. Everything else still works.";
-const WHOLE_MISSING = "Whole-sign suggestions are not included in this copy of Countersign. Everything else still works.";
+const WORDS_LOADING = "Getting word reading ready. Letters already work. The first time takes a little while.";
+const WORDS_FAILED = "Word reading could not load, so only letters are read. Check the internet, then turn the switch off and on.";
+const WORDS_READY = "Word reading is on. Sign one word at a time, with face and shoulders in view.";
+// Best first, by how often each was read right on the tuning clips (eval/DEVIATIONS.md, Dec 13).
+const WORDS_TRY = "hello, please, thank you, yes, no, water, like, now, later, tomorrow, where, why, wait, fine, finish, not, eat or food, drink, milk, hot, who, open, give, bye";
+const WORDS_HARDER = "bad, bathroom, can, close, have, help, look, more, pizza, same, sick, snack, store, time";
+const wordsLive = () => words.on && words.ready && running;
 
-function feedWholeSigns(seen, now) {
-  const lib = wholeSigns.lib, seg = wholeSigns.segmenter;
-  if (!lib || !seg || !wholeSigns.reader) return;
-  const sides = lib.assignHandSides(seen.allHands || [], seen.body || null);
-  const data = lib.frameArray({ face: seen.mesh || null, leftHand: sides.left, rightHand: sides.right, pose: seen.body || null });
-  const done = seg.push({ t: now, wrists: lib.wristsOf(sides), data });
-  if (done) readWholeSign(done);
+function feedWords(seen, now) {
+  const data = frameArray({ face: seen.mesh || null, leftHand: seen.arms.left, rightHand: seen.arms.right, pose: seen.body || null });
+  words.reader.push({ t: now, wrists: wristsOf(seen.arms), data });
 }
 
-async function readWholeSign(window_) {
-  if (wholeSigns.busy) return;          // one at a time; a sign that ends while another is read is skipped
-  wholeSigns.busy = true;
-  const myJob = job;
-  try {
-    const result = await wholeSigns.reader.run(window_.frames);
-    if (myJob !== job || !wholeSigns.on) return;
-    const lib = wholeSigns.lib, labels = wholeSigns.reader.labels;
-    const probs = lib.toProbabilities(result.scores);
-    wholeSigns.last = {
-      frames: result.frames, reason: window_.reason, ms: Math.round(window_.end - window_.start),
-      runMs: Math.round(result.runMs * 10) / 10, compileMs: Math.round(result.compileMs * 10) / 10,
-      backend: wholeSigns.reader.backend, scores: result.scores.length,
-      top: lib.topSigns(probs, labels, 3).map((t) => ({ label: t.label, p: Math.round(t.p * 1000) / 1000 }))
-    };
-    const picks = lib.pickSuggestions(result.scores, labels);
-    if (picks.length) showWholeSignChoices(picks);
-  } catch (e) {
-    console.warn("Whole-sign suggestions:", e);
-  } finally { wholeSigns.busy = false; }
+function logRead(entry) {
+  words.last = entry;
+  words.log.push(entry);
+  if (words.log.length > 40) words.log.shift();
+  if (signLog) signLog.event("read", entry);
+  if (entry.result === "error") console.warn("Word reading:", entry.error);
+}
+
+// A sure word: take back letters read during that sign, then add the word like any other.
+function hearWord({ word, p, start }) {
+  if (!wordsLive()) return;
+  const t = performance.now();
+  captionBuilder.dropLetters(start);
+  if (signMode === "sentence") applySentence(sentence.dropLetters(start));
+  words.letters = words.letters.filter((l) => l.t < start);
+  addWord(word);
+  pipeline.afterWord(t);
+  const line = $("wordHeard"), b = document.createElement("b");
+  b.textContent = word;
+  line.textContent = "Just read: ";
+  line.append(b, " (" + Math.round(p * 100) + "% sure)");
 }
 
 const WHOLE_ASK_SURE = "Did they sign:";
@@ -1671,7 +1697,7 @@ function showWholeSignChoices(picks) {
   for (const p of picks) {
     const b = document.createElement("button");
     b.textContent = p.word;
-    b.addEventListener("click", () => acceptWholeSign(p.word));
+    b.addEventListener("click", () => addWord(p.word));
     wholeChoices.appendChild(b);
   }
   const none = document.createElement("button");
@@ -1680,17 +1706,17 @@ function showWholeSignChoices(picks) {
   none.addEventListener("click", clearWholeSignChoices);
   wholeChoices.appendChild(none);
   wholeAsk.hidden = false;
-  clearTimeout(wholeSigns.hideTimer);
-  wholeSigns.hideTimer = setTimeout(clearWholeSignChoices, WHOLE_SIGNS_KEEP_MS);
+  clearTimeout(words.hideTimer);
+  words.hideTimer = setTimeout(clearWholeSignChoices, WORD_KEEP_MS);
 }
 function clearWholeSignChoices() {
-  clearTimeout(wholeSigns.hideTimer);
+  clearTimeout(words.hideTimer);
   wholeChoices.textContent = "";
   wholeAsk.hidden = true;
 }
 
-// A tapped word goes in exactly like a whole word from the readers (see handleHand).
-function acceptWholeSign(word) {
+// A word, read or tapped, goes in exactly like a whole word from the letter pipeline (see handleHand).
+function addWord(word) {
   clearWholeSignChoices();
   const emitted = captionBuilder.motion(word, performance.now());
   if (signMode === "sentence") applySentence(sentence.sign(emitted));
@@ -1700,61 +1726,68 @@ function acceptWholeSign(word) {
   }
 }
 
-let wholeJob = 0;
-async function setWholeSigns(on, remember) {
-  const myJob = ++wholeJob;
-  wholeSwitch.checked = on;
-  if (remember) { try { localStorage.setItem(WHOLE_SIGNS_KEY, on ? "on" : "off"); } catch (e) { /* private mode */ } }
+// Loads both readers side by side. One is enough: the contest reader is not in every copy.
+let wordsLoading = null;
+function loadWords() {
+  if (words.ready) { wordsShown(); return Promise.resolve(); }
+  if (wordsLoading) return wordsLoading;
+  wholeStatus.textContent = WORDS_LOADING;
+  const counter = createCounterSignReader(), contest = createWholeSignReader();
+  const ok = (reader) => reader.load().then(() => reader, (e) => { console.warn("Word reading, one reader did not load:", e && e.message); return null; });
+  wordsLoading = Promise.all([ok(counter), ok(contest)]).then(([a, b]) => {
+    words.counter = a; words.contest = b; words.ready = !!(a || b);
+    if (words.ready) {
+      words.reader = createWordReader({ contest: b, counter: a, heard: hearWord, log: logRead,
+        lettersSince: (t) => words.letters.filter((l) => l.t >= t),
+        offer: (list) => { if (!wordsLive()) return; if (list.length > 1) list.closeCall = true; showWholeSignChoices(list); } });
+    }
+    if (words.on) wordsShown();
+  }).finally(() => { wordsLoading = null; });
+  return wordsLoading;
+}
+function wordsShown() {
+  wholeStatus.textContent = words.ready ? WORDS_READY : WORDS_FAILED;
+  $("wordsTry").hidden = !words.ready;
+  $("wordsTry").textContent = words.ready ? "Try: " + WORDS_TRY + ". Harder to read: " + WORDS_HARDER + "." : "";
+}
+function setWords(on, remember) {
+  words.on = wholeSwitch.checked = on;
+  if (remember) { try { localStorage.setItem(WORDS_KEY, on ? "on" : "off"); } catch (e) { /* private mode */ } }
+  if (words.reader) words.reader.reset();
   if (!on) {
-    wholeSigns.on = false;
-    if (wholeSigns.segmenter) wholeSigns.segmenter.reset();
     clearWholeSignChoices();
-    wholeStatus.textContent = "";
-    return;
-  }
-  wholeStatus.textContent = "Getting whole-sign suggestions ready. The first time downloads about 23 MB.";
-  try {
-    if (!wholeSigns.lib) wholeSigns.lib = await import("./src/signs/whole-signs.js");
-    if (!wholeSigns.reader) wholeSigns.reader = wholeSigns.lib.createWholeSignReader();
-    await wholeSigns.reader.load();
-  } catch (e) {
-    console.warn("Whole-sign suggestions:", e);
-    wholeSigns.reader = null;
-    if (myJob !== wholeJob) return;
-    wholeSigns.on = false;
-    wholeSwitch.checked = false;
-    // A copy without the model file (404) says so; any other failure keeps the general message.
-    const missing = await fetch(wholeSigns.lib ? wholeSigns.lib.MODEL_URL : "models/whole-signs/model.tflite", { method: "HEAD" })
-      .then((r) => r.status === 404, () => false);
-    if (myJob !== wholeJob) return;
-    wholeStatus.textContent = missing ? WHOLE_MISSING : WHOLE_FAILED;
-    return;
-  }
-  if (myJob !== wholeJob) return;
-  if (!wholeSigns.segmenter) wholeSigns.segmenter = wholeSigns.lib.createSignSegmenter();
-  wholeSigns.segmenter.reset();
-  wholeSigns.on = true;
-  wholeStatus.textContent = "Whole-sign suggestions are on. After a sign ends, guesses may appear under the camera. Low-confidence guesses are not shown, except a close call between two words, which is marked as one.";
+    wholeStatus.textContent = "Only letters are read.";
+    $("wordsTry").hidden = true;
+    $("wordHeard").textContent = "";
+  } else if (running) loadWords();
+  else wholeStatus.textContent = "";
 }
-wholeSwitch.addEventListener("change", () => setWholeSigns(wholeSwitch.checked, true));
+wholeSwitch.addEventListener("change", () => setWords(wholeSwitch.checked, true));
 {
-  let saved = "off";
-  try { saved = localStorage.getItem(WHOLE_SIGNS_KEY) || "off"; } catch (e) { /* private mode */ }
-  if (saved === "on") setWholeSigns(true, false);
+  let saved = "on";
+  try { saved = localStorage.getItem(WORDS_KEY) || "on"; } catch (e) { /* private mode */ }
+  if (saved === "off") setWords(false, false); else wholeSwitch.checked = true;
 }
-// For checking only. last and details are read-only. offerForCheck(scores) sends a list of 250
-// scores through the same threshold and buttons as a real read, so the buttons can be tested
-// without a signer; like a real read, it adds nothing until someone taps.
-window.CounterSignWholeSigns = {
-  get last() { return wholeSigns.last; },
-  get details() { return wholeSigns.reader?.details || null; },
-  offerForCheck(scores) {
-    if (!wholeSigns.on) return [];
-    const picks = wholeSigns.lib.pickSuggestions(scores, wholeSigns.reader.labels);
-    if (picks.length) showWholeSignChoices(picks);
-    return picks.map((p) => p.word);
-  }
+// For checking only, read-only.
+window.CounterSignWords = {
+  get ready() { return words.ready; },
+  get readers() { return { contest: !!words.contest, counter: !!words.counter }; },
+  get last() { return words.last; },
+  get log() { return words.log.slice(); }
 };
+if (signLog) {
+  $("signLogBtn").hidden = false;
+  $("signLogBtn").addEventListener("click", () => {
+    const data = signLog.snapshot({ saved: new Date().toISOString(), fps, video: [video.videoWidth, video.videoHeight],
+      readers: window.CounterSignWords.readers, caption: sentenceEl.textContent });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+    a.download = "countersign-sign-log.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    camStatus.textContent = "Saved the last 20 seconds of hand points to your Downloads folder. No video is in it.";
+  });
+}
 
 // ---------- teaching ----------
 function startRecording() {

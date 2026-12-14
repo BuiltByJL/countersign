@@ -26,6 +26,7 @@
 //   - the five motion signs (hello, thank you, yes, no, please) are left to the word reader
 //   - no still letter is read while the hand travels fast, and "Open hand" is not captioned: both
 //     are normal in the middle of a word sign (J and Z are still read: they are movements)
+//   - a still letter must be held for 0.4 s instead of 10 frames (a third of that on a fast camera)
 //   - after a word (afterWord), the shape left on screen is not read as a letter until the hand
 //     leaves or goes somewhere else
 //
@@ -47,6 +48,7 @@ const MOTION_REST_MS = 1500;     // quiet time after a motion sign fires
 const LETTER_REST_MS = 500;      // shorter quiet time after a moving letter, so spelling can go on
 const HOLD_GAP_MS = LETTER_MOTION.gapMs;   // a longer break ends a hold
 const SAME_HAND_PALMS = 0.8;     // a hand that moved less than this since the last frame, but got the other name, is the same hand
+const LETTER_HOLD_MS = 400;      // with words on: a still letter counts after this long, at any frame rate
 const TRAVEL_PALMS = 2.5;        // with words on: a wrist faster than this (palm lengths a second) is travelling, not spelling
 const AFTER_WORD_MS = 500;       // after a word: at least this long, and the hand moved AFTER_WORD_PALMS away, before letters count again
 const AFTER_WORD_PALMS = 0.8;
@@ -184,7 +186,7 @@ export function createPipeline({ recognizer, taughtSamples = () => [], builtIn =
       const still = skipStill && guess.kind !== "taught" || frame.words && guess.label === "Open hand";
       const counted = (dropout ? quiet !== null : stillQuiet(now)) || still ? { label: null, kind: null } : guess;
       const moving = !!(now && hold && hold.leftAt !== null && t - hold.leftAt <= LETTER_MOTION.maxMs);
-      const out = builder.push(counted, t);
+      const out = builder.push(counted, t, { holdMs: frame.words ? LETTER_HOLD_MS : 0 });
       // A double letter: the same letter again after a quick hop (rule in double-letter.js).
       // Off: a held letter never repeats on its own (the old behavior). The hit is used even while
       // out.moving is true: a hop of I or another one-finger letter moves the fingertip like the

@@ -28,6 +28,7 @@ const TYPES = {
   ".webp": "image/webp", ".mp4": "video/mp4", ".webm": "video/webm", ".md": "text/plain; charset=utf-8",
   ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon",
   ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".onnx": "application/octet-stream",    // our own counter-word file
   ".tflite": "application/octet-stream"   // whole-sign file; there is no registered type for it
 };
 

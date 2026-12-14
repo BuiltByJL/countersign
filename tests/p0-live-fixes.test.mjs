@@ -295,15 +295,15 @@ test("public wording is consistent: no 'ASL live captions' claim in title, tagli
   assert.ok(pkg.description.startsWith(want), "package.json description updated");
 });
 
-test("sign pipeline passes out.moving to sentence.frame and suppresses handleHand during active whole-sign segmentation", () => {
+// Changed Dec 13: letters used to be switched off while a hand was in view with whole signs on, which also
+// switched off J. Now both run, and src/signs/word-reader.js settles them (tests/word-reading.test.mjs).
+test("the letter pipeline always runs next to the word reader, and both keep a sentence open", () => {
   const loopFn = between("function loop() {", "\n}\n");
-  const feedIdx = loopFn.indexOf("feedWholeSigns(seen, now)");
+  const feedIdx = loopFn.indexOf("feedWords(seen, now)");
   const handleIdx = loopFn.indexOf("handleHand(seen, now");
-  assert.ok(feedIdx > 0 && handleIdx > feedIdx, "feedWholeSigns runs before handleHand so segmenter state is up to date");
-
+  assert.ok(feedIdx > 0 && handleIdx > feedIdx, "the word reader sees the frame first");
   const handFn = between("function handleHand(seen, now, aspect) {", "\n}\n");
-  const suppressIdx = handFn.indexOf('wholeSigns.on && wholeSigns.segmenter?.state === "active"');
-  const pipeIdx = handFn.indexOf("pipeline.handle(");
-  assert.ok(suppressIdx > 0 && suppressIdx < pipeIdx, "active whole-sign segmentation suppresses pipeline.handle before emitting letters");
-  assert.match(handFn, /sentence\.frame\(\{ hand: !!seen\.hand, forming: !!g && g !== out\.live, moving: out\.moving \}\)/);
+  assert.ok(handFn.indexOf("pipeline.handle(") > 0);
+  assert.doesNotMatch(handFn, /pipeline\.reset\(\)/);
+  assert.match(handFn, /moving: out\.moving \|\| \(wordsLive\(\) && words\.reader\.moving\)/);
 });
