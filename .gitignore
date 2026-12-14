@@ -3,3 +3,6 @@ eval/data/letters/
 eval/data/popsign/
 eval/data/popsign-fetch.log
 eval/out/ws-*
+# Third-party sign reader: kept off the public copy until its license is confirmed (models/whole-signs/CREDIT.md)
+models/whole-signs/model.tflite
+models/whole-signs/sign_to_prediction_index_map.json

@@ -16,16 +16,24 @@ const LETTER = /^[A-Z]$/;
 export function createCaptionBuilder({ stableFrames = 10, letterJoinMs = 1500, taughtRepeatMs = 2500,
     replaceMs = 1500 } = {}) {
   let words = [];
+  let stamps = [];       // next to words: for a spelled word, when each of its letters was added; null for a sign
   let lastKey = null, streak = 0, streakStart = 0, held = null;
   let lastTaught = { word: null, t: 0 }, lastLetterSeen = -Infinity;
   let lastEmit = null;   // { label, t, letter, joined, moving }: the newest thing added to words
 
   function emit(label, joinLetter, t = 0, letter = false, moving = false) {
     const join = joinLetter && words.length > 0;
-    if (join) words[words.length - 1] += label;
-    else words.push(label);
+    if (join) { words[words.length - 1] += label; stamps[stamps.length - 1]?.push(t); }
+    else { words.push(label); stamps.push(letter ? [t] : null); }
     lastEmit = { label, t, letter, joined: join, moving };
     return { label, joinLetter: join };
+  }
+  // Takes the last n letters off the newest word; the word goes when nothing is left.
+  function cut(n) {
+    const i = words.length - 1;
+    words[i] = words[i].slice(0, -n);
+    stamps[i]?.splice(-n, n);
+    if (!words[i]) { words.pop(); stamps.pop(); }
   }
   function reset() {
     lastKey = held = null;
@@ -40,7 +48,7 @@ export function createCaptionBuilder({ stableFrames = 10, letterJoinMs = 1500, t
     get heldLetter() { return held && LETTER.test(held) ? held : null; },
     text() { return words.join(" "); },
     reset,
-    clear() { words = []; reset(); },
+    clear() { words = []; stamps = []; reset(); },
 
     // One frame's guess. guess: { label, kind } or null. t: milliseconds.
     push(guess, t) {
@@ -73,6 +81,22 @@ export function createCaptionBuilder({ stableFrames = 10, letterJoinMs = 1500, t
       held = taught ? null : label;
       if (letter) lastLetterSeen = t;
       return out;
+    },
+
+    // Letters added at or after `since` were part of a word sign, not spelling: take them back.
+    // Only the newest letters go; a whole sign in the caption stops it. Returns how many went.
+    dropLetters(since) {
+      let gone = 0;
+      while (stamps.length && stamps[stamps.length - 1]) {
+        const n = stamps[stamps.length - 1].filter((t) => t >= since).length;
+        if (!n) break;
+        gone += n;
+        const whole = n === stamps[stamps.length - 1].length;
+        cut(n);
+        if (!whole) break;
+      }
+      if (gone) { lastLetterSeen = -Infinity; lastEmit = null; }
+      return gone;
     },
 
     // The Undo word button: the next letter starts a new word, whatever the timing.
@@ -124,8 +148,7 @@ export function createCaptionBuilder({ stableFrames = 10, letterJoinMs = 1500, t
       // undone: what this takes back, reported in replaces so the sentence builder removes the same letters.
       let undone = "";
       if (lastEmit?.prev && holdStart !== null && lastEmit.prev.t >= holdStart && words.length > 0) {
-        const word = words[words.length - 1];
-        words[words.length - 1] = word.slice(0, -lastEmit.label.length);
+        cut(lastEmit.label.length);
         undone = lastEmit.label;
         lastEmit = lastEmit.prev;
       }
@@ -135,8 +158,8 @@ export function createCaptionBuilder({ stableFrames = 10, letterJoinMs = 1500, t
       let out;
       if (takeBack) {
         const word = words[words.length - 1];
-        if (word.length > last.label.length && word.endsWith(last.label)) words[words.length - 1] = word.slice(0, -last.label.length);
-        else words.pop();
+        if (word.endsWith(last.label)) cut(last.label.length);
+        else { words.pop(); stamps.pop(); }
         out = { ...emit(label, last.joined, t, true, true), replaces: undone + last.label };
       } else {
         out = emit(label, onset - lastLetterSeen < letterJoinMs, t, true, true);

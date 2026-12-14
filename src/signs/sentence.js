@@ -9,6 +9,7 @@
 //   tick()                 a plain time check, for when no frames arrive
 //   finish()               the Done button
 //   undo()                 the Undo word button
+//   dropLetters(since)     letters added since then were part of a word sign: take them back
 //   clear()                drop the sentence without reading it
 //   configure({ pauseMs, graceMs, maxMs })  change the timing later (bad values are ignored)
 // Every call returns a list of events:
@@ -78,13 +79,14 @@ export function createSentenceBuilder({ pauseMs, maxMs, graceMs, now = () => Dat
     return [];
   }
 
-  function add(label, join) {
+  function add(label, join, t) {
     const isLetter = LETTER.test(label);
     if (isLetter && join && open && words.length) {
       words[words.length - 1].text += label;
+      words[words.length - 1].times.push(t);
       lastJoined = true;
     } else {
-      words.push({ text: label, spelled: isLetter });
+      words.push({ text: label, spelled: isLetter, times: [t] });
       lastJoined = false;
     }
     open = isLetter;
@@ -107,6 +109,7 @@ export function createSentenceBuilder({ pauseMs, maxMs, graceMs, now = () => Dat
     const cut = typeof replaces === "string" && replaces && w.text.endsWith(replaces) ? replaces.length : 1;
     if (w.spelled && open && lastJoined && w.text.length > cut) {
       w.text = w.text.slice(0, -cut);
+      w.times.splice(-cut, cut);
       return true;
     }
     words.pop();
@@ -130,8 +133,8 @@ export function createSentenceBuilder({ pauseMs, maxMs, graceMs, now = () => Dat
       const events = check(t);
       if (!words.length) started = t;
       // Join only if the caption builder joined it too (a late J after a double starts a new word there).
-      if (emitted.replaces && canReplace(emitted.replaces)) add(label, removeLast(emitted.replaces) && emitted.joinLetter !== false);
-      else add(label, !!emitted.joinLetter);
+      if (emitted.replaces && canReplace(emitted.replaces)) add(label, removeLast(emitted.replaces) && emitted.joinLetter !== false, t);
+      else add(label, !!emitted.joinLetter, t);
       lastSign = t;
       forming = false;
       formingAt = -Infinity;
@@ -158,6 +161,22 @@ export function createSentenceBuilder({ pauseMs, maxMs, graceMs, now = () => Dat
       if (events.length || !words.length) return events;
       words.pop();
       open = lastJoined = false;   // a letter that follows must not stick to the word before
+      return [update()];
+    },
+
+    dropLetters(since) {
+      let gone = 0;
+      while (words.length && words[words.length - 1].spelled) {
+        const w = words[words.length - 1], n = w.times.filter((t) => t >= since).length;
+        if (!n) break;
+        gone += n;
+        w.text = w.text.slice(0, -n);
+        w.times.splice(-n, n);
+        if (w.text) break;
+        words.pop();
+      }
+      if (!gone) return [];
+      open = lastJoined = false;
       return [update()];
     },
 

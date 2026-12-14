@@ -77,8 +77,13 @@ function letterTrace(hand, shape, aspect) {
   // Which way the thumb side points across the image: index knuckle minus pinky knuckle.
   // Near +1 or -1 when the palm or back of the hand faces the camera, near 0 when edge-on.
   const kx = hand[5].x - hand[17].x, ky = (hand[5].y - hand[17].y) * aspect, kz = (hand[5].z ?? 0) - (hand[17].z ?? 0);
+  // Which face of the hand the camera sees: the direction the palm points, toward or away from the
+  // camera, from -1 to 1. Its sign flips when the wrist rolls over, whichever way the fingers point.
+  const u = shape.vector(0, 9), w = shape.vector(17, 5);
+  const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
   return {
     fingers: shape.fingers,
+    face2cam: n[2] / (Math.hypot(...n) || 1),
     thumbOut,
     thumbX: kx / (Math.hypot(kx, ky, kz) || 1),
     palm2d: Math.hypot(hand[9].x - hand[0].x, (hand[9].y - hand[0].y) * aspect),
@@ -86,8 +91,9 @@ function letterTrace(hand, shape, aspect) {
   };
 }
 
-// Thresholds, in palm lengths and milliseconds. Chosen on made-up tracking points only
-// (no real recordings of J or Z yet), so they are a first guess to check on real video.
+// Thresholds, in palm lengths and milliseconds. The path rules (j..., z...) were chosen on made-up
+// tracking points only. The roll rule for J (r...) was chosen on real webcam recordings: see
+// "J, the wrist roll" below.
 export const LETTER_MOTION = {
   windowMs: 2400,      // how far back a moving letter may look (hold before it plus the movement)
   gapMs: 250,          // a longer gap in the shape breaks the path
@@ -111,6 +117,12 @@ export const LETTER_MOTION = {
   jStillMs: 0,         // J: if above 0, the tip must stay within jStillPalms of its start for this long
   jStillPalms: 0.1,    //    before the hook. OFF: on the test bench it cut false J's further but lost
                        //    most J's drawn with no pause and even speed. Turn on only with real recordings.
+  rWindowMs: 900,      // J by wrist roll: the other side of the hand was seen at most this long ago ...
+  rStart: 0.3,         // ... clearly (face2cam past this, on the opposite side), with the pinky not curled
+  rEnd: 0.35,          // the pinky-up hand now shows this side (average face2cam past this) ...
+  rEndMs: 120,         // ... in every frame of the last 120 ms (at least 2 frames, 45 ms apart) ...
+  rEndSpanMs: 45,
+  rStrict: 0.6,        // ... with the exact pinky-up shape in at least this share of those frames
   zTurn: 0.25,         // Z: a sideways reversal must be at least this big to count as a new stroke
   zFirst: 0.5,         // Z: first stroke across at least this far
   zDiagX: 0.35, zDiagY: 0.35,   // Z: the middle stroke goes back at least this far and down at least this far
@@ -126,7 +138,41 @@ export const fingerForLetter = (label) => LETTER_FINGER[label] || null;
 //   { label: "J" | "Z", finger: "pinky" | "index", onset }   onset: when the fingertip started moving (ms)
 export function classifyMotionLetter(history, options = {}) {
   const o = { ...LETTER_MOTION, ...options };
-  return findLetter(history, "J", o) || findLetter(history, "Z", o);
+  return rolledJ(history, o) || findLetter(history, "J", o) || findLetter(history, "Z", o);
+}
+
+// J, the wrist roll. In real fingerspelling the J is mostly a turn of the forearm: the pinky-up hand
+// starts with one side to the camera and ends, pinky still up, with the other side to the camera.
+// The pinky tip draws the hook only because the wrist turns. Halfway through, the hand is edge-on,
+// and the tracker loses the finger shape for a few frames, so the path rule above almost never saw a
+// whole hook: on real webcam clips it found 2 of 88 J's (eval/DEVIATIONS.md, Dec 13).
+// This rule only looks at the two ends of the turn:
+//   end    the last rEndMs show the pinky-up hand, all from the same side, and
+//   start  within rWindowMs before that, the opposite side was seen with the pinky not curled
+//          (not "only the pinky up": in a spelled word the J grows out of the letter before it).
+// Direction: a J turns from the palm side to the back of the hand. Raising a hand into the letter I
+// often turns it the other way, so when the body tracker says which hand this is (f.side, "left" or
+// "right", the signer's own), only the J direction counts. Without a body in view, either way counts.
+function rolledJ(history, o) {
+  const now = history[history.length - 1];
+  if (!now || !Number.isFinite(now.face2cam)) return null;
+  const tail = [];
+  for (let i = history.length - 1; i >= 0 && now.t - history[i].t <= o.rEndMs; i--) tail.push(history[i]);
+  if (tail.length < 2 || now.t - tail[tail.length - 1].t < o.rEndSpanMs) return null;
+  if (!tail.every((f) => onlyFingerUp(f.fingers, "pinky", true))) return null;
+  if (tail.filter((f) => onlyFingerUp(f.fingers, "pinky")).length < tail.length * o.rStrict) return null;
+  const mean = tail.reduce((a, f) => a + f.face2cam, 0) / tail.length, side = Math.sign(mean);
+  if (Math.abs(mean) < o.rEnd || !tail.every((f) => f.face2cam * side > 0.1)) return null;
+  const left = tail.filter((f) => f.side === "left").length, right = tail.filter((f) => f.side === "right").length;
+  if (left !== right && side !== (left > right ? 1 : -1)) return null;
+  const first = tail[tail.length - 1].t;
+  for (let i = history.length - 1; i >= 0 && now.t - history[i].t <= o.rWindowMs; i--) {
+    const f = history[i];
+    if (f.t < first && f.face2cam * side < -o.rStart && f.fingers[3] !== "C") {
+      return { label: "J", finger: "pinky", onset: f.t, rolled: true };
+    }
+  }
+  return null;
 }
 
 function findLetter(history, label, o) {

@@ -443,10 +443,11 @@ test("a longer loss still breaks the movement, and another hand does not continu
   const p = page({ pipeline: createPipeline({ recognizer: createRecognizer("rules") }) });
   p.play(drop(signJ(), [14, 15, 16, 17, 18, 19, 20, 21]));
   assert.ok(!p.emitted.some((e) => e.label === "J"), JSON.stringify(p.emitted));
-  // The left hand takes over mid-J (no frame lost): the movement starts over.
+  // The left hand takes over mid-J, somewhere else in the picture (no frame lost): the movement starts over.
+  // (Changed Dec 13: the same place with another name is now the same hand, renamed while the wrist turns.)
   const q = page({ pipeline: createPipeline({ recognizer: createRecognizer("rules") }) });
   const frames = signJ();
-  q.play(frames.slice(0, 14)).play(frames.slice(14).map((f) => ({ ...f, side: "Left" })));
+  q.play(frames.slice(0, 14)).play(frames.slice(14).map((f) => ({ ...f, side: "Left", hand: f.hand.map((p) => ({ ...p, x: p.x + 0.3 })) })));
   assert.ok(!q.emitted.some((e) => e.label === "J"), JSON.stringify(q.emitted));
 });
 
