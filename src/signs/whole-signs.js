@@ -124,7 +124,7 @@ export function frameArray({ face = null, leftHand = null, rightHand = null, pos
       const p = points[i];
       if (!okPoint(p)) continue;
       const k = (offset + i) * 3;
-      a[k] = 0.5 + (p.x - 0.5) * stretch; a[k + 1] = p.y; a[k + 2] = Number.isFinite(p.z) ? p.z : NaN;
+      a[k] = stretch === 1 ? p.x : 0.5 + (p.x - 0.5) * stretch; a[k + 1] = p.y; a[k + 2] = Number.isFinite(p.z) ? p.z : NaN;
     }
   };
   put(face, LAYOUT.face, FACE_POINTS);
