@@ -120,6 +120,8 @@ export const LETTER_MOTION = {
   rWindowMs: 900,      // J by wrist roll: the other side of the hand was seen at most this long ago ...
   rStart: 0.3,         // ... clearly (face2cam past this, on the opposite side), with the pinky not curled
   rEnd: 0.35,          // the pinky-up hand now shows this side (average face2cam past this) ...
+  rPartStart: 0.5,     // ... or only a little past edge-on (rPartEnd), if the turn began from a clear, exact
+  rPartEnd: 0.15,      //     I hand facing the other way (a careful signer may not turn all the way) ...
   rEndMs: 120,         // ... in every frame of the last 120 ms (at least 2 frames, 45 ms apart) ...
   rEndSpanMs: 45,
   rStrict: 0.6,        // ... with the exact pinky-up shape in at least this share of those frames
@@ -162,13 +164,14 @@ function rolledJ(history, o) {
   if (!tail.every((f) => onlyFingerUp(f.fingers, "pinky", true))) return null;
   if (tail.filter((f) => onlyFingerUp(f.fingers, "pinky")).length < tail.length * o.rStrict) return null;
   const mean = tail.reduce((a, f) => a + f.face2cam, 0) / tail.length, side = Math.sign(mean);
-  if (Math.abs(mean) < o.rEnd || !tail.every((f) => f.face2cam * side > 0.1)) return null;
+  if (Math.abs(mean) < o.rPartEnd || !tail.every((f) => f.face2cam * side > 0)) return null;
+  const full = Math.abs(mean) >= o.rEnd;
   const left = tail.filter((f) => f.side === "left").length, right = tail.filter((f) => f.side === "right").length;
   if (left !== right && side !== (left > right ? 1 : -1)) return null;
   const first = tail[tail.length - 1].t;
   for (let i = history.length - 1; i >= 0 && now.t - history[i].t <= o.rWindowMs; i--) {
     const f = history[i];
-    if (f.t < first && f.face2cam * side < -o.rStart && f.fingers[3] !== "C") {
+    if (f.t < first && f.face2cam * side < -(full ? o.rStart : o.rPartStart) && (full ? f.fingers[3] !== "C" : onlyFingerUp(f.fingers, "pinky") && !f.thumbOut)) {
       return { label: "J", finger: "pinky", onset: f.t, rolled: true };
     }
   }

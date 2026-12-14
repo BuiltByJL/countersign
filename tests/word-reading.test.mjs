@@ -23,10 +23,10 @@ const turn = (hand, deg) => {           // the wrist rolls: the hand turns about
 };
 // holdMs of the I, then a roll of rollMs, then the turned hand stays up. The made-up hand, as built, is a
 // right hand with its palm to the camera when mirrored; `back` starts it with the back to the camera.
-function rollJ({ fps = 30, holdMs = 500, rollMs = 350, endMs = 400, left = false, back = false, label = () => null, bodySide } = {}) {
+function rollJ({ fps = 30, degrees = 160, holdMs = 500, rollMs = 350, endMs = 400, left = false, back = false, label = () => null, bodySide } = {}) {
   const dt = 1000 / fps, frames = [], total = holdMs + rollMs + endMs;
   for (let t = 0; t < total; t += dt) {
-    const k = Math.max(0, Math.min(1, (t - holdMs) / rollMs)), deg = (back ? 160 : 0) + (back ? -160 : 160) * k;
+    const k = Math.max(0, Math.min(1, (t - holdMs) / rollMs)), deg = (back ? degrees : 0) + (back ? -degrees : degrees) * k;
     let hand = turn(SHAPES.I(), deg);
     if (!left) hand = mirror(hand);
     frames.push({ hand: handAt(hand, { x: 0.5, y: 0.35 + 0.1 * k }, 0.15), worldHand: null, aspect: 1, face: null, pose: null, t,
@@ -49,6 +49,10 @@ test("a J drawn by rolling the wrist is read as J, and the I it started from is 
   for (const fps of [12, 15, 20, 30]) for (const left of [false, true]) for (const words of [false, true]) {
     assert.equal(play(rollJ({ fps, left, holdMs: fps < 20 ? 1000 : 500 }), words), "J", JSON.stringify({ fps, left, words }));
   }
+});
+
+test("a careful signer may stop turning just past edge-on: still a J", () => {
+  for (const degrees of [102, 110, 130, 180]) assert.equal(play(rollJ({ degrees })), "J", degrees + " degrees");
 });
 
 test("the tracker renaming the hand in mid-roll does not lose the J", () => {
