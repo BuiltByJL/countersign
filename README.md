@@ -44,7 +44,7 @@ Countersign is free. No account, no ads, no paid version. Being understood at a 
 - **Two readers look at each sign.** One is ours: 39 counter words, trained from scratch on PopSign ASL v2.1 (Georgia Tech, CC BY 4.0). The other is the first-place entry from Google's 2023 Isolated Sign Language Recognition contest, 250 signs, as posted on Hugging Face (`sign/kaggle-asl-signs-1st-place`, labeled MIT); we did not train it. A word counts when their average confidence reaches 60%.
 - **The contest reader is not in this public copy**, because the license of the original Kaggle notebook is not confirmed. Without it the app uses our reader alone, with a higher bar. That works, but it misses more words and is wrong more often, because our reader has never been shown a movement that is not a word.
 - Both run in the browser (ONNX Runtime Web, MIT; LiteRT.js, Apache 2.0; both loaded from jsDelivr the first time the camera starts). No video leaves the device. If they cannot load, letters still work.
-- **What we measured, on recorded clips only** (people not used for tuning; details and limits in [eval/DEVIATIONS.md](eval/DEVIATIONS.md), Dec 13):
+- **What we measured, on recorded clips only** (not used to pick the numbers, but replayed while fixing bugs; details and limits in [eval/DEVIATIONS.md](eval/DEVIATIONS.md), Dec 13):
 
   | Recorded clips played into the page as a live camera (40 clips, 20 words, 4 people) | Words right | Wrong words | Letters typed by mistake |
   |---|---|---|---|
@@ -52,7 +52,7 @@ Countersign is free. No account, no ads, no paid version. Being understood at a 
   | Both readers | 38 | 2 | 5 letters |
   | Our reader alone (this public copy) | 30 | 3 | 7 letters |
 
-  On saved tracking points of fluent signers at webcams, both readers got 141 of 193 clips right and added 3 wrong words; our reader alone got 111 right and added 6 wrong ones. On 130 clips of signs outside the 39 words, they added 10 wrong words (both) and 11 (ours alone).
+  On saved tracking points of fluent signers at webcams (some of the same signers were in the tuning half), both readers got 141 of 193 clips right and added 3 wrong words; our reader alone got 111 right and added 6 wrong ones. On 130 clips of signs outside the 39 words, they added 10 wrong words (both) and 11 (ours alone).
 - **Why it got better on webcams (Dec 14).** Both readers learned from upright phone video. A webcam picture is wide, so people reached the readers squashed sideways. The points are now stretched back first.
 - **Weak spots.** Help, more, time, sick, pizza and close are often missed on webcams. Eat and food are nearly the same sign, so the app often writes "eat or food". A sign outside the 39 words is sometimes read as one of them. Signs that flow straight into each other work less well on real people than in our joined clips.
 - **Not tested:** Deaf signers at a counter, an ordinary person at a live webcam, phones and tablets.
