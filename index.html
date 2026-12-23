@@ -271,6 +271,7 @@
   #pMsgs li.me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; }
   #pMsgs li.sys { align-self: center; max-width: 100%; background: none; color: var(--ink-3); font-size: 13px; padding: 4px; }
   #pMsgs li small { display: block; font-family: var(--mono); font-size: 11px; opacity: .7; margin-bottom: 2px; }
+  #pMsgs li small.undelivered, body.office #pMsgs li small.undelivered { font: 600 13px/1.4 var(--sans); color: inherit; opacity: 1; margin: 4px 0 0; }
   .p-compose { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--card); }
   .p-compose .phrases { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
   .p-compose .phrases button { flex: none; }
@@ -2327,13 +2328,45 @@ renderTaught();
     return "countersign-" + Array.from(a, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
   function clean(text) { return String(text || "").slice(0, 1000).trim(); }
+  function tagLang(el, text) { if (/[\u4e00-\u9fff]/.test(text)) el.lang = "zh-Hans"; }   // so a Chinese voice reads it
+  // A dropped line does not close by itself: for half a minute or more both screens still said
+  // "connected" and messages went nowhere (measured Dec 23). So each side sends a small "ping" every
+  // 2 seconds; after about 8 seconds of silence the other side says so. The link itself is kept, so a
+  // phone that wakes up carries on. An older page that sends no pings is left alone.
+  function pulse(c, onQuiet, onBack) {
+    var missed = 0, pings = false, quiet = false, timer = null;
+    function ping() { try { c.send({ t: "ping" }); } catch (e) {} }
+    if (window.setInterval) {
+      ping();   // at once, so a line that drops right after joining is noticed too
+      timer = window.setInterval(function () {
+        if (!c.open) return;
+        ping();
+        if (pings && !quiet && ++missed > 4) { quiet = true; onQuiet(); }
+      }, 2000);
+    }
+    return {
+      heard: function (m) {
+        if (m && m.t === "ping") pings = true;
+        missed = 0;
+        if (quiet) { quiet = false; onBack(); }
+      },
+      quiet: function () { return quiet; },
+      stop: function () { if (timer) window.clearInterval(timer); timer = null; }
+    };
+  }
   // Office wording for the status lines below (src/ui/places.js); the shop's own words otherwise.
   var places = window.CounterPlaces;
   var office = !!(places && places.readPlace(location.search) === "office");
   function say(text) { return office ? places.officeWords(text) : text; }
 
-  var join = (location.hash.match(/^#join=([a-z0-9-]{8,64})$/) || [])[1];
-  if (join) phoneMode(join); else counterMode();
+  // A cut-off or damaged code still opens the phone page (it says so), never the staff screen.
+  var isJoin = /^#join=/i.test(location.hash);
+  var join = (location.hash.toLowerCase().match(/^#join=([a-z0-9-]{12,64})$/) || [])[1];
+  if (isJoin) phoneMode(join); else counterMode();
+  // A new code opened in this same tab only changes the end of the address, so load the page again.
+  if (window.addEventListener) window.addEventListener("hashchange", function () {
+    if (/^#join=/i.test(location.hash)) location.reload();
+  });
 
   // ===== on the iPad at the counter =====
   function counterMode() {
@@ -2412,15 +2445,27 @@ renderTaught();
             setState("1 phone");
             status.textContent = "Phone connected. Their messages show on the caption.";
             $("qrBox").hidden = true;
-            c.send({ t: "hello" });
+            c.send({ t: "hello", ack: true });   // ack: this page answers each message with "got"
+            c.pulse = pulse(c, function () {
+              if (conns.indexOf(c) === -1) return;
+              setState("no answer");
+              status.textContent = "The phone isn't answering. It may be locked or have lost its signal. Until it's back, type here or write on paper.";
+            }, function () {
+              if (conns.indexOf(c) === -1) return;
+              setState("1 phone");
+              status.textContent = "Phone connected again. Their messages show on the caption.";
+            });
           });
           c.on("data", function (m) {
             if (peer !== mine || conns.indexOf(c) === -1) return;
+            if (c.pulse) c.pulse.heard(m);
             if (!m || m.t !== "msg") return;
             var text = clean(m.text);
             if (text) window.CounterTalk.show(text, "customer", null, null, true);
+            if (m.id) c.send({ t: "got", id: m.id });
           });
           c.on("close", function () {
+            if (c.pulse) c.pulse.stop();
             if (peer !== mine || conns.indexOf(c) === -1) return;
             conns = conns.filter(function (x) { return x !== c; });
             if (!conns.length) {
@@ -2434,6 +2479,8 @@ renderTaught();
           if (peer !== mine) return;
           clearTimeout(slow);
           if (window.console) console.warn("phone link:", e.type || e);
+          // The finder service is only needed to join. Losing it must not end a chat that is working.
+          if (conns.some(function (c) { return c.open; })) return;
           status.textContent = "The phone link stopped working. Check the internet and try again, or type here instead.";
           if (e.type !== "peer-unavailable") stop(true);
         });
@@ -2467,14 +2514,32 @@ renderTaught();
     document.body.classList.add("phone-mode");
     $("phoneApp").hidden = false;
     var list = $("pMsgs"), stateEl = $("pState"), input = $("pInput"), conn = null;
+    var line = null, answers = false, count = 0, waiting = {};   // waiting: sent, not yet confirmed by the counter
 
     function add(text, cls, who) {
       var li = document.createElement("li");
       li.className = cls;
       if (who) { var sm = document.createElement("small"); sm.textContent = who; li.appendChild(sm); }
-      li.appendChild(document.createTextNode(text));
+      var words = document.createElement("span");
+      words.textContent = text; tagLang(words, text);
+      li.appendChild(words);
       list.appendChild(li);
       list.scrollTop = list.scrollHeight;
+      return li;
+    }
+    // Under a message the counter has not confirmed.
+    function mark(id, note) {
+      var w = waiting[id];
+      if (!w.note) { w.note = document.createElement("small"); w.note.className = "undelivered"; w.li.appendChild(w.note); }
+      w.note.textContent = note;
+      list.scrollTop = list.scrollHeight;
+    }
+    function confirmed(id) {
+      var w = waiting[id];
+      if (!w) return;
+      clearTimeout(w.timer);
+      if (w.note) w.note.remove();
+      delete waiting[id];
     }
     function setState(t) {
       stateEl.textContent = t;
@@ -2495,33 +2560,77 @@ renderTaught();
       $("pPhrases").appendChild(b);
     });
 
+    // Returns false when the words could not be sent, so the typing box keeps them.
     function sendText(text) {
       text = clean(text);
-      if (!text) return;
-      if (!conn || !conn.open) { add("Not connected yet. Your message wasn't sent.", "sys"); return; }
-      conn.send({ t: "msg", text: text });
-      add(text, "me");
+      if (!text) return true;
+      if (!conn || !conn.open) { add("Not connected. Your message wasn't sent.", "sys"); return false; }
+      var id = ++count;
+      conn.send({ t: "msg", text: text, id: id });
+      var li = add(text, "me");
+      if (answers) waiting[id] = { li: li, note: null, timer: setTimeout(function () { mark(id, "Not delivered yet"); }, 6000) };
+      return true;
     }
     $("pForm").addEventListener("submit", function (e) {
-      e.preventDefault(); sendText(input.value); input.value = ""; input.focus(); if (office) places.fillHint(document, "pInput", "");
+      e.preventDefault();
+      var sent = sendText(input.value);
+      if (sent) input.value = "";
+      input.focus();
+      if (sent && office) places.fillHint(document, "pInput", "");
     });
 
+    if (!hostId) {
+      setState("not connected");
+      add(say("This code isn't complete. Scan it again, or ask for a new one at the counter."), "sys");
+      return;
+    }
     add(say("Connecting to the counter…"), "sys");
     var pending = office ? list.lastElementChild : null;
     loadScript(PEERJS).then(function () {
       var peer = new window.Peer();
       peer.on("open", function () {
         conn = peer.connect(hostId, { reliable: true });
+        var opened = false;
+        // Some networks (and some VPNs) let the two devices find each other but never connect.
+        var slow = setTimeout(function () {
+          if (!opened) add(say("Still trying to connect. This network may block it. You can type at the counter or write on paper instead."), "sys");
+        }, 15000);
         conn.on("open", function () {
+          opened = true;
+          clearTimeout(slow);
           setState("connected");
           add(say("Connected. Type here and it shows on the counter screen."), "sys");
+          line = pulse(conn, function () {
+            setState("no answer");
+            add(say("No answer from the counter. Your messages may not arrive. Ask staff, or write on paper."), "sys");
+          }, function () {
+            setState("connected");
+            add("Connected again.", "sys");
+          });
         });
         conn.on("data", function (m) {
+          if (line) line.heard(m);
+          if (m && m.t === "hello") answers = !!m.ack;
+          if (m && m.t === "got") confirmed(m.id);
           if (m && m.t === "msg") add(clean(m.text), "them", m.from === "note" ? "Note" : "Staff");
         });
-        conn.on("close", function () { setState("disconnected"); add(say("The counter ended the chat."), "sys"); });
+        conn.on("close", function () {
+          clearTimeout(slow);
+          var lost = line && line.quiet();
+          if (line) line.stop();
+          Object.keys(waiting).forEach(function (id) { clearTimeout(waiting[id].timer); mark(id, "Not delivered"); });
+          setState("disconnected");
+          add(lost ? say("Lost the connection. Ask for a new code at the counter.") : say("The counter ended the chat."), "sys");
+        });
+        conn.on("error", function () {
+          if (opened) return;   // a chat that was working ends through "close"
+          clearTimeout(slow);
+          setState("not connected");
+          add("Couldn't connect. This network may block it.", "sys");
+        });
       });
       peer.on("error", function (e) {
+        if (conn && conn.open) return;   // only the finder service is gone; the chat still works
         setState("not connected");
         add(e.type === "peer-unavailable"
           ? say("This code has expired. Ask for a new one at the counter.")
