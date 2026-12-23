@@ -237,3 +237,7 @@ test("live captions that never start say what to do instead of 'Starting' foreve
 test("very narrow windows (a phone zoomed to 200%) have their own rules so nothing runs off the side", () => {
   assert.match(page, /@media \(max-width: 300px\) \{/);
 });
+
+test("'reduce motion' also stops the speaker stripe's fade (it is drawn with ::before)", () => {
+  assert.match(page, /prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ transition: none !important; \} \}/);
+});
