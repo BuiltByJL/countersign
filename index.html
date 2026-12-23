@@ -151,11 +151,14 @@
   #display.building #message { color: var(--ink-2); }
   #zh { font-size: calc(var(--msg-size) * 0.6); line-height: 1.2; color: var(--ink-2); margin-top: 16px; font-weight: 500; }
   #zh:empty { display: none; }
-  /* Under the translation: who made it, or how to get one. Hidden while there is no translation line. */
-  #zhHelp { margin-top: 8px; color: var(--ink-2); }
-  #zhHelp[hidden], #zh:empty + #zhHelp { display: none; }
+  /* Under the caption box: who made the translation, or how to get one. Not inside the box, where it
+     would make the caption smaller. Hidden while there is no translation line. */
+  #zhHelp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; color: var(--ink-2); }
+  #zhHelp[hidden], .stage:has(#zh:empty) #zhHelp { display: none; }
   #zhNote { margin: 0; font-size: 16px; line-height: 1.4; outline: none; }
-  #zhGet { margin-top: 8px; max-width: 100%; white-space: normal; }
+  #zhGet { max-width: 100%; white-space: normal; }
+  #display.flipped ~ #zhHelp { transform: rotate(180deg); }   /* turns with the caption */
+  body.office #zhHelp { order: 25; margin: 0; }
   #interim { font-size: calc(var(--msg-size) * 0.45); color: var(--ink-3); margin-top: 12px; overflow-wrap: anywhere; }
   #interim:empty { display: none; }
   /* Captions first only: the two captions before the newest stay on screen, and a stopped note. */
@@ -735,10 +738,10 @@
         <div class="conversation" aria-hidden="true"><i></i><i></i></div>
       </div>
       <div id="zh"></div>
-      <div id="zhHelp" hidden><p id="zhNote" tabindex="-1"></p><button id="zhGet" hidden></button></div>
       <div id="interim"></div>
       <div id="capStopped" hidden></div>
     </div>
+    <div id="zhHelp" hidden><p id="zhNote" tabindex="-1"></p><button id="zhGet" hidden></button></div>
     <!-- Screen readers: each finished caption, once (the box above also holds half-formed words). -->
     <div id="srLog" class="sr-only" role="log" aria-live="polite"></div>
       <p id="clearedNote" class="note" role="status" hidden>Cleared for privacy after 5 quiet minutes. Nothing was saved.</p>

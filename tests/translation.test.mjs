@@ -159,7 +159,7 @@ test("a cleared screen stays clear when an answer or a download lands afterwards
   const wait = later(), api = pretend({ state: "downloadable", make: () => wait.promise }), p = boot(api);
   await p.go("es", "Private words"); await p.tap(); p.wipe(); wait.yes(api.translator()); await settle();
   assert.equal(p.line(), ""); assert.deepEqual(p.said, []); assert.deepEqual(api.said, [], "cleared words are not translated either");
-  assert.match(page, /#zh:empty \+ #zhHelp \{ display: none; \}/);
+  assert.match(page, /\.stage:has\(#zh:empty\) #zhHelp \{ display: none; \}/);
 });
 
 test("the page says which translations are the browser's, and that nobody checked them", async () => {
@@ -172,6 +172,12 @@ test("the page says which translations are the browser's, and that nobody checke
 test("Mandarin speech on a Spanish screen is not fed to an English-to-Spanish translator", async () => {
   const api = pretend(), p = boot(api);
   await p.go("es", "请稍等"); assert.match(p.line(), NO_ES); assert.equal(api.said.length, 0); assert.equal(p.button(), "");
+});
+
+test("the small print sits under the caption box: inside it, the office page shrank the English to 17 px", () => {
+  const box = page.slice(page.indexOf('<div id="display">'), page.indexOf('<div id="srLog"'));
+  assert.ok(box.indexOf('<div id="zhHelp"') > box.indexOf('id="capStopped"'));
+  assert.match(box, /id="capStopped" hidden><\/div>\s*<\/div>\s*<div id="zhHelp"/);
 });
 
 test("the new file is saved for offline use, and words never go to an outside service", async () => {
