@@ -301,6 +301,17 @@
     .seg.lang .short { display: inline; }
     .more > summary span { display: none; }
   }
+  /* Only a phone zoomed to about 200% is this narrow: let rows wrap so nothing runs off the side. */
+  @media (max-width: 300px) {
+    header.bar, .card-h, .notes-actions { flex-wrap: wrap; }
+    .cam-actions, .more-grid { grid-template-columns: minmax(0, 1fr); }
+    .more-col { min-width: 0; }
+    .seg.lang button { white-space: nowrap; }
+    .seg.wide { flex-wrap: wrap; }
+    .seg.wide button { flex: 1 1 100%; }
+    button { max-width: 100%; white-space: normal; padding-inline: 8px; }
+    #listenBtn { gap: 6px; }
+  }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
   /* ---------- town office layout (?place=office). The shop never matches these. ----------
@@ -555,6 +566,13 @@
     body.office #tryBar strong { margin-bottom: 0; font-size: 25px; }
   }
 
+  @media (max-width: 300px) {
+    body.office .demo-link { flex-wrap: wrap; }
+    body.office .caption-tools { flex-wrap: wrap; }
+    body.office .caption-tools button { flex: 1 1 40%; }
+    body.office #tryBtn { white-space: normal; flex-shrink: 1; margin-left: 0; }
+  }
+
   /* A single prompt and one available action for each of the four turns. */
   @media (min-width: 901px) {
     html:has(body.office:not(.phone-mode)) { scrollbar-gutter: stable; }
@@ -718,11 +736,11 @@
     <div id="srLog" class="sr-only" role="log" aria-live="polite"></div>
       <p id="clearedNote" class="note" role="status" hidden>Cleared for privacy after 5 quiet minutes. Nothing was saved.</p>
     <div class="caption-tools" role="group" aria-label="Caption display">
-      <button id="smallerBtn" class="icon quiet" aria-label="Smaller text" title="Smaller text"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-      <button id="biggerBtn" class="icon quiet" aria-label="Bigger text" title="Bigger text"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
-      <button id="flipBtn" class="quiet" aria-pressed="false" title="Turn the caption upside down for the person across the counter"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Flip</button>
+      <button id="smallerBtn" class="icon quiet" aria-label="Smaller text" title="Smaller text"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button id="biggerBtn" class="icon quiet" aria-label="Bigger text" title="Bigger text"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+      <button id="flipBtn" class="quiet" aria-pressed="false" title="Turn the caption upside down for the person across the counter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Flip</button>
       <button id="layoutBtn" class="quiet" aria-pressed="false" title="Staff captions, typing and the phone link first; sign reading behind a button. Tap again for the usual layout.">Captions first</button>
-      <button id="clearBtn" class="quiet"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Clear</button>
+      <button id="clearBtn" class="quiet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Clear</button>
     </div>
     <div id="prefCard" class="pref" role="group" aria-labelledby="prefTitle" hidden>
       <p id="prefTitle" class="pref-h">How would you like to talk?<span>Customer: tap one. Staff will follow.</span></p>
@@ -753,7 +771,7 @@
     <button id="signToggle" class="quiet" aria-expanded="true" aria-controls="camBox">Sign reading (experimental)</button>
     <div id="camBox">
       <div class="placeholder" id="camPlaceholder">
-        <svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
         <span>Start the camera, or use a video or photo of the customer signing.</span>
       </div>
       <video id="cam" playsinline muted></video>
@@ -780,8 +798,8 @@
     </div>
     <div class="cam-actions">
       <button id="camBtn" class="go">Start camera</button>
-      <button id="videoBtn"><svg class="i" viewBox="0 0 24 24"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>Use a video</button>
-      <button id="photoBtn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Use a photo</button>
+      <button id="videoBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>Use a video</button>
+      <button id="photoBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Use a photo</button>
       <input type="file" id="videoFile" accept="video/*" aria-label="Choose a video of signing" hidden>
       <input type="file" id="photoFile" accept="image/*" aria-label="Choose a photo of a sign" hidden>
     </div>
@@ -810,11 +828,11 @@
           <div class="card-h"><h2 id="phoneTitle">Text from a phone</h2><span class="meta" id="phoneState">off</span></div>
           <p class="note" style="margin:0 0 12px">The customer scans the code and types on their own phone. Their messages appear here, and what staff say appears on their phone.</p>
           <div id="qrBox" hidden>
-            <div id="qr" aria-label="QR code to connect a phone"></div>
+            <div id="qr" role="img" aria-label="QR code to connect a phone"></div>
             <p class="meta" id="joinLink"></p>
           </div>
           <div class="row">
-            <button id="phoneBtn" class="go" style="flex:1"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Connect a phone</button>
+            <button id="phoneBtn" class="go" style="flex:1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Connect a phone</button>
           </div>
           <p id="phoneStatus" class="note" role="status"></p>
         </section>
@@ -838,7 +856,7 @@
           <label class="check" id="speakWrap" style="margin-top:12px"><input type="checkbox" id="speakToggle" checked> Read customer messages aloud</label>
           <label class="check"><input type="checkbox" id="autoClearToggle" checked> Clear the screen after 5 quiet minutes, for the next customer's privacy</label>
           <p id="ttsStatus" class="note"></p>
-          <div class="row" style="margin-top:12px"><button id="alphaBtn" aria-expanded="false" aria-controls="alphabet"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>Fingerspelling help</button></div>
+          <div class="row" style="margin-top:12px"><button id="alphaBtn" aria-expanded="false" aria-controls="alphabet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>Fingerspelling help</button></div>
         </section>
 
         <section id="alphabet" class="card" hidden>
@@ -1371,7 +1389,7 @@
   // ---------- live captions (speech recognition) ----------
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var listenBtn = $("listenBtn"), status = $("speechStatus");
-  var rec, listening = false, stopping = false, restartAvailable = false;
+  var rec, listening = false, stopping = false, restartAvailable = false, waitTimer = null;
   // When captions can't run, show one button that goes straight to the staff typing box.
   // note: what the big caption says in Captions first (the customer is reading it).
   function offerTyping(note) {
@@ -1399,6 +1417,8 @@
     rec.interimResults = true;
 
     rec.onstart = function () {
+      clearTimeout(waitTimer);
+      if (listening) { $("typeInstead").hidden = true; $("capStopped").hidden = true; }
       if (listening) status.textContent = "Listening. Speak normally; words appear above.";
     };
     rec.onresult = function (e) {
@@ -1424,7 +1444,10 @@
       listening = false;
       listenBtn.disabled = true;
       interim.textContent = "";
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      clearTimeout(waitTimer);
+      if (e.error === "service-not-allowed") {
+        status.textContent = "This browser's speech service is off. On an iPhone, iPad or Mac, check that Siri or Dictation is on, or type instead.";
+      } else if (e.error === "not-allowed") {
         status.textContent = "Live captions are blocked. Check your microphone permissions, or type instead.";
       } else if (e.error === "no-speech") {
         status.textContent = "Didn't hear anything. Tap to try again, or type instead.";
@@ -1490,6 +1513,12 @@
     listenBtn.classList.add("on");
     listenBtn.textContent = "Stop live captions";
     status.textContent = "Starting live captions…";
+    // Safari can wait on the microphone question without telling the page anything.
+    waitTimer = setTimeout(function () {
+      if (!listening) return;
+      status.textContent = "Still waiting for the microphone. If the browser is asking, choose Allow, or type instead.";
+      offerTyping("Captions haven't started yet.");
+    }, 8000);
   }
   function stopListening() {
     listening = false;
@@ -1506,6 +1535,7 @@
   }
 
   function resetListening() {
+    clearTimeout(waitTimer);
     listening = false;
     stopping = false;
     listenBtn.disabled = false;

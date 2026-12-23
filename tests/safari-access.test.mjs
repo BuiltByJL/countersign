@@ -215,3 +215,25 @@ test("the demo marks its translated lines, and half-said speech is not read out 
   assert.match(speak, /caption\.setAttribute\("aria-live", "off"\)/);
   assert.match(src.slice(src.indexOf("function render("), src.indexOf("function speakWords")), /caption\.setAttribute\("aria-live", "polite"\)/);
 });
+
+// ---------- screen reader, captions, zoom ----------
+test("decorative drawings are hidden from screen readers, and the QR code has a role to carry its name", () => {
+  const body = page.slice(page.indexOf("<body>"), page.indexOf('<script src="src/ui/places.js">'));
+  for (const [tag] of body.matchAll(/<svg[^>]*>/g)) {
+    const at = body.indexOf(tag);
+    assert.ok(/aria-hidden="true"/.test(tag) || /aria-hidden="true">\s*$/.test(body.slice(Math.max(0, at - 60), at)), tag);
+  }
+  assert.match(page, /<div id="qr" role="img" aria-label="QR code/);
+});
+
+test("live captions that never start say what to do instead of 'Starting' forever (seen in Safari's engine)", () => {
+  const start = between("function startListening() {", "\n  }\n");
+  assert.match(start, /waitTimer = setTimeout\(/); assert.match(start, /Still waiting for the microphone/); assert.match(start, /offerTyping\(/);
+  assert.match(between("function resetListening() {", "\n  }\n"), /clearTimeout\(waitTimer\)/);
+  assert.match(between("rec.onstart = function () {", "};"), /clearTimeout\(waitTimer\)[\s\S]*typeInstead[\s\S]*hidden = true/);
+  assert.match(page, /"service-not-allowed"\) \{\s*status\.textContent = "[^"]*Siri or Dictation/);
+});
+
+test("very narrow windows (a phone zoomed to 200%) have their own rules so nothing runs off the side", () => {
+  assert.match(page, /@media \(max-width: 300px\) \{/);
+});
