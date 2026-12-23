@@ -239,5 +239,5 @@ test("very narrow windows (a phone zoomed to 200%) have their own rules so nothi
 });
 
 test("'reduce motion' also stops the speaker stripe's fade (it is drawn with ::before)", () => {
-  assert.match(page, /prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ transition: none !important; \} \}/);
+  assert.match(page, /prefers-reduced-motion: reduce\) \{ \*::before, \*::after \{ transition: none !important; \} \}/);
 });

@@ -312,7 +312,8 @@
     button { max-width: 100%; white-space: normal; padding-inline: 8px; }
     #listenBtn { gap: 6px; }
   }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *::before, *::after { transition: none !important; } }
 
   /* ---------- town office layout (?place=office). The shop never matches these. ----------
      The dark panel is the shared reading surface. Its height stays fixed as people take turns. */
