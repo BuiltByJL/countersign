@@ -151,6 +151,11 @@
   #display.building #message { color: var(--ink-2); }
   #zh { font-size: calc(var(--msg-size) * 0.6); line-height: 1.2; color: var(--ink-2); margin-top: 16px; font-weight: 500; }
   #zh:empty { display: none; }
+  /* Under the translation: who made it, or how to get one. Hidden while there is no translation line. */
+  #zhHelp { margin-top: 8px; color: var(--ink-2); }
+  #zhHelp[hidden], #zh:empty + #zhHelp { display: none; }
+  #zhNote { margin: 0; font-size: 16px; line-height: 1.4; outline: none; }
+  #zhGet { margin-top: 8px; max-width: 100%; white-space: normal; }
   #interim { font-size: calc(var(--msg-size) * 0.45); color: var(--ink-3); margin-top: 12px; overflow-wrap: anywhere; }
   #interim:empty { display: none; }
   /* Captions first only: the two captions before the newest stay on screen, and a stopped note. */
@@ -730,6 +735,7 @@
         <div class="conversation" aria-hidden="true"><i></i><i></i></div>
       </div>
       <div id="zh"></div>
+      <div id="zhHelp" hidden><p id="zhNote" tabindex="-1"></p><button id="zhGet" hidden></button></div>
       <div id="interim"></div>
       <div id="capStopped" hidden></div>
     </div>
@@ -959,6 +965,7 @@
 </footer>
 
 <script src="src/ui/places.js"></script>
+<script src="src/ui/translator.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1021,10 +1028,11 @@
     }
   };
   if (OFFICE) { Object.assign(DICT.zh, OFFICE.dict.zh); Object.assign(DICT.es, OFFICE.dict.es); }
-  var NONE = { zh: "暂无中文译文 · no Chinese yet", es: "Sin traducción todavía · no Spanish yet" };
+  var NONE = { zh: "这句话没有中文翻译 · No Chinese for this sentence", es: "Esta frase no tiene traducción · No Spanish for this sentence" };
   var HTML_LANG = { zh: "zh-Hans", es: "es" };
   var lang = "en", zhEl = $("zh"), translators = {};
-  function translate(text, to) {
+  // late: called if the browser's translation comes after the page stopped waiting.
+  function translate(text, to, late) {
     var d = DICT[to], key = text.toLowerCase().trim().replace(/[!.]+$/, "");
     if (d[key]) return Promise.resolve(d[key]);
     // Word by word for signed words that are all in the list.
@@ -1039,14 +1047,58 @@
       out.push(hit.t); i += hit.n;
     }
     if (out) return Promise.resolve(out.join(" "));
-    // Chrome's built-in on-device translator, where the browser has it.
-    if ("Translator" in window) {
-      var ready = translators[to] ? Promise.resolve(translators[to]) :
-        window.Translator.create({ sourceLanguage: "en", targetLanguage: to }).then(function (t) { translators[to] = t; return t; });
-      return ready.then(function (t) { return t.translate(text); }).catch(function () { return ""; });
-    }
-    return Promise.resolve("");
+    // Mandarin speech on a Spanish screen: the browser's translator is set up for English only.
+    if (to !== "zh" && /[\u4e00-\u9fff]/.test(text)) return Promise.resolve("");
+    // Otherwise the browser's own translator, where it has one (src/ui/translator.js).
+    return browserTr ? browserTr.translate(text, to, late) : Promise.resolve("");
   }
+  var browserTr = window.CounterTranslator ? window.CounterTranslator.create({
+    api: window.Translator,
+    shown: function (text, to) { return lang === to && message.textContent === text; },
+    changed: function () { showHelp(); }
+  }) : null;
+  // The small print under a translation. Written with AI help, like the phrases above.
+  var HELP = {
+    es: {
+      browser: ["Traducción automática de este navegador. Nadie la ha revisado.", "Translated by this browser. Nobody has checked it."],
+      offer: ["Puede descargar un archivo. El navegador no dice el tamaño.", "May download a file. The browser doesn't say how big."],
+      failed: ["No funcionó. Puede intentarlo otra vez.", "That didn't work. You can try again."],
+      downloading: ["Descargando español…", "Downloading Spanish"],
+      get: ["Buscar español en este navegador", "Get Spanish"]
+    },
+    zh: {
+      browser: ["由此浏览器自动翻译，没有人检查过。", "Translated by this browser. Nobody has checked it."],
+      offer: ["可能需要下载文件，浏览器不显示大小。", "May download a file. The browser doesn't say how big."],
+      failed: ["没有成功，可以再试一次。", "That didn't work. You can try again."],
+      downloading: ["正在下载中文…", "Downloading Chinese"],
+      get: ["在此浏览器中获取中文", "Get Chinese"]
+    }
+  };
+  // Both languages, each marked so a screen reader uses the right voice.
+  function twoWays(el, words, extra) {
+    el.textContent = "";
+    [HTML_LANG[lang], "en"].forEach(function (l, i) {
+      var part = document.createElement("span");
+      part.lang = l;
+      part.textContent = (i ? " · " : "") + words[i] + (i ? "" : extra || "");
+      el.appendChild(part);
+    });
+  }
+  function showHelp() {
+    var state = browserTr && HELP[lang] ? browserTr.state(message.textContent, lang) : "";
+    var words = HELP[lang] && HELP[lang][state];
+    $("zhHelp").hidden = !words;
+    if (!words) { $("zhNote").textContent = ""; return; }
+    var percent = state === "downloading" ? browserTr.percent(lang) : 0;
+    twoWays($("zhNote"), words, percent ? " " + percent + " %" : "");
+    $("zhGet").hidden = state !== "offer" && state !== "failed";
+    if (!$("zhGet").hidden) twoWays($("zhGet"), HELP[lang].get);
+  }
+  $("zhGet").addEventListener("click", function () {
+    browserTr.get(lang);
+    showHelp();
+    $("zhNote").focus();   // the button is gone now: keep the keyboard's place
+  });
   // say: true = read the translation to screen readers once it arrives (finished captions);
   // "settled" = word by word, where the caption keeps growing: read it once, after 2 quiet seconds.
   var zhSayTimer = null, SETTLE_MS = 2000;
@@ -1059,15 +1111,18 @@
     var want = lang;
     zhEl.lang = HTML_LANG[want];
     zhEl.textContent = "…";
-    translate(text, want).then(function (t) {
+    showHelp();
+    function put(t) {
       if (lang !== want || message.textContent !== text) return;
       zhEl.textContent = t || NONE[want];
+      showHelp();
       if (!say || !t) return;
       if (say !== "settled") { announce("", t, HTML_LANG[want]); return; }
       zhSayTimer = setTimeout(function () {
         if (lang === want && message.textContent === text) announce("", t, HTML_LANG[want]);
       }, SETTLE_MS);
-    });
+    }
+    translate(text, want, put).then(put);
   }
   var LABELS = {
     owner:    { en: "Staff says:", es: "El personal dice:", zh: "店员说：" },
