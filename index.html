@@ -156,9 +156,10 @@
   #zhHelp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; color: var(--ink-2); }
   #zhHelp[hidden], .stage:has(#zh:empty) #zhHelp { display: none; }
   #zhNote { margin: 0; font-size: 16px; line-height: 1.4; outline: none; }
-  #zhGet { max-width: 100%; white-space: normal; }
+  #zhGet { display: inline-block; max-width: 100%; white-space: normal; }
   #display.flipped ~ #zhHelp { transform: rotate(180deg); }   /* turns with the caption */
   body.office #zhHelp { order: 25; margin: 0; }
+  body.office #zhNote:focus-visible { outline: none; box-shadow: none; }   /* plain text, not a control */
   #interim { font-size: calc(var(--msg-size) * 0.45); color: var(--ink-3); margin-top: 12px; overflow-wrap: anywhere; }
   #interim:empty { display: none; }
   /* Captions first only: the two captions before the newest stay on screen, and a stopped note. */
@@ -967,8 +968,8 @@
   <span class="office-only" hidden>Claude, an AI, wrote most of the code</span>
 </footer>
 
-<script src="src/ui/places.js"></script>
 <script src="src/ui/translator.js"></script>
+<script src="src/ui/places.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1067,14 +1068,14 @@
       offer: ["Puede descargar un archivo. El navegador no dice el tamaño.", "May download a file. The browser doesn't say how big."],
       failed: ["No funcionó. Puede intentarlo otra vez.", "That didn't work. You can try again."],
       downloading: ["Descargando español…", "Downloading Spanish"],
-      get: ["Buscar español en este navegador", "Get Spanish"]
+      get: ["Buscar español", "Get Spanish"]
     },
     zh: {
       browser: ["由此浏览器自动翻译，没有人检查过。", "Translated by this browser. Nobody has checked it."],
       offer: ["可能需要下载文件，浏览器不显示大小。", "May download a file. The browser doesn't say how big."],
       failed: ["没有成功，可以再试一次。", "That didn't work. You can try again."],
       downloading: ["正在下载中文…", "Downloading Chinese"],
-      get: ["在此浏览器中获取中文", "Get Chinese"]
+      get: ["获取中文", "Get Chinese"]
     }
   };
   // Both languages, each marked so a screen reader uses the right voice.
