@@ -172,6 +172,19 @@
     });
   }
 
+  // On a phone or a narrow tablet one side shows at a time. Wide screens show both and ignore this.
+  function pickSide(doc) {
+    var app = doc.querySelector(".app"), buttons = doc.querySelectorAll(".side-tabs button");
+    function set(side) {
+      app.setAttribute("data-side", side);
+      Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === side)); });
+    }
+    Array.prototype.forEach.call(buttons, function (b) { b.addEventListener("click", function () { set(b.getAttribute("data-side")); }); });
+    // "How would you like to talk?" is the resident's: their typing box has to be there to land in.
+    doc.getElementById("prefChoices").addEventListener("click", function () { set("resident"); }, true);
+    set("staff");
+  }
+
   // The camera stays off until the person explicitly starts it.
   function revealCamera(doc, win) {
     var box = doc.getElementById("camBox");
@@ -292,6 +305,6 @@
   }
 
   root.CounterPlaces = { readPlace: readPlace, OFFICE: OFFICE, officeWords: officeWords, applyOfficePage: applyOfficePage,
-    arrangeLayout: arrangeLayout, foldPhrases: foldPhrases, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
+    arrangeLayout: arrangeLayout, foldPhrases: foldPhrases, pickSide: pickSide, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
     watchCaption: watchCaption, hintFor: hintFor, fillHint: fillHint };
 })(typeof globalThis !== "undefined" ? globalThis : this);

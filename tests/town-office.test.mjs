@@ -342,7 +342,8 @@ test("the office starts with tap or type instructions, and reading messages alou
   });
   assert.equal(speak.checked, true);
   assert.match(page, /id="speakToggle" checked/);
-  assert.match(page, /<strong>Tap a phrase or type a message<\/strong>/);
+  assert.match(page, /<span>Staff<\/span><strong>Talk, tap or type<\/strong>/);
+  assert.match(page, /<span>Deaf resident<\/span><strong>Read, then answer<\/strong>/);
   assert.match(page, /body\.office #display:has\(#message:empty\):has\(#interim:empty\) #tryBar \{ display: block;/);
 });
 
@@ -363,6 +364,29 @@ test("the office layout switch names the next view and places the phone after re
   arrangeLayout(doc, "classic");
   assert.equal(button.textContent, "Back to simple view");
   assert.deepEqual(beforeMore, ["preferences"]);
+});
+
+test("a few phrases show first, the interpreter one always, and one tap opens the rest", () => {
+  const { OFFICE: o, foldPhrases } = globalThis.CounterPlaces;
+  for (const p of o.firstPhrases) assert.ok([...o.ownerPhrases, ...o.customerPhrases].includes(p), p);
+  assert.ok(o.firstPhrases.includes("I need a sign language interpreter"));
+  const El = () => { const c = new Set(), on = []; return { children: [], attrs: {}, textContent: "", c, appendChild(k) { this.children.push(k); }, setAttribute(k, v) { this.attrs[k] = v; },
+    addEventListener: (t, f) => on.push(f), click: () => on.forEach((f) => f()), classList: { add: (x) => c.add(x), contains: (x) => c.has(x), toggle: (x, y) => y ? c.add(x) : c.delete(x) } }; };
+  const lists = {}; for (const [id, words] of [["ownerPhrases", o.ownerPhrases], ["customerPhrases", o.customerPhrases]]) { lists[id] = El(); for (const w of words) { const b = El(); b.textContent = w; lists[id].children.push(b); } }
+  foldPhrases({ getElementById: (id) => lists[id], createElement: El });
+  for (const l of Object.values(lists)) {
+    const more = l.children.at(-1);
+    assert.equal(l.children.filter((b) => !b.c.has("extra")).length, 7, "six phrases and the button");
+    assert.equal(more.attrs["aria-expanded"], "false"); more.click();
+    assert.ok(l.c.has("open")); assert.equal(more.attrs["aria-expanded"], "true"); assert.equal(more.textContent, "Fewer phrases");
+  }
+});
+
+test("the panel's words are readable on both speakers' colors (4.5:1), and the name says who spoke", () => {
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4).reduce((t, x, i) => t + x * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const [fg, bg] of [["#ffffff", "#00694b"], ["#dff2ea", "#00694b"], ["#ffe1e3", "#00694b"], ["#17211d", "#ffd23f"], ["#3a3208", "#ffd23f"], ["#4d430f", "#ffd23f"], ["#8c1722", "#ffd23f"]]) assert.ok(ratio(fg, bg) >= 4.5, fg + " on " + bg);
+  assert.match(page, /\.app:has\(#who\.owner\) \{ --say: var\(--owner\)/); assert.match(page, /--owner: #00694b;/); assert.match(page, /--mint: #ffd23f;/);
 });
 
 test("showing the camera moves focus into view without starting a camera", () => {

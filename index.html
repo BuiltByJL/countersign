@@ -365,7 +365,7 @@
   body.office .app {
     max-width: none; padding: 0; gap: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: none; grid-template-rows: none;
-    --say: var(--board); --on-say: white;
+    align-items: stretch; --say: var(--board); --on-say: white;
   }
   body.office .app:has(#who.owner) { --say: var(--owner); --on-say: white; }
   body.office .app:has(#who.customer) { --say: var(--mint); --on-say: var(--ink); }
@@ -387,12 +387,12 @@
     background: var(--say); color: var(--on-say); border: 0; border-radius: 0; box-shadow: none;
     justify-content: safe center; overflow: auto; transition: background-color 160ms var(--ease);
   }
-  body.office #display:has(#who.owner) { --ink-2: #dff2ea; --owner: #fff; }
+  body.office #display:has(#who.owner) { --ink-2: #dff2ea; --ink-3: #dff2ea; --owner: #fff; --danger: #ffe1e3; }
   body.office #display:has(#who.customer) { --ink: #17211d; --ink-2: #3a3208; --ink-3: #4d430f; --customer: #17211d; --danger: #8c1722; }
   body.office #display::before { display: none; }
   body.office #display > * { flex-shrink: 0; }
   body.office #display:focus-visible { outline-color: white; outline-offset: -5px; }
-  body.office #display.new-caption { outline: 6px solid var(--ink); outline-offset: -6px; }
+  body.office #display.new-caption { outline: 4px solid var(--ink); outline-offset: -12px; }
   body.office #who { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
   body.office #message { font-weight: 600; line-height: 1.04; font-size: calc(var(--msg-size) * var(--fit, 1)); }
   body.office #message:empty::before { content: none; }
@@ -451,7 +451,11 @@
   body.office :is(.staff, .customer) .stack > * { margin-top: 0; }
   body.office .staff .seg { order: 1; align-self: flex-start; margin-left: -10px; }
   body.office .staff .seg button { flex: auto; }
-  body.office .card.customer { display: flex; flex-direction: column; }
+  body.office .app > :is(.staff, .customer) { display: flex; flex-direction: column; }
+  body.office .app > :is(.staff, .customer) > .stack { flex: 1 0 auto; }
+  body.office .app > :is(.staff, .customer) .stack > .row { margin-top: auto; }   /* both typing boxes line up */
+  body.office .customer.signing-hidden #signToggle { margin-top: 16px; }
+  body.office .customer.signing-hidden #layoutBtn { display: none; }   /* comes with sign reading */
   body.office .customer .card-h { order: -3; }
   body.office .customer .stack { order: -2; }
   body.office .customer hr.split { order: -1; margin: 8px 0; border: 0; }
@@ -482,13 +486,21 @@
     body.office .card-h { margin-bottom: 10px; }
     body.office :is(.staff, .customer) .stack { gap: 12px; }
   }
-  /* Narrow: the two sides stack, and the words stay at the top while you scroll to your side. */
+  /* Narrow: one side at a time, picked right under the words, so the answer is always on screen. */
+  body.office .side-tabs { display: none; }
   @media (max-width: 900px) {
     html:has(body.office) { --office-cap: clamp(150px, calc(var(--vvh, 100vh) * .3), 300px); scroll-padding-top: calc(var(--office-cap) + 24px); }
     body.office { --gutter: 24px; }
     body.office header.bar { position: static; }
     body.office .app, body.office .more-grid { grid-template-columns: minmax(0, 1fr); }
     body.office .app > .staff, body.office .app > .customer { grid-column: 1; }
+    body.office .app[data-side="staff"] > .customer, body.office .app[data-side="resident"] > .staff { display: none; }
+    body.office .side-tabs { order: 45; display: grid; grid-template-columns: 1fr 1fr; }
+    body.office .side-tabs button { min-height: 60px; border: 0; border-radius: 0; font-size: 18px; font-weight: 600; background: #e9f4ef; color: var(--ink-2); }
+    body.office .side-tabs button + button { background: #fff6d6; }
+    body.office .side-tabs button[aria-pressed="false"] { background: white; text-decoration: underline; text-underline-offset: 4px; }
+    body.office .app > :is(.staff, .customer) h2 { display: none; }
+    body.office .card-h :is(#listenBtn, #phoneShortcut) { flex: 1; }
     body.office #display, body.office .caption-tools { position: sticky; top: 0; z-index: 4; }
     body.office .caption-tools { z-index: 5; }
     body.office #display { padding-block: 16px; }
@@ -513,8 +525,9 @@
     body.office .sides span { font-size: 16px; }
     body.office .sides strong { font-size: clamp(25px, 7.6vw, 34px); margin: 6px 0 0; }
     body.office .sides p { display: none; }
-    body.office .app > :is(.staff, .customer) { padding-block: 26px 16px; }
-    body.office .app > :is(.staff, .customer) h2 { font-size: 22px; }
+    body.office .app > :is(.staff, .customer) { padding-block: 12px; }
+    body.office .side-tabs button { min-height: 52px; }
+    body.office #display.new-caption { outline-width: 3px; outline-offset: -6px; }
     body.office .card-h { margin-bottom: 12px; }
     body.office .phrases button { padding-inline: 13px; font-size: 16px; }
     body.office :is(.staff, .customer) .stack { gap: 12px; }
@@ -681,7 +694,7 @@
       <div id="tryBar" class="office-only" hidden>
         <div class="sides">
           <div><span>Staff</span><strong>Talk, tap or type</strong><p>Your words show here, large enough to read across the window.</p></div>
-          <div><span>Deaf resident</span><strong>Read it, then answer</strong><p>Share this screen, or the resident uses their own phone.</p></div>
+          <div><span>Deaf resident</span><strong>Read, then answer</strong><p>Share this screen, or the resident uses their own phone.</p></div>
         </div>
       </div>
       <div id="zh"></div>
@@ -705,6 +718,9 @@
     </div>
   </div>
 
+  <div class="side-tabs office-only" role="group" aria-label="Whose turn to answer" hidden>
+    <button data-side="staff" aria-pressed="true">Staff</button><button data-side="resident" aria-pressed="false">Resident</button>
+  </div>
   <section class="card staff" aria-labelledby="staffTitle">
     <div class="card-h"><h2 id="staffTitle"><span class="dot owner"></span>Staff</h2></div>
     <div class="stack">
@@ -2724,6 +2740,7 @@ import { mountTryIt } from "./src/ui/try-it.js";
   }
   renderLayout();
   if (office) {
+    window.CounterPlaces.pickSide(document);
     $("phoneShortcut").addEventListener("click", () => window.CounterPlaces.openPhone(document, window));
   }
   let refit = null;   // a turned tablet or resized window: fit the big caption again
