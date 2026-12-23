@@ -1063,7 +1063,7 @@
   function setLang(l) {
     lang = l;
     Object.keys(LANG_BTNS).forEach(function (k) { LANG_BTNS[k].setAttribute("aria-pressed", k === l ? "true" : "false"); });
-    if (lastKind) who.textContent = LABELS[lastKind][l];
+    if (lastKind) { who.textContent = LABELS[lastKind][l]; tagLabel(); }
     updateZh(message.textContent);
   }
   Object.keys(LANG_BTNS).forEach(function (k) { LANG_BTNS[k].addEventListener("click", function () { setLang(k); }); });
@@ -1081,6 +1081,7 @@
     if (!growing && !same) keepLastFinal();
     if (!same) lastFinal = { text: text, kind: lastKind, kept: false };
     who.textContent = LABELS[lastKind][lang];
+    tagLabel();
     who.className = from;
     display.classList.remove("building");
     clearedNote.hidden = true;
@@ -1121,7 +1122,7 @@
     if (!text) {
       // The sentence was undone or cleared before it finished: back to an empty caption.
       if (lastKind !== "signing") return;
-      who.textContent = "Ready"; who.className = ""; lastKind = null;
+      who.textContent = "Ready"; who.removeAttribute("lang"); who.className = ""; lastKind = null;
       display.classList.remove("building");
       message.textContent = ""; interim.textContent = ""; zhEl.textContent = "";
       message.removeAttribute("lang");
@@ -1131,6 +1132,7 @@
     armAutoClear();   // a customer part-way through a sentence is not "quiet"
     lastKind = "signing";
     who.textContent = LABELS.signing[lang];
+    tagLabel();
     who.className = "customer";
     display.classList.add("building");
     message.textContent = text;
@@ -1163,11 +1165,21 @@
     if (CJK.test(text)) el.lang = "zh-Hans"; else el.removeAttribute("lang");
   }
 
+  // The speaker label is in the caption language ("El personal dice:"), so it is marked that way.
+  function tagLabel() {
+    if (HTML_LANG[lang]) who.lang = HTML_LANG[lang]; else who.removeAttribute("lang");
+  }
+
   // Adds a finished caption to the screen readers' log, keeping only the last few.
-  // The label ("Staff says:") keeps the page's voice; only the caption text gets langTag.
+  // The label is marked with the caption language; the caption text gets langTag, its own language.
   function announce(label, text, langTag) {
     var p = document.createElement("p");
-    if (label) p.appendChild(document.createTextNode(label + " "));
+    if (label) {
+      var name = document.createElement("span");
+      name.textContent = label + " ";
+      if (HTML_LANG[lang]) name.lang = HTML_LANG[lang];
+      p.appendChild(name);
+    }
     var span = document.createElement("span");
     span.textContent = text;
     if (langTag) span.lang = langTag;
@@ -1187,7 +1199,10 @@
     b.className = from;
     b.textContent = from === "owner" ? "Staff" : from === "note" ? "Note" : say("Customer");
     body.appendChild(b);
-    body.appendChild(document.createTextNode(text));
+    var words = document.createElement("span");
+    words.textContent = text;
+    tagLang(words, text);
+    body.appendChild(words);
     li.appendChild(t); li.appendChild(body);
     history.insertBefore(li, history.firstChild);
     updateCount();
@@ -1261,7 +1276,7 @@
   function clearScreen() {
     clearedNote.hidden = true;
     clearTimeout(cueTimer); display.classList.remove("new-caption");
-    who.textContent = "Ready"; who.className = ""; lastKind = null;
+    who.textContent = "Ready"; who.removeAttribute("lang"); who.className = ""; lastKind = null;
     display.classList.remove("building");
     message.textContent = ""; interim.textContent = ""; zhEl.textContent = "";
     message.removeAttribute("lang");

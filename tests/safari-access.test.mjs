@@ -184,3 +184,34 @@ test("counter: losing the finder service keeps a live chat, but still ends a lin
   const w = boot(); w.els.phoneBtn = w.els.phoneBtn || new El(); w.els.phoneBtn.click(); await tick(); w.peers[0].emit("open");
   w.peers[0].emit("error", { type: "network" }); assert.ok(w.peers[0].destroyed);
 });
+
+// ---------- language marks (WCAG 3.1.2) ----------
+test("Chinese texts on the phone page and in the conversation list are marked as Chinese", async () => {
+  const p = await phone(); p.conn.emit("data", { t: "msg", from: "owner", text: "请坐" }); p.type("谢谢"); p.type("Thanks");
+  const find = (e, t) => e.children.flatMap((c) => (c.own === t && c.lang ? [c.lang] : find(c, t)));
+  assert.deepEqual([find(p.els.pMsgs, "请坐"), find(p.els.pMsgs, "谢谢"), find(p.els.pMsgs, "Thanks")], [["zh-Hans"], ["zh-Hans"], []]);
+  assert.match(between("function addHistory(text, from) {", "\n  }\n"), /tagLang\(words, text\);/);
+});
+
+test("the speaker label is marked with its own language, on screen and in what screen readers hear", () => {
+  const block = between("function tagLabel() {", "\n  }\n") + "\n  }\n" + between("function announce(label, text, langTag) {", "\n  }\n") + "\n  }\n";
+  const run = (lang) => {
+    const who = { removeAttribute() { this.lang = undefined; } }, srLog = new El();
+    vm.runInNewContext(block + `tagLabel(); announce("El personal dice:", "Yes", "");`, { who, srLog, lang, HTML_LANG: { es: "es", zh: "zh-Hans" }, document: { createElement: (t) => new El(t), createTextNode: (t) => Object.assign(new El(), { own: t }) } });
+    const [label, text] = srLog.children[0].children; return [who.lang, label.lang, text.lang, srLog.textContent];
+  };
+  assert.deepEqual(run("es"), ["es", "es", undefined, "El personal dice: Yes"]);
+  assert.deepEqual(run("zh").slice(0, 2), ["zh-Hans", "zh-Hans"]);
+  assert.deepEqual(run("en").slice(0, 2), [undefined, undefined]);
+  for (const fn of ["function show(text, from, label, newWord, viaPhone, grows) {", "function showSigning(text) {", "function setLang(l) {"]) assert.match(between(fn, "\n  }\n"), /tagLabel\(\);/, fn);
+  assert.match(between("function clearScreen() {", "\n  }\n"), /who\.removeAttribute\("lang"\);/);
+});
+
+test("the demo marks its translated lines, and half-said speech is not read out word by word", async () => {
+  const src = await readFile(new URL("../src/ui/try-it.js", import.meta.url), "utf8");
+  assert.equal(typeof mountTryIt, "function");
+  assert.match(src, /other\.lang = /); assert.match(src, /who\.lang = /);
+  const speak = src.slice(src.indexOf("function speakWords"), src.indexOf("function advance"));
+  assert.match(speak, /caption\.setAttribute\("aria-live", "off"\)/);
+  assert.match(src.slice(src.indexOf("function render("), src.indexOf("function speakWords")), /caption\.setAttribute\("aria-live", "polite"\)/);
+});

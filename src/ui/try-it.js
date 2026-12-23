@@ -27,6 +27,7 @@ export function stateAfter(done) {
 }
 
 const WORD_MS = 220;
+const HTML_LANG = { zh: "zh-Hans", es: "es" };   // so screen readers use the right voice
 
 export function mountTryIt(doc, talk) {
   const opener = doc.getElementById("tryBtn");
@@ -99,18 +100,20 @@ export function mountTryIt(doc, talk) {
 
   function showCaption(from, text) {
     who.textContent = from ? nameOf(from) : "Ready";
+    who.lang = (from && talk?.labels?.[from]?.[lang()] && HTML_LANG[lang()]) || "en";
     who.className = "try-who " + (from || "");
     msg.textContent = text || "Captions show here, big.";
     other.textContent = "";
     const want = lang(), mine = run;
     if (!from || want === "en" || !talk?.translate) return;
     talk.translate(text, want).then((t) => {
-      if (mine === run && msg.textContent === text) other.textContent = t;
+      if (mine === run && msg.textContent === text) { other.lang = HTML_LANG[want] || "en"; other.textContent = t; }
     });
   }
 
   function render(focus) {
     run++;
+    caption.setAttribute("aria-live", "polite");
     const s = stateAfter(done);
     showCaption(s.screen?.from, s.screen?.text);
     list.textContent = "";
@@ -160,6 +163,8 @@ export function mountTryIt(doc, talk) {
     if (still) { then(); return; }
     let i = 0;
     const mine = ++run;
+    caption.setAttribute("aria-live", "off");   // half-said lines change every moment; the finished one is read
+    who.lang = "en";
     who.textContent = "Staff is talking…";
     who.className = "try-who owner";
     other.textContent = "";
