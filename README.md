@@ -8,6 +8,18 @@ Set a tablet on the counter. Staff speak and their words appear as large caption
 
 > **Status: early version.** Captions from speech, typed messages, tapped phrases and texting from the customer's own phone work today. The camera reads fingerspelled letters and 39 common counter words (hello, thank you, water, where, and so on), shown as captions. This part is experimental and has not been tested with Deaf signers. On our own small photo test the letter reader was right 72.7% of the time ([details below](#measured)). It still misses and misreads signs, so the customer can always tap or type instead.
 
+## Town office and school front office (added Dec 22, 2026)
+Add `?place=office` to the link. It is the same app set up for a town clerk's window or a school front office. The shop version stays the default.
+
+- **Office phrases** on both sides ("Please fill out this form", "Do you have photo ID?", "Please go to Window 2", "I need a sign language interpreter"), and "Resident" in place of "Customer".
+- **Leads with captions, typing and texting** from the resident's own phone. Sign reading is behind the "Sign reading (experimental)" button, and "Show camera view" brings up all the camera tools.
+- **Nothing to scroll back and forth:** the big caption stays on screen with the staff phrases, and long captions shrink to fit.
+- **Its own look:** a light page with one large navy caption panel, blue for staff and teal for the resident. It stays light even when the device is set to dark. Codex, an AI from OpenAI, designed it. The shop page keeps its look.
+- **Try a 30-second demo:** one person plays both sides of a short talk with made-up people. Nothing is sent or saved.
+- **Screenshots:** [docs/town-office/](docs/town-office/).
+
+It is a prototype. No Deaf person has tested it. It does not replace an interpreter. Nobody has checked the Spanish or Chinese wording. Claude, an AI, wrote most of the code.
+
 <p align="center"><img src="demo.gif" width="720" alt="Countersign demo in the Captions-first layout: staff tap a price phrase and type the amount, the customer types a reply, and each line appears as a large caption with the earlier lines above it"></p>
 
 <p align="center"><img src="screenshot.png" width="720" alt="Captions-first layout on a laptop-size screen: two earlier lines above the large current caption, Staff says: Total is $3.50. Card or cash?"> <img src="screenshot-phone.png" width="240" alt="The same conversation at phone width"></p>
@@ -157,7 +169,7 @@ Then open `http://127.0.0.1:8812`. Double-clicking `index.html` no longer loads 
 **At the counter:** the app starts with the front camera. Tap "Use back camera" if the screen should face staff while the back camera faces the customer.
 
 ## Tested so far
-- 364 automatic checks of the sign logic, double letters, caption builder, sentence builder, scoring, back end, accessibility (contrast, screen readers, focus) and the offline copy (`node --test 'tests/*.test.mjs'`).
+- 398 automatic checks of the sign logic, double letters, caption builder, sentence builder, scoring, back end, accessibility (contrast, screen readers, focus), the offline copy and the town office screen (`node --test 'tests/*.test.mjs'`).
 - The letter readers on 712 real photos (see [Measured](#measured)).
 - The page in a desktop browser at tablet and phone width, using photo and video files in place of a live camera. A photo went all the way to a caption. A short test video was tracked, but that clip was too short to produce a caption in our check.
 - Phone texting between two browser windows over the real PeerJS service (earlier version).
@@ -177,7 +189,7 @@ Then open `http://127.0.0.1:8812`. Double-clicking `index.html` no longer loads 
 5. Full-sentence ASL translation is not on the plan. Researchers have not solved it yet. Signs blend together, and grammar is carried by the face and body as well as the hands.
 
 ## How it was made
-Built by Jayden Ling with AI help: Claude (Anthropic) wrote most of the code, the tests, the measurement and this README, and Codex (OpenAI) reviewed an earlier version. Plain HTML and JavaScript, no accounts, no API keys, no build step. Phone link: [PeerJS](https://peerjs.com) (MIT) and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Hand tracking: [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) (Apache 2.0). Whole words: our own reader trained on [PopSign ASL v2.1](https://signdata.cc.gatech.edu/) (Georgia Tech, CC BY 4.0) run with [ONNX Runtime Web](https://onnxruntime.ai) (MIT), and the first-place Google ISLR contest reader as posted on Hugging Face (`sign/kaggle-asl-signs-1st-place`, labeled MIT) run with [LiteRT.js](https://www.npmjs.com/package/@litertjs/core) (Apache 2.0). Test photos: "American Sign Language Letters" by David Lee, via the Roboflow 100 copy `sign-language-sokdr` (CC BY 4.0).
+Built by Jayden Ling with AI help: Claude (Anthropic) wrote most of the code, the tests, the measurement and this README, and Codex (OpenAI) reviewed an earlier version and designed the look of the town office page. Plain HTML and JavaScript, no accounts, no API keys, no build step. Phone link: [PeerJS](https://peerjs.com) (MIT) and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Hand tracking: [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) (Apache 2.0). Whole words: our own reader trained on [PopSign ASL v2.1](https://signdata.cc.gatech.edu/) (Georgia Tech, CC BY 4.0) run with [ONNX Runtime Web](https://onnxruntime.ai) (MIT), and the first-place Google ISLR contest reader as posted on Hugging Face (`sign/kaggle-asl-signs-1st-place`, labeled MIT) run with [LiteRT.js](https://www.npmjs.com/package/@litertjs/core) (Apache 2.0). Test photos: "American Sign Language Letters" by David Lee, via the Roboflow 100 copy `sign-language-sokdr` (CC BY 4.0).
 
 ## License
 [MIT](LICENSE) for the code. The test photos are not in this repo; they are CC BY 4.0 (credit above).

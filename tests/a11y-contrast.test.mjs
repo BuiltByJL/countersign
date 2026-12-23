@@ -40,6 +40,26 @@ export function ratio(fg, bg, theme) {
 const cssRule = (sel) => { const i = page.indexOf(sel + " {"); assert.ok(i >= 0, sel); return page.slice(i, page.indexOf("}", i)); };
 const prop = (rule, name) => rule.match(new RegExp(`(?:^|[;{\\s])${name}:\\s*([^;]+);`))?.[1].trim();
 
+test("office captions, speaker labels, quick replies and phone bubbles have 4.5:1 contrast", () => {
+  const office = vars(cssRule("body.office"));
+  const display = { ...office, ...vars(cssRule("body.office #display")) };
+  const check = (fg, bg, theme) => {
+    const r = ratio(fg, bg, theme);
+    assert.ok(r >= 4.5, `${fg} on ${bg}: ${r.toFixed(2)}`);
+  };
+  for (const fg of ["ink", "ink-2", "ink-3", "danger"]) {
+    for (const bg of ["card", "bg", "raised"]) check(office[fg], office[bg], office);
+    check(display[fg], office["board"], display);
+  }
+  for (const [role, selector] of [["owner", "body.office .try-office"], ["customer", "body.office #phoneApp"]]) {
+    const colors = vars(cssRule(selector));
+    check("#fff", office[role], office);
+    check(display[role], office["board"], display);
+    check(office[role], colors["wash"], office);
+    check(office["ink"], colors["hover"], office);
+  }
+});
+
 for (const [name, theme] of [["light", light], ["dark", dark]]) {
   test(`${name}: the red Stop button's text is readable (4.5:1)`, () => {
     const r = cssRule("#listenBtn.on, #camBtn.on");

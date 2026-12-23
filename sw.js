@@ -9,14 +9,14 @@
 // a fresh page arrives (at most once a minute) and every listed file downloads with it; if any fails, the old set stays. Only the app page (any "?layout=") and the files listed
 // below are handled; everything else (other sites and pages, saving data, the back end, the big model,
 // the test harness under /eval/) goes straight to the network.
-var CACHE = "countersign-v5";   // change the number when the saved-file rules change; old copies are deleted
+var CACHE = "countersign-v6";   // change the number when the saved-file rules change; old copies are deleted
 var SLOW_MS = 4000;
 var scope = self.registration.scope;
 var PAGE = new URL("index.html", scope).href;
 // Saved at install, so a first visit is enough. tests/offline-sw.test.mjs fails if a module is missing.
 // Left out on purpose: the word models in models/ (4 and 11 MB; the camera also needs outside files to run).
 var SAVE_FIRST = ["./", "index.html", "models/letters-knn.json",
-  "src/camera/framing-hint.js", "src/camera/sources.js", "src/ui/captions-first.js",
+  "src/camera/framing-hint.js", "src/camera/sources.js", "src/ui/captions-first.js", "src/ui/places.js", "src/ui/try-it.js",
   "src/signs/caption-builder.js", "src/signs/counter-signs.js", "src/signs/double-letter.js", "src/signs/hand-shape.js",
   "src/signs/knn.js", "src/signs/motion.js", "src/signs/pipeline.js", "src/signs/recognizer.js",
   "src/signs/rules.js", "src/signs/sentence.js", "src/signs/sign-log.js",
