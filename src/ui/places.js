@@ -22,6 +22,9 @@
       "Yes", "No", "One moment, please", "Please fill out this form", "Do you have photo ID?",
       "Please sign here", "Please go to Window 2", "The fee is $", "Please come back on…", "Thank you"
     ],
+    // Always on screen. The rest are one tap away, under "More phrases".
+    firstPhrases: ["Yes", "No", "One moment, please", "Please fill out this form", "Do you have photo ID?", "Please sign here",
+      "I need a form", "Where do I go for…", "What do I need to bring?", "I need a sign language interpreter"],
     // Keys: lower case, without a final "." or "!".
     dict: {
       zh: {
@@ -130,6 +133,9 @@
       });
     var button = doc.querySelector("#layoutBtn");
     if (button) button.textContent = "Show camera view";
+    // It belongs with sign reading, not with the caption's own tools.
+    var signs = doc.querySelector("#signToggle");
+    if (button && signs && signs.after) signs.after(button);
   }
 
   // Keep the tab order in step with the visual order every time the phone card moves.
@@ -144,6 +150,26 @@
     button.setAttribute("title", simple ? "Show experimental sign reading and camera tools" : "Hide camera tools and bring back larger captions and the phone link");
     button.setAttribute("aria-controls", "camBox prefCard");
     button.removeAttribute("aria-pressed");
+  }
+
+  // A first conversation needs a few phrases, not all of them.
+  function foldPhrases(doc) {
+    ["ownerPhrases", "customerPhrases"].forEach(function (id) {
+      var list = doc.getElementById(id), button = doc.createElement("button");
+      Array.prototype.forEach.call(list.children, function (b) {
+        if (OFFICE.firstPhrases.indexOf(b.textContent) < 0) b.classList.add("extra");
+      });
+      button.className = "unfold";
+      button.setAttribute("aria-controls", id);
+      function set(open) {
+        list.classList.toggle("open", open);
+        button.setAttribute("aria-expanded", String(open));
+        button.textContent = open ? "Fewer phrases" : "More phrases";
+      }
+      button.addEventListener("click", function () { set(!list.classList.contains("open")); });
+      set(false);
+      list.appendChild(button);
+    });
   }
 
   // The camera stays off until the person explicitly starts it.
@@ -266,6 +292,6 @@
   }
 
   root.CounterPlaces = { readPlace: readPlace, OFFICE: OFFICE, officeWords: officeWords, applyOfficePage: applyOfficePage,
-    arrangeLayout: arrangeLayout, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
+    arrangeLayout: arrangeLayout, foldPhrases: foldPhrases, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
     watchCaption: watchCaption, hintFor: hintFor, fillHint: fillHint };
 })(typeof globalThis !== "undefined" ? globalThis : this);

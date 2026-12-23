@@ -158,8 +158,6 @@
   #zhNote { margin: 0; font-size: 16px; line-height: 1.4; outline: none; }
   #zhGet { display: inline-block; max-width: 100%; white-space: normal; }
   #display.flipped ~ #zhHelp { transform: rotate(180deg); }   /* turns with the caption */
-  body.office #zhHelp { order: 25; margin: 0; }
-  body.office #zhNote:focus-visible { outline: none; box-shadow: none; }   /* plain text, not a control */
   #interim { font-size: calc(var(--msg-size) * 0.45); color: var(--ink-3); margin-top: 12px; overflow-wrap: anywhere; }
   #interim:empty { display: none; }
   /* Captions first only: the two captions before the newest stay on screen, and a stopped note. */
@@ -325,262 +323,209 @@
   @media (prefers-reduced-motion: reduce) { *::before, *::after { transition: none !important; } }
 
   /* ---------- town office layout (?place=office). The shop never matches these. ----------
-     The dark panel is the shared reading surface. Its height stays fixed as people take turns. */
+     One idea: the screen is the counter. Staff have the left side (sign green), the resident has the
+     right (sign yellow). The big panel takes the color of whoever spoke and points at their side.
+     The name above the words says it too, so color is never the only sign. */
   html:has(body.office) {
-    --office-cap: clamp(192px, 27vh, 314px);
-    scroll-padding-top: calc(var(--office-top, 76px) + var(--office-cap) + 12px);
+    --office-cap: clamp(232px, 45vh, 520px);
+    scroll-padding-top: calc(var(--office-top, 60px) + 12px);
   }
   body.office {
-    --bg: #f2f5f9; --card: #fff; --raised: #e7edf5;
-    --ink: #142540; --ink-2: #384d69; --ink-3: #50617a;
-    --line: #d8e1ec; --line-strong: #bfccdc; --field-line: #798ba2;
-    --accent: #214fb0; --accent-ink: white; --accent-soft: #e4eeff;
-    --owner: #234fae; --customer: #006b60;
-    --danger: #af2738; --danger-fill: #b82638;
-    --board: #11294b; --sky: #a9cbff; --mint: #7ce5cf;
-    --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, monospace;
-    --shadow: 0 2px 4px #13294808;
+    --bg: #f4f6f5; --card: #fff; --raised: #e9eeeb;
+    --ink: #17211d; --ink-2: #3d4a44; --ink-3: #51605a;
+    --line: #d9e0dc; --line-strong: #aebbb4; --field-line: #73827b;
+    --accent: #00694b; --accent-ink: white; --accent-soft: #e3f1eb;
+    --owner: #00694b; --customer: #5c4700;
+    --danger: #a3242f; --danger-fill: #b3262f;
+    --board: #17211d; --sky: #a5e3c9; --mint: #ffd23f;
+    --shadow: none;
     --gutter: clamp(20px, 3vw, 48px);
-    font-family: var(--sans);
+    background: var(--card);
     color-scheme: light;
   }
-  body.office button { min-width: var(--tap); font-weight: 550; line-height: 1.3; }
+  body.office button { min-width: var(--tap); font-weight: 500; line-height: 1.3; }
   body.office button:disabled { opacity: 1; background: var(--raised); color: var(--ink-3); border-color: var(--line); }
   body.office :focus-visible { outline: 3px solid #154ab9; outline-offset: 2px; box-shadow: 0 0 0 2px white; }
-  body.office .seg { padding: 3px; gap: 2px; border: 0; border-radius: 12px; background: #eef2f7; }
-  body.office .seg button { border-radius: 9px; font-size: 14px; }
-  body.office .seg button[aria-pressed="true"] { background: var(--board); color: white; box-shadow: var(--shadow); }
-  body.office header.bar {
-    padding: 14px max(var(--gutter), calc((100% - 1344px) / 2)); gap: 20px;
-    background: white; border-color: var(--line);
-  }
+  body.office .seg { padding: 0; gap: 0; border: 0; border-radius: 0; background: transparent; }
+  body.office .seg button { border-radius: 0; padding: 0 10px; font-size: 15px; color: var(--ink-2); }
+  body.office .seg button[aria-pressed="true"] { background: transparent; color: var(--ink); font-weight: 600; box-shadow: inset 0 -3px 0 var(--ink); }
+
+  body.office header.bar { min-height: 60px; padding: 8px var(--gutter); gap: 20px; background: white; border: 0; }
   body.office .demo-link { display: contents; }
-  body.office .mark { width: 42px; height: 42px; }
+  body.office .mark { width: 34px; height: 34px; }
   body.office .mark rect { fill: var(--board); }
+  body.office .mark path:nth-child(2) { fill: var(--sky); }
   body.office .mark path:nth-child(3) { fill: var(--mint); }
-  body.office h1, body.office .p-bar strong { font-weight: 720; letter-spacing: -.04em; font-size: 21px; }
-  body.office .prototype {
-    margin: 0 auto 0 -6px; padding: 3px 7px;
-    color: var(--ink-2); background: #edf2f8; border-radius: 5px;
-    font-size: 12px; font-weight: 600; letter-spacing: .015em;
-  }
-  body.office .tagline { margin-top: 2px; }
-  body.office #tryBtn {
-    color: var(--owner); background: white; border-color: #b5c9ed; font-size: 14px; gap: 10px;
-  }
-  body.office #tryBtn::before {
-    content: ""; border-left: 10px solid; border-top: 6px solid transparent; border-bottom: 6px solid transparent;
-  }
-  body.office #tryBtn:hover { background: var(--accent-soft); filter: none; }
-  body.office .app, body.office footer.foot { max-width: 1440px; padding-inline: var(--gutter); }
+  body.office h1, body.office .p-bar strong { font-weight: 600; letter-spacing: -.02em; font-size: 20px; }
+  body.office .prototype { margin: 0 auto 0 -8px; color: var(--ink-2); font-size: 15px; }
+  body.office .tagline { display: none; }
+  body.office #tryBtn { background: var(--ink); border-color: var(--ink); color: white; font-size: 15px; }
+  body.office #tryBtn:hover { background: #2c3a34; filter: none; }
+
   body.office .app {
+    max-width: none; padding: 0; gap: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: none; grid-template-rows: none;
-    gap: 10px 20px; padding-block: 20px 24px;
+    --say: var(--board); --on-say: white;
   }
+  body.office .app:has(#who.owner) { --say: var(--owner); --on-say: white; }
+  body.office .app:has(#who.customer) { --say: var(--mint); --on-say: var(--ink); }
   body.office .stage { display: contents; }
   body.office .app > *, body.office .stage > * { grid-area: auto; grid-column: 1 / -1; min-width: 0; }
-  body.office #clearedNote { order: 30; margin: 0; }
-  body.office .caption-tools { order: 40; margin: 0; align-items: center; justify-content: flex-start; }
-  body.office .caption-tools button { font-size: 14px; padding-inline: 12px; }
-  body.office .caption-tools .i { stroke-width: 2; }
-  body.office #layoutBtn { margin-left: auto; }
-  body.office #clearBtn { color: var(--danger); }
+  body.office #zhHelp { order: 25; margin: 0; padding: 26px var(--gutter) 14px; }
+  body.office #zhNote:focus-visible { outline: none; box-shadow: none; }   /* plain text, not a control */
+  body.office #clearedNote { order: 30; margin: 0; padding: 12px var(--gutter); font-size: 16px; }
   body.office .app > .staff { order: 50; grid-column: 1; }
   body.office .app > .customer { order: 60; grid-column: 2; }
-  body.office #prefCard { order: 70; margin: 8px 0; }
-  body.office .app > #phoneCard { grid-area: auto; grid-column: 1 / -1; order: 80; }
-  body.office .app > .more { order: 90; margin-top: 6px; }
+  body.office #prefCard { order: 70; margin: 0; padding: 32px var(--gutter) 0; }
+  body.office .app > #phoneCard { grid-area: auto; grid-column: 1 / -1; order: 80; margin: 32px var(--gutter) 0; }
+  body.office .app > .more { order: 90; margin: 32px var(--gutter); }
 
-  /* Empty instructions give the entire panel to the first caption, including interim speech. */
+  /* The words between two people. */
   body.office #display {
-    order: 20;
-    --ink: #fff; --ink-2: #d1e1f6; --ink-3: #c4d6ed; --owner: var(--sky); --customer: var(--mint); --danger: #ffb1b9;
-    position: sticky; top: var(--office-top, 76px); z-index: 4;
-    height: var(--office-cap); min-height: 0; padding: 16px clamp(24px, 3vw, 52px);
-    background: var(--board); color: white; border: 0; border-radius: 18px;
-    justify-content: safe center; overflow: auto; box-shadow: 0 0 0 6px var(--bg), 0 4px 12px #1229470a;
+    --ink: #fff; --ink-2: #d5e4dd; --ink-3: #c2d3cb; --owner: var(--sky); --customer: var(--mint); --danger: #ffb8bd;
+    grid-row: 1; height: var(--office-cap); min-height: 0; padding: 28px var(--gutter);
+    background: var(--say); color: var(--on-say); border: 0; border-radius: 0; box-shadow: none;
+    justify-content: safe center; overflow: auto; transition: background-color 160ms var(--ease);
   }
-  body.office #display::before { background: transparent; }
-  body.office #display.new-caption::before { opacity: 0; }   /* the full edge is showing: no second bar inside it */
+  body.office #display:has(#who.owner) { --ink-2: #dff2ea; --owner: #fff; }
+  body.office #display:has(#who.customer) { --ink: #17211d; --ink-2: #3a3208; --ink-3: #4d430f; --customer: #17211d; --danger: #8c1722; }
+  body.office #display::before { display: none; }
   body.office #display > * { flex-shrink: 0; }
-  body.office #display:focus-visible { outline-color: var(--owner); outline-offset: -4px; }
-  body.office #display.new-caption { outline-color: var(--sky); }
-  body.office #display.new-caption:has(.customer) { outline-color: var(--mint); }
-  body.office #who { font-weight: 650; margin-bottom: 6px; }
-  body.office #message { font-weight: 580; letter-spacing: -.012em; font-size: calc(var(--msg-size) * var(--fit, 1)); }
+  body.office #display:focus-visible { outline-color: white; outline-offset: -5px; }
+  body.office #display.new-caption { outline: 6px solid var(--ink); outline-offset: -6px; }
+  body.office #who { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  body.office #message { font-weight: 600; line-height: 1.04; font-size: calc(var(--msg-size) * var(--fit, 1)); }
   body.office #message:empty::before { content: none; }
-  body.office #zh, body.office #display #interim { font-size: max(16px, calc(var(--msg-size) * .6 * var(--fit, 1))); line-height: 1.2; margin-top: 8px; overflow-wrap: anywhere; }
+  body.office #zh, body.office #display #interim { font-size: max(16px, calc(var(--msg-size) * .6 * var(--fit, 1))); line-height: 1.2; margin-top: 12px; overflow-wrap: anywhere; }
   body.office #display #earlier { font-size: max(14px, calc(var(--msg-size) * .36 * var(--fit, 1))); margin-bottom: 8px; }
+  body.office #display #earlier p { border-color: currentColor; }
   body.office #display.fit-noearlier #earlier { display: none; }
   body.office #display #capStopped { font-size: 16px; margin-top: 6px; }
-  body.office #tryBar, body.office #display:has(#message:empty) #who { display: none; }
-  body.office #display:has(#message:empty):has(#interim:empty) #tryBar { display: block; }
-  body.office .ready-line { display: flex; align-items: center; gap: 14px; font-size: 15px; font-weight: 550; color: var(--ink-2); }
-  body.office .ready-line span { display: flex; align-items: center; gap: 9px; color: var(--mint); }
-  body.office .ready-line span::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
-  body.office .ready-line span::after { content: ""; background: #647c9d; height: 15px; width: 1px; margin-left: 5px; }
-  body.office #tryBar strong { display: block; font-size: clamp(30px, 3.8vw, 60px); font-weight: 620; line-height: 1.12; letter-spacing: -.022em; margin: 12px 0; text-wrap: balance; }
-  body.office #tryBar p { margin: 0; font-size: clamp(16px, 1.45vw, 21px); color: var(--ink-2); }
-  /* The two speech bubbles echo the existing mark. They never share space with a message. */
-  body.office .conversation {
-    position: absolute; right: 4%; top: 50%; transform: translateY(-50%); width: 12em; height: 8em;
-    font-size: min(1.4vw, 2.32vh, 25px); pointer-events: none;
+
+  /* The panel's tools lie over it, and its pointer sticks out below. Nothing to adjust until there are words. */
+  body.office .caption-tools {
+    grid-row: 1; z-index: 5; position: relative; height: var(--office-cap); margin: 0; padding: 12px calc(var(--gutter) - 12px);
+    display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-end; gap: 0; pointer-events: none; color: var(--on-say);
   }
-  body.office .conversation i { position: absolute; width: 7.8em; height: 4.55em; border-radius: 1.48em; background: var(--sky); color: var(--board); }
-  body.office .conversation i::before { content: ""; position: absolute; width: 1.6em; height: 1.45em; left: 1.3em; bottom: -1em; background: inherit; clip-path: polygon(0 0, 100% 0, 0 100%); }
-  body.office .conversation i::after { content: ""; position: absolute; left: 1.35em; top: 1.47em; height: .38em; width: 5em; border-radius: 1em; background: currentColor; box-shadow: -1px 1.12em currentColor; }
-  body.office .conversation i + i { right: 0; bottom: .48em; background: var(--mint); box-shadow: 0 0 0 .34em var(--board); transform: scaleX(-1); }
-  body.office .conversation i + i::after { width: .76em; height: .76em; top: 1.9em; left: 3.52em; box-shadow: -1.52em 0 currentColor, 1.52em 0 currentColor; }
+  body.office .caption-tools button { pointer-events: auto; color: inherit; font-size: 15px; padding-inline: 12px; }
+  body.office .caption-tools button:hover { background: rgb(0 0 0 / .16); color: inherit; }
+  body.office .caption-tools .i { stroke-width: 2; }
+  body.office .caption-tools::after {
+    content: ""; position: absolute; top: calc(100% - 1px); left: var(--gutter); width: 34px; height: 19px;
+    background: var(--say); clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+  body.office .app:has(#who.customer) .caption-tools::after { left: auto; right: var(--gutter); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  body.office .app:not(:has(#who.owner, #who.customer)) .caption-tools::after { display: none; }
+  body.office .stage:has(#message:empty):has(#interim:empty) .caption-tools { display: none; }
+
+  /* Before anyone speaks, the panel shows whose side is whose. */
+  body.office #tryBar, body.office #display:has(#message:empty) #who { display: none; }
+  body.office #display:has(#message:empty):has(#interim:empty) { overflow: visible; }
+  body.office #display:has(#message:empty):has(#interim:empty) #tryBar { display: block; position: absolute; inset: 0; }
+  body.office .sides { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
+  body.office .sides > div { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 20px var(--gutter); background: #00694b; color: #fff; }
+  body.office .sides > div + div { background: #ffd23f; color: #17211d; }
+  body.office .sides > div::after { content: ""; position: absolute; z-index: 1; top: calc(100% - 1px); left: var(--gutter); width: 34px; height: 19px; background: inherit; clip-path: polygon(0 0, 100% 0, 0 100%); }
+  body.office .sides > div + div::after { left: auto; right: var(--gutter); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  body.office .sides span { font-size: 20px; font-weight: 600; }
+  body.office .sides strong { font-size: clamp(34px, 5vw, 76px); font-weight: 600; line-height: 1.02; letter-spacing: -.03em; margin: 8px 0 14px; text-wrap: balance; }
+  body.office .sides p { margin: 0; max-width: 30em; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.4; }
 
   /* The same role colors label both sides of the window and both sides of the demo. */
   body.office .staff, body.office .try-office {
-    --role: var(--owner); --wash: #f1f6ff; --edge: #c8d9f3; --hover: #e0ebff;
+    --role: var(--owner); --wash: #e9f4ef; --edge: #8fb8a7; --hover: #d3e9df;
   }
   body.office .card.customer, body.office .try-phone, body.office #phoneApp {
-    --role: var(--customer); --wash: #edf9f6; --edge: #bcded8; --hover: #d6f1ec;
+    --role: var(--customer); --wash: #fff6d6; --edge: #bfa550; --hover: #ffeaa3;
   }
-  body.office .card { padding: 18px; }
-  body.office .card-h { margin-bottom: 14px; min-height: var(--tap); flex-wrap: wrap; gap: 8px; }
-  body.office .app > :is(.staff, .customer) { padding-top: 14px; }
-  body.office .app > :is(.staff, .customer) h2 {
-    gap: 10px; font-size: 21px; font-weight: 680; letter-spacing: -.025em; color: var(--ink);
-  }
-  body.office .dot:is(.owner, .customer) {
-    width: 19px; height: 15px; border-radius: 5px; position: relative; margin-top: -2px;
-  }
-  body.office .dot:is(.owner, .customer)::before { content: ""; position: absolute; left: 3px; bottom: -4px; width: 6px; height: 6px; background: inherit; clip-path: polygon(0 0, 100% 0, 0 100%); }
-  body.office .dot.customer { transform: scaleX(-1); }
-  body.office #listenBtn:not(.on), body.office #phoneShortcut, body.office #signToggle {
-    font-size: 14px; font-weight: 600; padding: 0 12px; border: 1px solid var(--edge); background: white; color: var(--role);
-  }
-  body.office .card-h #listenBtn { width: auto; min-height: var(--tap); font-size: 14px; }
-  body.office #listenBtn:not(.on):hover, body.office #phoneShortcut:hover, body.office #signToggle:hover { background: var(--wash); filter: none; }
-  body.office #listenBtn:disabled:not(.on) { color: var(--ink-3); background: var(--bg); border-color: var(--line); }
-  body.office :is(.staff, .customer) .stack { display: flex; flex-direction: column; gap: 14px; }
+  body.office .app > :is(.staff, .customer) { background: var(--wash); border: 0; border-radius: 0; padding: 32px var(--gutter) 24px; }
+  body.office .card-h { margin-bottom: 16px; min-height: 48px; flex-wrap: wrap; gap: 8px; }
+  body.office .app > :is(.staff, .customer) h2 { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+  body.office .app > :is(.staff, .customer) .dot { display: none; }
+  body.office :is(#listenBtn:not(.on), #phoneShortcut, .staff .row .primary) { background: var(--owner); border-color: var(--owner); color: white; }
+  body.office :is(#phoneShortcut, .customer .row .go, #phoneCard .row button, #pSend) { background: var(--ink); border-color: var(--ink); color: var(--mint); }
+  body.office .card-h :is(#listenBtn, #phoneShortcut) { width: auto; min-height: 48px; font-size: 16px; font-weight: 600; }
+  body.office :is(#listenBtn, #phoneShortcut, .row button):hover { filter: brightness(1.18); }
+  body.office #listenBtn:disabled:not(.on) { color: var(--ink-3); background: white; border-color: var(--line-strong); filter: none; }
+  body.office :is(.staff, .customer) .stack { display: flex; flex-direction: column; gap: 16px; }
   body.office :is(.staff, .customer) .stack > * { margin-top: 0; }
-  body.office .staff .seg { order: 1; align-self: flex-start; }
+  body.office .staff .seg { order: 1; align-self: flex-start; margin-left: -10px; }
   body.office .staff .seg button { flex: auto; }
-  body.office .staff .seg button[aria-pressed="true"] { background: white; color: var(--owner); box-shadow: inset 0 0 0 1px var(--owner); }
   body.office .card.customer { display: flex; flex-direction: column; }
   body.office .customer .card-h { order: -3; }
   body.office .customer .stack { order: -2; }
-  body.office .customer hr.split { order: -1; margin: 16px 0; }
-  body.office #signToggle { align-self: flex-start; width: auto; margin: 17px 0 3px; color: var(--ink-2); border-color: var(--line); }
+  body.office .customer hr.split { order: -1; margin: 8px 0; border: 0; }
+  body.office .customer :is(#signToggle, #layoutBtn) { align-self: flex-start; width: auto; min-height: var(--tap); margin: 0 0 0 -10px; padding: 0 10px; border-color: transparent; background: transparent; font-size: 15px; color: var(--ink-2); }
+  body.office .customer :is(#signToggle, #layoutBtn):hover { background: var(--hover); }
   body.office #signToggle::after, body.office #pMore::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
   body.office #signToggle[aria-expanded="true"]::after, body.office #pMore[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
-  body.office .fill-hint { margin: 0; color: var(--ink); font-weight: 550; }
-  body.office .phrases button {
-    flex: 1 0 auto; max-width: 100%; padding: 5px 12px; font-size: 15px; font-weight: 520;
-    background: var(--wash, white); border-color: var(--edge, var(--line-strong)); border-radius: 9px;
-  }
+  body.office .fill-hint { margin: 0; color: var(--ink); font-weight: 500; }
+  body.office .phrases button { flex: 0 1 auto; max-width: 100%; min-height: 48px; padding: 6px 16px; font-size: 17px; font-weight: 500; background: white; border-color: var(--edge, var(--line-strong)); }
   body.office .phrases button:hover { background: var(--hover, var(--raised)); border-color: var(--role, var(--accent)); }
   body.office .phrases button:active { background: var(--role, var(--accent)); color: white; }
-  body.office .row input { background: white; font-size: 16px; }
-  body.office .row button:is(.primary, .go) { background: var(--role, var(--accent)); border-color: var(--role, var(--accent)); }
-  body.office .row button:is(.primary, .go):hover { filter: brightness(.9); }
-  body.office #prefChoices button { font-size: 16px; min-height: 48px; }
-  body.office .more-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body.office .phrases:not(.open) > .extra { display: none; }
+  body.office .phrases button.unfold { background: transparent; border-color: transparent; padding-inline: 10px; font-size: 15px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; }
+  body.office .row input { background: white; height: 56px; padding: 0 16px; font-size: 18px; }
+  body.office .row button { min-height: 56px; font-weight: 600; }
+  body.office #prefChoices button { font-size: 16px; }
+  body.office .more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.office #alphabet a { display: flex; min-height: var(--tap); align-items: center; overflow-wrap: anywhere; }
   body.office .readout dd { overflow-wrap: anywhere; }
-  body.office #phoneCard { margin-top: 4px; }
-  body.office #phoneCard .row button { background: var(--customer); border-color: var(--customer); }
-  body.office #phoneState, body.office #pState { font: 600 14px/1.4 var(--sans); text-transform: capitalize; }
-  body.office #qrBox { grid-template-columns: minmax(0,1fr); }
+  body.office #phoneState, body.office #pState { font: 500 15px/1.4 var(--sans); text-transform: capitalize; }
+  body.office #qrBox { grid-template-columns: minmax(0, 1fr); }
   body.office #joinLink { margin: 4px 0; }
-  body.office footer.foot { padding-block: 0 28px; gap: 6px 28px; }
-  body.office footer.foot span { flex: 1 1 42%; }
+  body.office footer.foot { max-width: none; padding: 0 var(--gutter) 32px; gap: 6px 28px; color: var(--ink-2); font-size: 15px; }
 
-  /* At laptop widths both sets of replies fit in four rows. Keep natural wrapping at larger text sizes. */
-  @media (min-width: 72em) {
-    body.office :is(#ownerPhrases, #customerPhrases) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    body.office :is(#ownerPhrases, #customerPhrases) button { grid-column: span 6; padding-inline: 6px; }
-    body.office #ownerPhrases button:nth-child(-n+2) { grid-column: span 2; }
-    body.office #ownerPhrases button:nth-child(3) { grid-column: span 8; }
-    body.office #ownerPhrases button:nth-child(8), body.office #ownerPhrases button:nth-child(10) { grid-column: span 3; }
-    body.office #customerPhrases { grid-template-columns: repeat(24, minmax(0, 1fr)); }
-    body.office #customerPhrases button { grid-column: span 12; }
-    body.office #customerPhrases button:first-child { grid-column: span 4; }
-    body.office #customerPhrases button:nth-child(2), body.office #customerPhrases button:nth-child(3) { grid-column: span 3; }
-    body.office #customerPhrases button:nth-child(4) { grid-column: span 6; }
-    body.office #customerPhrases button:nth-child(5), body.office #customerPhrases button:nth-child(11) { grid-column: span 8; }
-    body.office #customerPhrases button:nth-child(10) { grid-column: span 16; }
-    body.office :is(#ownerSend, #customerSend) { min-width: 158px; }
-  }
   @media (min-width: 901px) and (max-height: 760px) {
-    html:has(body.office) { --office-cap: 178px; }
-    body.office header.bar { padding-block: 10px; }
-    body.office .app { row-gap: 6px; padding-top: 14px; }
-    body.office .app > :is(.staff, .customer) { padding-block: 10px; }
-    body.office #signToggle { margin-top: 13px; }
+    html:has(body.office) { --office-cap: 40vh; }
+    body.office .app > :is(.staff, .customer) { padding-top: 24px; }
     body.office .card-h { margin-bottom: 10px; }
-    body.office :is(.staff, .customer) .stack { gap: 10px; }
+    body.office :is(.staff, .customer) .stack { gap: 12px; }
   }
-  @media (max-width: 1100px) {
-    body.office .tagline { display: none; }
-    body.office #tryBtn, body.office .seg.lang button { white-space: nowrap; flex-shrink: 0; }
-  }
-  @media (max-width: 980px) {
-    body.office header.bar { gap: 10px; }
-    body.office .seg.lang button { padding: 0 8px; }
-    body.office .conversation { font-size: 1.15vw; }
-  }
+  /* Narrow: the two sides stack, and the words stay at the top while you scroll to your side. */
   @media (max-width: 900px) {
-    html:has(body.office) { --office-cap: clamp(138px, calc(var(--vvh, 100vh) * .285), 230px); scroll-padding-top: calc(var(--office-cap) + 10px); }
-    body.office { --gutter: 16px; }
+    html:has(body.office) { --office-cap: clamp(150px, calc(var(--vvh, 100vh) * .3), 300px); scroll-padding-top: calc(var(--office-cap) + 24px); }
+    body.office { --gutter: 24px; }
     body.office header.bar { position: static; }
     body.office .app, body.office .more-grid { grid-template-columns: minmax(0, 1fr); }
     body.office .app > .staff, body.office .app > .customer { grid-column: 1; }
-    body.office #display { top: 0; padding: 12px 20px; }
-    body.office .tagline { display: none; }
-    body.office .conversation { display: none; }
-    body.office #tryBar strong { font-size: clamp(26px, 5.1vw, 39px); margin: 8px 0; }
-    body.office .caption-tools { justify-content: space-between; }
-    body.office .caption-tools button { padding-inline: 8px; gap: 5px; }
-    body.office #layoutBtn { margin: 0; }
+    body.office #display, body.office .caption-tools { position: sticky; top: 0; z-index: 4; }
+    body.office .caption-tools { z-index: 5; }
+    body.office #display { padding-block: 16px; }
+    body.office .stage > .caption-tools button { font-size: 0; gap: 0; padding: 0; }
+    body.office .stage > .caption-tools .i { width: 22px; height: 22px; }
+    body.office .sides p { font-size: 15px; }
   }
   @media (max-width: 720px) {
-    body.office { --gutter: 12px; }
-    body.office header.bar { flex-wrap: wrap; gap: 6px; padding-block: 10px 4px; }
+    body.office { --gutter: 16px; }
+    body.office header.bar { flex-wrap: wrap; gap: 0 8px; padding-block: 6px 8px; }
     body.office .brand { gap: 8px; margin-right: auto; }
-    body.office .prototype { margin-left: 4px; }
-    body.office .mark { width: 32px; height: 32px; }
+    body.office .prototype { margin: 0; }
+    body.office .mark { width: 28px; height: 28px; }
     body.office h1 { font-size: 18px; }
-    body.office .seg.lang { padding: 2px; gap: 0; }
-    body.office .seg.lang button { padding: 0 6px; }
     body.office .seg.lang .long { display: none; }
     body.office .seg.lang .short { display: inline; }
     body.office .demo-link { order: 1; display: flex; align-items: center; flex: 1 0 100%; justify-content: space-between; }
-    body.office #tryBtn { margin-left: auto; background: transparent; border-color: transparent; padding: 0 4px; font-size: 14px; }
-    body.office .app { padding-block: 12px 20px; row-gap: 8px; }
-    body.office #display { border-radius: 14px; }
-    body.office #tryBar strong { font-size: clamp(26px, 8vw, 34px); }
-    body.office #tryBar p { font-size: 15px; line-height: 1.4; }
-    body.office .ready-line { font-size: 14px; }
-    body.office .caption-tools { gap: 2px; flex-wrap: nowrap; align-items: stretch; }
-    body.office .caption-tools button { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 3px; padding: 4px 1px; font-size: 13px; line-height: 1.15; white-space: normal; text-align: center; }
-    body.office .caption-tools .i { width: 20px; height: 20px; }
-    body.office .caption-tools #layoutBtn { flex-grow: 1.5; }
-    body.office .card { padding: 12px; }
-    body.office .app > :is(.staff, .customer) { padding-top: 10px; }
-    body.office .card-h { margin-bottom: 10px; }
-    body.office .app > :is(.staff, .customer) h2 { font-size: 18px; gap: 7px; }
-    body.office .phrases { gap: 6px; }
-    body.office .phrases button { padding-inline: 9px; }
-    body.office .row button { padding-inline: 10px; font-size: 14px; }
+    body.office .caption-tools { padding: 4px 4px; }
+    body.office #display { padding-top: 14px; }
+    body.office #who { font-size: 17px; margin-bottom: 6px; }
+    body.office .sides > div { padding: 12px var(--gutter); }
+    body.office .sides span { font-size: 16px; }
+    body.office .sides strong { font-size: clamp(25px, 7.6vw, 34px); margin: 6px 0 0; }
+    body.office .sides p { display: none; }
+    body.office .app > :is(.staff, .customer) { padding-block: 26px 16px; }
+    body.office .app > :is(.staff, .customer) h2 { font-size: 22px; }
+    body.office .card-h { margin-bottom: 12px; }
+    body.office .phrases button { padding-inline: 13px; font-size: 16px; }
+    body.office :is(.staff, .customer) .stack { gap: 12px; }
     body.office .more-grid { padding: 10px; }
-    body.office footer.foot span { flex-basis: 100%; }
   }
-  @media (max-width: 900px) and (max-height: 620px) {
-    body.office #tryBar p { display: none; }
-    body.office #tryBar strong { margin-bottom: 0; font-size: 25px; }
-  }
-
   @media (max-width: 300px) {
     body.office .demo-link { flex-wrap: wrap; }
-    body.office .caption-tools { flex-wrap: wrap; }
-    body.office .caption-tools button { flex: 1 1 40%; }
-    body.office #tryBtn { white-space: normal; flex-shrink: 1; margin-left: 0; }
+    body.office #tryBtn { white-space: normal; flex-shrink: 1; }
+    body.office .sides strong { font-size: 18px; }
+    body.office .sides > div { padding-inline: 8px; }
+    body.office .seg.lang button { padding: 0 4px; }
   }
 
   /* A single prompt and one available action for each of the four turns. */
@@ -591,11 +536,11 @@
   body.office dialog.try {
     width: min(956px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 24px);
     overflow: auto; overscroll-behavior: contain; padding: 26px; border: none; border-radius: 22px;
-    background: white; color: var(--ink); box-shadow: 0 20px 60px #00142e45;
+    background: white; color: var(--ink); box-shadow: none;
   }
-  body.office dialog.try::backdrop { background: #061932aa; }
+  body.office dialog.try::backdrop { background: #0b1410b8; }
   body.office .try-head, body.office .try-end-buttons { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
-  body.office .try-head h2 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 690; letter-spacing: -.03em; }
+  body.office .try-head h2 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
   body.office .try-head button { border-color: var(--line); }
   body.office .try-label, body.office .try-limits { margin: 4px 0 0; font-size: 14px; color: var(--ink-3); }
   body.office .try-progress { display: flex; gap: 6px; margin-top: 20px; }
@@ -622,10 +567,11 @@
   body.office .try-who { font-size: 15px; font-weight: 600; color: var(--mint); margin-bottom: 8px; }
   body.office .try-who.owner { color: var(--sky); }
   body.office .try-msg { font-size: clamp(30px, 3vw, 39px); font-weight: 580; line-height: 1.12; letter-spacing: -.022em; text-wrap: balance; }
-  body.office .try-other:not(:empty) { font-size: 20px; margin-top: 8px; color: #d1e1f6; }
+  body.office .try-other:not(:empty) { font-size: 20px; margin-top: 8px; color: #d5e4dd; }
   body.office .try-act:not(:empty) { display: flex; flex-direction: column; gap: 8px; }
   body.office .try-act button { font-size: 17px; min-height: 50px; background: var(--role); border-color: var(--role); }
   body.office .try-act button:disabled { color: white; }
+  body.office .try-phone .try-act button { background: var(--ink); border-color: var(--ink); color: var(--mint); }
   body.office .try-draft { padding: 10px 12px; border: 1px solid var(--field-line); border-radius: 10px; background: white; }
   body.office .try-end { margin-top: 16px; }
   body.office .try-end-buttons { justify-content: flex-start; flex-wrap: wrap; margin-top: 14px; }
@@ -649,11 +595,11 @@
     flex-shrink: 0; max-width: 90%; padding: 11px 15px; line-height: 1.4;
     font-size: 17px; border-radius: 17px; overflow-wrap: anywhere; white-space: pre-line;
   }
-  body.office .try-msgs li.me, body.office #pMsgs li.me { align-self: flex-end; background: var(--customer); color: white; border-bottom-right-radius: 4px; }
+  body.office .try-msgs li.me, body.office #pMsgs li.me { align-self: flex-end; background: var(--mint); color: var(--ink); border-bottom-right-radius: 4px; }
   body.office .try-msgs li.them, body.office #pMsgs li.them { align-self: flex-start; background: white; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
   body.office .try-msgs li small, body.office #pMsgs li small { display: block; margin-bottom: 3px; font: 650 13px/1.4 var(--sans); color: var(--owner); opacity: 1; }
   body.office #pMsgs li.sys { font-size: 14px; text-align: center; color: var(--ink-2); padding: 4px; }
-  body.office .p-compose { padding-top: 3px; box-shadow: 0 -3px 16px #14254005; }
+  body.office .p-compose { padding-top: 3px; box-shadow: none; }
   body.office .reply-tools { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
   body.office #pMore { color: var(--customer); font-size: 14px; padding: 0 4px; gap: 9px; }
   body.office #pPhrases {
@@ -733,10 +679,10 @@
       <div id="who">Ready</div>
       <div id="message"></div>
       <div id="tryBar" class="office-only" hidden>
-        <div class="ready-line"><span>Ready</span>Town office window</div>
-        <strong>Tap a phrase or type a message</strong>
-        <p>Share this screen, or the resident uses their own phone.</p>
-        <div class="conversation" aria-hidden="true"><i></i><i></i></div>
+        <div class="sides">
+          <div><span>Staff</span><strong>Talk, tap or type</strong><p>Your words show here, large enough to read across the window.</p></div>
+          <div><span>Deaf resident</span><strong>Read it, then answer</strong><p>Share this screen, or the resident uses their own phone.</p></div>
+        </div>
       </div>
       <div id="zh"></div>
       <div id="interim"></div>
@@ -1314,6 +1260,7 @@
   }
   makePhrases(CUSTOMER_PHRASES, "customerPhrases", "customerInput", "customer");
   makePhrases(OWNER_PHRASES, "ownerPhrases", "ownerInput", "owner");
+  if (OFFICE) places.foldPhrases(document);
   if (OFFICE) places.watchCaption(document, window);   // keeps long captions inside the box
 
   function wireInput(inputId, btnId, from) {
