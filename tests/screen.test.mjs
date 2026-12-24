@@ -81,7 +81,7 @@ screen("fault 4: the demo is a filled button on the first screen, with no made-u
 
 screen("fault 5: an unfinished phrase stays in the box and says what to add, on the counter and the phone", async () => {
   const { counter, phone, close } = await pair();
-  await counter.click("#ownerPhrases .unfold");
+  await counter.click(".unfold[aria-controls=ownerPhrases]");
   for (const [words, hint] of [["The fee is $", /Add the amount/], ["Please come back on", /Add the day/]]) {
     await phrase(counter, "owner", words);
     await counter.click("#ownerSend");
@@ -160,7 +160,7 @@ screen("fault 9: asking for an interpreter shows staff a marked blank, with no m
 
 screen("fault 10: the phone box says how messages travel", async () => {
   const tab = await browser.open(OFFICE);
-  assert.match(await tab.textContent("#phoneCard"), /straight between the two devices, encrypted\. A free public service, PeerJS, only helps them find each other/);
+  assert.match(await tab.textContent("#phoneCard"), /Messages are encrypted\. A free public service, PeerJS, helps the two devices find each other, and on some networks it also passes the encrypted messages along/);
   await tab.close();
 });
 
@@ -214,7 +214,7 @@ screen("on a small phone the typing box is always on the screen, on both sides",
 
 screen("on a small phone, what an unfinished phrase needs is on the screen with the box", async () => {
   const tab = await browser.open(OFFICE, 375);
-  await tab.click("#ownerPhrases .unfold");
+  await tab.click(".unfold[aria-controls=ownerPhrases]");
   await phrase(tab, "owner", "The fee is $");
   await tab.click("#ownerSend");
   assert.ok(await inView(tab, "#ownerInput-hint"));
@@ -237,7 +237,7 @@ screen("the big words are on the screen after every message, however far down th
   for (const width of [375, 1280]) {
     const { counter, phone, close } = await pair();
     await counter.setViewportSize({ width, height: width < 700 ? 667 : 800 });
-    await counter.click("#ownerPhrases .unfold");
+    await counter.click(".unfold[aria-controls=ownerPhrases]");
     await counter.locator("#ownerInput").scrollIntoViewIfNeeded();
     await counter.fill("#ownerInput", "The fee is $12");
     await counter.press("#ownerInput", "Enter");
@@ -324,6 +324,152 @@ screen("keyboard only: the first Tab offers the resident's side; a tap on a half
   await tab.click("#sides > div:last-child");
   assert.ok(await tab.isVisible("#customerInput"));
   await tab.close();
+});
+
+// ---------- the second cold check, Dec 24 ----------
+const more = (side) => `.unfold[aria-controls=${side}Phrases]`;
+
+screen("Clear leaves nothing of the last person: words, notes, flip, size, side, scroll, storage, undo, back button", async () => {
+  const secret = "case 90210";
+  for (const [address, width] of [[OFFICE, 375], [OFFICE, 1024], ["", 1024]]) {
+    const tab = await browser.open(address, width), at = `${address || "shop"} at ${width}`;
+    const looks = () => tab.evaluate(() => ({ size: getComputedStyle(document.getElementById("message")).fontSize, phrases: document.querySelectorAll(".phrases.open").length }));
+    const before = await looks();
+    await tab.click("#more > summary");
+    await tab.fill("#notes", secret);
+    await tab.click("#notesShow");
+    await customerSays(tab, secret);
+    await tab.fill("#customerInput", secret);
+    await tab.click(more("customer"));
+    await tab.click("#langEs");
+    for (const id of ["#biggerBtn", "#smallerBtn", "#smallerBtn", "#smallerBtn", "#flipBtn"]) await tab.click(id);
+    assert.ok(await tab.locator("#display.flipped").count());
+    await tab.click("#clearBtn");
+    const after = await tab.evaluate((words) => ({
+      page: document.documentElement.outerHTML.includes(words) || document.body.innerText.includes(words),
+      typed: [...document.querySelectorAll("input:not([type=checkbox], [type=file]), textarea")].map((el) => el.value).join(""),
+      stored: (JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + location.href + document.cookie).includes(words),
+      flipped: !!document.querySelector("#display.flipped"), pressed: document.getElementById("flipBtn").getAttribute("aria-pressed"),
+      lang: document.querySelector(".lang [aria-pressed=true]").id, side: document.querySelector(".app").dataset.side, scroll: scrollY, more: document.getElementById("more").open,
+    }), secret);
+    assert.deepEqual(after, { page: false, typed: "", stored: false, flipped: false, pressed: "false", lang: "langEn", side: "staff", scroll: 0, more: false }, at);
+    assert.deepEqual(await looks(), before, at);
+    await tab.click("#more > summary");
+    await tab.focus("#notes");
+    await tab.keyboard.press("ControlOrMeta+z");
+    assert.equal(await tab.inputValue("#notes"), "", "undo brings nothing back");
+    await tab.goto("about:blank");
+    await tab.goBack({ waitUntil: "load" });
+    await tab.waitForTimeout(200);
+    assert.equal(await tab.evaluate((words) => document.documentElement.outerHTML.includes(words) || [...document.querySelectorAll("input, textarea")].some((el) => el.value.includes(words)), secret), false, "nor does the back button");
+    await phrase(tab, "owner", "One moment");
+    assert.equal(await tab.locator("#display.flipped").count(), 0, "the next message is the right way up");
+    await tab.close();
+  }
+});
+
+screen("Clear stops live captions, and words the browser hands over late never show", async () => {
+  const tab = await browser.open(OFFICE);
+  await tab.click("#listenBtn");
+  await tab.evaluate(() => { window.heard.onstart(); window.heard.stop = () => {}; window.said = (text) => window.heard.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal: true })] }); window.said("Hello"); });
+  assert.equal(await tab.textContent("#message"), "Hello");
+  await tab.click("#clearBtn");
+  await tab.evaluate(() => window.said("Your case number is 90210"));
+  assert.equal(await tab.textContent("#message"), "");
+  await tab.waitForFunction(() => document.getElementById("listenBtn").textContent === "Start live captions" && !document.getElementById("listenBtn").disabled);
+  await tab.close();
+});
+
+screen("Clear stops the camera and takes away the last person's photo and signed words", async () => {
+  const tab = await browser.open("");
+  await tab.evaluate(() => {
+    document.getElementById("camPhoto").src = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+    document.getElementById("wordHeard").textContent = "Just read: water";
+    document.getElementById("teachWord").value = "Maria";
+  });
+  await phrase(tab, "owner", "Yes");
+  await tab.click("#clearBtn");
+  assert.deepEqual(await tab.evaluate(() => [document.getElementById("camPhoto").getAttribute("src"), document.getElementById("wordHeard").textContent, document.getElementById("teachWord").value]), [null, "", ""]);
+  await tab.close();
+});
+
+screen("on a phone, Your turn is on the screen after every message, and from far down the page", async () => {
+  for (const height of [667, 812]) {
+    const tab = await browser.open(OFFICE, 375, height);
+    const seen = (who) => inView(tab, `.side-tabs .your-turn[data-turn=${who}]`);
+    await tab.click(more("owner"));
+    await tab.fill("#ownerInput", "The fee is $25");
+    await tab.click("#ownerSend");
+    assert.ok(await seen("customer"), `typed, ${height}`);
+    await tab.mouse.move(180, height - 200);
+    await tab.mouse.wheel(0, 500);
+    await tab.waitForTimeout(200);
+    assert.ok(await tab.evaluate(() => scrollY) > 100 && await seen("customer"), `scrolled, ${height}`);
+    await tab.click('.side-tabs [data-side="customer"]');
+    assert.ok(await inView(tab, "#phoneShortcut"), "a tab goes to the top of its side");
+    await tab.fill("#customerInput", "Thank you");
+    await tab.press("#customerInput", "Enter");
+    assert.ok(await seen("staff"), `answered, ${height}`);
+    await tab.close();
+  }
+});
+
+screen("the typing box in use stays on the screen after Enter, with every phrase open", async () => {
+  for (const [address, width, height] of [[OFFICE, 1024, 768], ["", 1024, 768], [OFFICE, 1280, 800], [OFFICE, 1280, 640], [OFFICE, 375, 667]]) {
+    const tab = await browser.open(address, width, height);
+    await tab.click(more("owner"));
+    await tab.fill("#ownerInput", "The fee is 25 dollars.");
+    await tab.press("#ownerInput", "Enter");
+    assert.equal(await tab.evaluate(() => document.activeElement.id), "ownerInput");
+    assert.ok(await inView(tab, "#ownerInput"), `${address || "shop"} at ${width}x${height}`);
+    await tab.close();
+  }
+});
+
+screen("keyboard: More phrases goes to the first new phrase, and Tab goes through the rest", async () => {
+  for (const [side, width, first, next] of [["owner", 1024, "Please go to Window 2", "The fee is $"], ["owner", 375, "Please go to Window 2", "The fee is $"], ["customer", 375, "Hello", "Yes"]]) {
+    const tab = await browser.open(OFFICE, width);
+    await pickSide(tab, side === "owner" ? "staff" : side);
+    await tab.focus(more(side));
+    await tab.keyboard.press("Enter");
+    const focused = () => tab.evaluate(() => document.activeElement.textContent);
+    assert.equal(await focused(), first);
+    assert.ok(await inView(tab, `#${side}Phrases button:focus`), `${side} at ${width}`);
+    await tab.keyboard.press("Tab");
+    assert.equal(await focused(), next);
+    await tab.close();
+  }
+});
+
+screen("no page says messages only ever go straight between the two devices: PeerJS can pass them along", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const file of ["../index.html", "../README.md", "../src/ui/places.js"]) {
+    assert.doesNotMatch(await readFile(new URL(file, import.meta.url), "utf8"), /(straight|directly) between the two|device to device|only helps/i, file);
+  }
+  const tab = await browser.open(OFFICE);
+  assert.match(await tab.textContent("#phoneCard"), /on some networks it also passes the encrypted messages along/);
+  await tab.close();
+});
+
+screen("on a phone, all of More phrases is on the screen, on both sides", async () => {
+  for (const address of [OFFICE, ""]) for (const [width, height] of [[320, 568], [375, 667], [375, 812]]) {
+    const tab = await browser.open(address, width, height);
+    for (const side of ["owner", "customer"]) {
+      await pickSide(tab, side === "owner" ? "staff" : side);
+      const box = await tab.locator(more(side)).boundingBox(), row = await tab.locator(`#${side}Send`).locator("..").boundingBox();
+      assert.ok(await inView(tab, more(side)) && box.y + box.height <= row.y, `${address || "shop"} ${side} at ${width}x${height}`);
+    }
+    await tab.close();
+  }
+});
+
+screen("the phone stops saying Connected once the office ends the chat", async () => {
+  const { counter, phone, close } = await pair();
+  await phrase(counter, "owner", "Yes");
+  await counter.click("#clearBtn");
+  await phone.waitForSelector('#pState[data-state="disconnected"]');
+  assert.doesNotMatch(await phone.textContent("#pMsgs"), /Connected/);
+  await close();
 });
 
 screen("every button is at least 44 pixels each way, and no text is under 13 pixels", async () => {

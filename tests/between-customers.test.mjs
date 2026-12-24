@@ -79,9 +79,7 @@ test("clearing also empties the signed sentence and the word-by-word word list",
 
 test("the 5-minute clear also empties notes, customer and staff typing boxes, and ends a phone link (Clear ends it too)", () => {
   const fn = between("function autoClearNow() {", "\n  }\n");
-  assert.match(fn, /\$\("notes"\)\.value = "";/);
-  assert.match(fn, /\$\("customerInput"\)\.value = "";/);
-  assert.match(fn, /\$\("ownerInput"\)\.value = "";/);
+  assert.match(between("function clearScreen() {", "\n  }\n"), /\["notes", "ownerInput", "customerInput"\]\.forEach\(function \(id\) \{ \$\(id\)\.value = ""; \}\);/);
   assert.match(fn, /if \(window\.CounterTalk\.endPhone\) window\.CounterTalk\.endPhone\("auto"\);/);
   const clear = between("function clearScreen() {", "\n  }\n");
   assert.match(clear, /if \(window\.CounterTalk\.endPhone\) window\.CounterTalk\.endPhone\(\);/);

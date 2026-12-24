@@ -62,6 +62,7 @@
 
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
+  html { scroll-padding-bottom: 88px; }   /* nor does the typing row */
   html { scroll-padding-top: calc(var(--panel) + 24px); }   /* the panel stays on screen and never covers a focused button */
   body { margin: 0; font-family: var(--sans); font-size: 16px; line-height: 1.5; background: var(--card); color: var(--ink); }
   [hidden] { display: none !important; }
@@ -216,7 +217,8 @@
   .your-turn, .try-turn { padding: 4px 12px; border-radius: 8px; background: var(--green); color: #fff; font-size: 16px; font-weight: 600; letter-spacing: 0; line-height: 1.4; }
   .your-turn[data-turn="customer"], .try-phone .try-turn { background: var(--yellow); color: #17211d; }
   .stack { display: flex; flex-direction: column; gap: 16px; flex: 1 0 auto; }
-  .stack > .row { margin-top: auto; }   /* both typing boxes line up */
+  /* The typing box is always on screen, however many phrases there are. The two line up. */
+  .stack > .row { position: sticky; bottom: 0; z-index: 3; margin: auto calc(-1 * var(--gutter)) 0; padding: 8px var(--gutter); background: var(--wash); }
   .row:has(.fill-hint:not(:empty)) { flex-wrap: wrap; }
   .fill-hint { flex: 1 0 100%; margin: 0; font-size: 16px; color: var(--ink); font-weight: 600; }
   .phrases { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -431,21 +433,21 @@
   .side-tabs { display: none; }
   @media (max-width: 900px) {
     :root { --gutter: 24px; --panel: clamp(168px, calc(var(--vvh, 100vh) * .32), 320px); }
-    html { scroll-padding-bottom: 88px; }   /* and the typing row never covers one either */
+    html { scroll-padding-top: calc(var(--panel) + 64px); }
     .app, .more-grid, body.signing-hidden .more-grid { grid-template-columns: minmax(0, 1fr); }
     .app > .staff, .app > .customer { grid-column: 1; }
     .app[data-side="staff"] > :is(.customer, .signs), .app[data-side="customer"] > .staff { display: none; }
-    .side-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+    .side-tabs { position: sticky; top: var(--panel); z-index: 4; display: grid; grid-template-columns: 1fr 1fr; }   /* "Your turn" is always on screen */
     .side-tabs button { min-height: 60px; flex-wrap: wrap; gap: 0 8px; border: 0; border-radius: 0; font-size: 18px; font-weight: 600; background: var(--staff-wash); }
     .side-tabs button + button { background: var(--cust-wash); }
     .side-tabs button[aria-pressed="true"] { box-shadow: inset 0 -4px 0 var(--ink); }   /* the picked one, marked like the languages */
     .side-tabs button[aria-pressed="false"] { background: var(--card); color: var(--ink-2); font-weight: 500; }
     .side-tabs button:focus-visible { outline-offset: -5px; }
     .side-h h2 { display: none; }
-    .side-h > button { flex: 1; margin: 0; }
+    .side-h { flex-wrap: nowrap; }
+    .side-h > button { flex: 1 1 auto; margin: 0; }
+    .side-h > .unfold { flex: 0 1 auto; padding: 0 8px; border-color: transparent; background: transparent; color: var(--ink-2); font-size: 16px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
     .app > :is(.staff, .customer) { padding-top: 24px; }
-    /* The typing box is always there, by the thumb, however many phrases there are. */
-    .stack > .row { position: sticky; bottom: 0; z-index: 3; margin: 0 calc(-1 * var(--gutter)); padding: 8px var(--gutter); background: var(--wash); }
     #display { padding-top: 16px; }
     .caption-tools .long { display: none; }
     .caption-tools .short { display: inline; }
@@ -521,6 +523,7 @@
     #pState { grid-column: 2; grid-row: auto; }
   }
   @media (max-height: 500px) {
+    .side-tabs, .stack > .row { position: static; }   /* a phone on its side: leave room for the phrases */
     .p-bar { padding-block: 6px; }
     .p-place { display: none; }
     #pPhrases { max-height: 58px; }
@@ -601,7 +604,7 @@
     <div class="stack">
       <div class="phrases" id="ownerPhrases"></div>
       <div class="row">
-        <input id="ownerInput" placeholder="Type a reply" aria-label="Staff types a reply" enterkeyhint="send">
+        <input id="ownerInput" autocomplete="off" placeholder="Type a reply" aria-label="Staff types a reply" enterkeyhint="send">
         <button id="ownerSend" class="primary">Show</button>
       </div>
     </div>
@@ -616,7 +619,7 @@
     <div class="stack">
       <div class="phrases" id="customerPhrases"></div>
       <div class="row">
-        <input id="customerInput" placeholder="Type a message" aria-label="Customer types a message" enterkeyhint="send">
+        <input id="customerInput" autocomplete="off" placeholder="Type a message" aria-label="Customer types a message" enterkeyhint="send">
         <button id="customerSend" class="go">Show</button>
       </div>
     </div>
@@ -686,7 +689,7 @@
       <button id="phoneBtn" class="go" style="flex:1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Connect a phone</button>
     </div>
     <p id="phoneStatus" class="note" role="status"></p>
-    <p class="note">Messages go straight between the two devices, encrypted. A free public service, PeerJS, only helps them find each other. Clear ends the phone chat, so the next customer never sees it.</p>
+    <p class="note">Messages are encrypted. A free public service, PeerJS, helps the two devices find each other, and on some networks it also passes the encrypted messages along. Clear ends the phone chat, so the next customer never sees it.</p>
   </section>
 
   <details class="more" id="more">
@@ -699,8 +702,8 @@
         </section>
 
         <section class="card">
-          <div class="card-h"><h2>Notes</h2><span class="meta">not saved</span></div>
-          <textarea id="notes" aria-label="Notes" placeholder="Anything that needs more room, like an order, an address or a price list"></textarea>
+          <div class="card-h"><h2>Notes</h2><span class="meta">Not saved. Clear empties it.</span></div>
+          <textarea id="notes" autocomplete="off" aria-label="Notes" placeholder="Anything that needs more room, like an order, an address or a price list"></textarea>
           <div class="notes-actions">
             <button id="notesShow" class="go">Show on caption</button>
             <button id="notesClear" class="quiet">Clear</button>
@@ -769,7 +772,7 @@
           <h2 id="teachTitle">Teach a sign</h2>
           <p class="note" style="margin:8px 0 12px">An experiment. Shapes you teach are saved in this browser and come before the built-in shapes. Only hand shapes are matched. Start the camera or a video first.</p>
           <div class="row">
-            <input id="teachWord" placeholder="Word, like thank you" aria-label="Word to teach">
+            <input id="teachWord" autocomplete="off" placeholder="Word, like thank you" aria-label="Word to teach">
             <button id="teachBtn">Teach</button>
           </div>
           <div id="taughtList"></div>
@@ -1243,16 +1246,22 @@
     setLang("en");   // the next person starts fresh
     places.setTurn(document, "");
     $("interpreterStep").hidden = true;
+    // Everything the last person typed, and how the screen was turned, sized and scrolled for them.
+    ["notes", "ownerInput", "customerInput"].forEach(function (id) { $(id).value = ""; });
     ["ownerInput", "customerInput"].forEach(function (id) { places.fillHint(document, id, ""); });
+    display.classList.remove("flipped"); $("flipBtn").setAttribute("aria-pressed", "false");
+    if (listening || stopping) dropListening();   // words still being heard are the last person's too
+    if (window.CounterTalk.freshStart) window.CounterTalk.freshStart();
   }
   $("clearBtn").addEventListener("click", function () {
     var hadPhone = !!(window.CounterTalk.hasPhone && window.CounterTalk.hasPhone());
+    var hadFocus = document.activeElement === this;
     clearScreen();
-    $("ownerInput").value = ""; $("customerInput").value = "";   // half-typed words are the last person's too
     clearedNote.textContent = say(hadPhone
       ? "Cleared. The phone chat ended too, so the next customer can't see it."
       : "Cleared. Ready for the next customer.");
     clearedNote.hidden = false;
+    if (hadFocus) { clearedNote.tabIndex = -1; clearedNote.focus({ preventScroll: true }); }   // Clear itself is gone now
   });
 
   // Between customers (Dec 11). 1: a steady edge on the caption box for 2 seconds when a new caption
@@ -1276,9 +1285,6 @@
     if (!lastFinal && !history.firstChild && !message.textContent && !hasTyped && !hasPhone) return;
     if (window.CounterTalk.endPhone) window.CounterTalk.endPhone("auto");
     clearScreen();
-    // Typed text belongs to the last customer too. Programmatic changes don't fire "input", so
-    // this doesn't restart the timer.
-    $("notes").value = ""; $("customerInput").value = ""; $("ownerInput").value = "";
     clearedNote.textContent = "Cleared for privacy after 5 quiet minutes. Nothing was saved.";
     clearedNote.hidden = false;
   }
@@ -1376,7 +1382,7 @@
       if (listening) status.textContent = "Listening. Speak normally; words appear above.";
     };
     rec.onresult = function (e) {
-      if (!listening && !stopping) return;
+      if (dropped || (!listening && !stopping)) return;
       var partial = "";
       for (var i = 0; i < e.results.length; i++) {
         var r = e.results[i];
@@ -1493,7 +1499,21 @@
     }
   }
 
+  // For Clear: stop now, and ignore anything the browser still hands over from before.
+  var dropped = false;
+  function dropListening() {
+    dropped = true;
+    listening = false;
+    stopping = true;
+    listenBtn.disabled = true;
+    interim.textContent = ""; status.textContent = "";
+    clearTimeout(waitTimer);
+    waitTimer = setTimeout(function () { if (stopping) resetListening(); }, 2000);
+    try { if (rec.abort) rec.abort(); else rec.stop(); } catch (err) { resetListening(); }
+  }
+
   function resetListening() {
+    dropped = false;
     clearTimeout(waitTimer);
     listening = false;
     stopping = false;
@@ -2305,6 +2325,11 @@ window.CounterTalk.onClear = () => {
   pipeline.clear();
   applySentence(sentence.clear());
   sentenceEl.textContent = "";
+  if (source || opening) stopSource(null);   // the camera, or a video or photo of the last person
+  photo.removeAttribute("src");
+  $("wordHeard").textContent = ""; clearWholeSignChoices();
+  words.last = null; words.log = []; $("teachWord").value = "";
+  if (signLog) signLog.clear();
 };
 modeButtons.forEach((b) => b.addEventListener("click", () => setSignMode(b.dataset.signmode, true)));
 setSignMode(signMode, false);
@@ -2312,8 +2337,9 @@ renderTaught();
 </script>
 <script>
 // ---------- Text from a phone ----------
-// The iPad and the customer's phone talk directly over WebRTC (built into browsers).
-// PeerJS's free public server only helps the two devices find each other; messages go device to device.
+// The iPad and the customer's phone talk over WebRTC (built into browsers), which encrypts the messages.
+// PeerJS's free public servers help the two devices find each other. Where a network blocks a direct
+// link, PeerJS's relay (its default "turn:" servers) passes the encrypted messages along.
 (function () {
   "use strict";
   var PEERJS = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
@@ -2625,7 +2651,7 @@ renderTaught();
       var peer = new window.Peer();
       peer.on("open", function () {
         conn = peer.connect(hostId, { reliable: true });
-        var opened = false;
+        var opened = false, joined = null;
         // Some networks (and some VPNs) let the two devices find each other but never connect.
         var slow = setTimeout(function () {
           if (!opened) add(say("Still trying to connect. This network may block it. You can type at the counter or write on paper instead."), "sys");
@@ -2634,7 +2660,7 @@ renderTaught();
           opened = true;
           clearTimeout(slow);
           setState("connected");
-          add(say("Connected. Type here and it shows on the counter screen."), "sys");
+          joined = add(say("Connected. Type here and it shows on the counter screen."), "sys");
           line = pulse(conn, function () {
             setState("no answer");
             add(say("No answer from the counter. Your messages may not arrive. Ask staff, or write on paper."), "sys");
@@ -2659,6 +2685,7 @@ renderTaught();
           if (line) line.stop();
           Object.keys(waiting).forEach(function (id) { clearTimeout(waiting[id].timer); mark(id, "Not delivered"); });
           setState("disconnected");
+          if (joined) joined.remove();   // "Connected. Type here" is no longer true
           add(lost ? say("Lost the connection. Ask for a new code at the counter.") : say("The counter ended this chat, so the next customer can't read it. To keep talking, ask for a new code."), "sys");
         });
         conn.on("error", function () {
@@ -2712,6 +2739,13 @@ import { mountTryIt } from "./src/ui/try-it.js";
   }
   renderSigns();
   window.CounterPlaces.pickSide(document);
+  // Clear: the usual text size, few phrases, the staff side, the top of the page.
+  window.CounterTalk.freshStart = () => {
+    window.CounterTalk.resetSize();
+    state.oldSize = null;
+    bigCaptions(state, hooks());
+    window.CounterPlaces.freshStart(document, window);
+  };
   // The code has done its job: go back to the words and the staff side, ready to answer.
   window.CounterTalk.phoneJoined = () => window.CounterPlaces.backToTalk(document, window);
   $("phoneShortcut").addEventListener("click", () => window.CounterPlaces.openPhone(document, window));

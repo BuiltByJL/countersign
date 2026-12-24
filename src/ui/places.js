@@ -171,9 +171,22 @@
         button.setAttribute("aria-expanded", String(open));
         button.textContent = open ? "Fewer phrases" : "More phrases";
       }
-      button.addEventListener("click", function () { set(!list.classList.contains("open")); });
+      // Opening goes to the first phrase that was hidden: past it, a keyboard would skip them all.
+      button.addEventListener("click", function () {
+        var open = !list.classList.contains("open");
+        set(open);
+        if (open && list.querySelector) list.querySelector(".extra").focus();
+      });
+      button.fold = function () { set(false); };
       set(false);
       list.appendChild(button);
+      // On a narrow screen it sits by the button above the phrases, so it is never half under the typing row.
+      var head = doc.querySelector && doc.querySelector(id === "ownerPhrases" ? ".staff .side-h" : ".app > .customer .side-h");
+      var narrow = head && doc.defaultView.matchMedia("(max-width: 900px)");
+      if (!narrow) return;
+      function seat() { (narrow.matches ? head : list).appendChild(button); }
+      narrow.addEventListener("change", seat);
+      seat();
     });
   }
 
@@ -184,7 +197,12 @@
       app.setAttribute("data-side", side);
       Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === side)); });
     }
-    Array.prototype.forEach.call(buttons, function (b) { b.addEventListener("click", function () { set(b.getAttribute("data-side")); }); });
+    Array.prototype.forEach.call(buttons, function (b) { b.addEventListener("click", function () {
+      set(b.getAttribute("data-side"));
+      // The tabs stay on screen, so they can be tapped from far down the page: show that side's top.
+      var side = doc.querySelector(".app > ." + b.getAttribute("data-side"));
+      if (side.getBoundingClientRect().top < b.getBoundingClientRect().bottom - 8) side.scrollIntoView({ block: "start" });
+    }); });
     // A tap on a person's half of the opening panel goes to their side too.
     Array.prototype.forEach.call(doc.querySelectorAll("#sides > div"), function (half, i) {
       half.addEventListener("click", function () {
@@ -207,6 +225,14 @@
   function backToTalk(doc, win) {
     var typing = doc.activeElement;
     if (typing && /^(INPUT|TEXTAREA)$/.test(typing.tagName) && String(typing.value || "").trim()) return;
+    doc.querySelector('.side-tabs [data-side="staff"]').click();
+    win.scrollTo(0, 0);
+  }
+
+  // For Clear: the page as the next person should find it.
+  function freshStart(doc, win) {
+    Array.prototype.forEach.call(doc.querySelectorAll(".unfold"), function (b) { b.fold(); });
+    doc.getElementById("more").open = false;
     doc.querySelector('.side-tabs [data-side="staff"]').click();
     win.scrollTo(0, 0);
   }
@@ -385,7 +411,7 @@
   }
 
   root.CounterPlaces = { readPlace: readPlace, OFFICE: OFFICE, officeWords: officeWords, applyOfficePage: applyOfficePage,
-    foldPhrases: foldPhrases, pickSide: pickSide, backToTalk: backToTalk, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
+    foldPhrases: foldPhrases, pickSide: pickSide, backToTalk: backToTalk, freshStart: freshStart, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
     watchCaption: watchCaption, hintFor: hintFor, fillHint: fillHint,
     fillGap: fillGap, unfinished: unfinished, setTurn: setTurn, secondWords: secondWords, uncheckedNote: uncheckedNote, moreLabel: moreLabel };
 })(typeof globalThis !== "undefined" ? globalThis : this);

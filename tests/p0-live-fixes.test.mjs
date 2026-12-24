@@ -217,7 +217,6 @@ test("autoClearNow runs when only phone link or ownerInput/customerInput/notes i
   assert.match(fn, /hasTyped = !!\(\$\("notes"\)\.value \|\| \$\("customerInput"\)\.value \|\| \$\("ownerInput"\)\.value\)/);
   assert.match(fn, /hasPhone = !!\(window\.CounterTalk\.hasPhone && window\.CounterTalk\.hasPhone\(\)\)/);
   assert.match(fn, /if \(!lastFinal && !history\.firstChild && !message\.textContent && !hasTyped && !hasPhone\) return;/);
-  assert.match(fn, /\$\("ownerInput"\)\.value = "";/);
   assert.match(between("function clearScreen() {", "\n  }\n"), /if \(window\.CounterTalk\.endPhone\) window\.CounterTalk\.endPhone\(\);/);
 
   // Behavioral check: run the extracted clearScreen + autoClearNow functions in a minimal VM context.
@@ -234,13 +233,13 @@ test("autoClearNow runs when only phone link or ownerInput/customerInput/notes i
   };
   let phoneActive = false;
   const endCalls = [], langs = [];
-  Object.assign(nodes, { capStopped: mkNode(), typeInstead: mkNode(), interpreterStep: mkNode() });
+  Object.assign(nodes, { capStopped: mkNode(), typeInstead: mkNode(), interpreterStep: mkNode(), flipBtn: { setAttribute() {} } });
   const ctx = {
     $: (id) => nodes[id],
     clearedNote: nodes.clearedNote, display: nodes.display, who: nodes.who, message: nodes.message,
     interim: nodes.interim, zhEl: nodes.zhEl, earlier: nodes.earlier, srLog: nodes.srLog, history: nodes.history,
     cueTimer: null, lastKind: null, lastFinal: null,
-    clearTimeout() {}, updateCount() {}, setLang: (l) => langs.push(l), SR: null, listening: false, status: mkNode(), document: {},
+    clearTimeout() {}, updateCount() {}, setLang: (l) => langs.push(l), SR: null, listening: false, stopping: false, status: mkNode(), document: {},
     places: { setTurn() {}, fillHint() {} },
     window: {
       speechSynthesis: null,
