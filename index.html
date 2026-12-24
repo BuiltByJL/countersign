@@ -175,6 +175,13 @@
     content: ""; position: absolute; top: calc(100% - 1px); left: var(--gutter); width: 34px; height: 19px;
     background: var(--say); clip-path: polygon(0 0, 100% 0, 0 100%);
   }
+  /* More of the message is below (set in places.js): an arrow in the panel's lower edge, where no words go. */
+  #display.more-below ~ .caption-tools::before {
+    content: ""; width: 28px; height: 28px; margin: auto auto auto 12px; background: currentColor;
+    -webkit-mask: var(--more) center / contain no-repeat; mask: var(--more) center / contain no-repeat;
+    --more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24ZM10.7 5h2.6v8.2l3.1-3.1 1.8 1.8L12 18.2l-6.2-6.3 1.8-1.8 3.1 3.1Z'/%3E%3C/svg%3E");
+  }
+  #display.more-below.flipped ~ .caption-tools::before { transform: rotate(180deg); }
   .app:has(#who.customer) .caption-tools::after { left: auto; right: var(--gutter); clip-path: polygon(0 0, 100% 0, 100% 100%); }
   .app:not(:has(#who.owner, #who.customer)) .caption-tools::after { display: none; }
   .stage:has(#message:empty):has(#interim:empty) .caption-tools { display: none; }   /* nothing to adjust yet */

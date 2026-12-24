@@ -377,3 +377,26 @@ screen("a refused microphone shows its reason and Type instead on the screen, on
     await tab.close();
   }
 });
+
+screen("a message too long for the panel shows an arrow while more of it is below, and only then", async () => {
+  for (const [address, width, height] of [[OFFICE, 844, 390], ["", 667, 375], [OFFICE, 375, 667], [OFFICE, 1024, 768]]) for (const flip of [false, true]) {
+    const tab = await browser.open(address, width, height), at = `${address || "shop"} at ${width}x${height}${flip ? ", flipped" : ""}`;
+    const arrow = () => tab.evaluate(() => getComputedStyle(document.querySelector(".caption-tools"), "::before").content !== "none");
+    const scroll = async (y) => { await tab.evaluate((to) => { document.getElementById("display").scrollTop = to; }, y); await tab.waitForTimeout(60); };
+    await says(tab, "owner", "The fee is $25");
+    if (flip) await tab.click("#flipBtn");
+    assert.equal(await arrow(), false, `a short message, ${at}`);
+    const shape = () => tab.evaluate(() => { const box = document.getElementById("display"), css = getComputedStyle(box); return [box.offsetWidth, css.borderRadius, css.margin, css.padding].join(" "); });
+    const usual = await shape();
+    await says(tab, "owner", LONG.repeat(6) + "Come back on Tuesday.");
+    assert.equal(await arrow(), true, `at the start, ${at}`);
+    assert.equal(await shape(), usual, `the panel keeps its shape, ${at}`);
+    await scroll(99999);
+    assert.equal(await arrow(), false, `at the end, ${at}`);
+    await scroll(0);
+    assert.equal(await arrow(), true, `back at the start, ${at}`);
+    await tab.click("#clearBtn");
+    assert.equal(await arrow(), false, `after Clear, ${at}`);
+    await tab.close();
+  }
+});

@@ -453,7 +453,14 @@
       fitCaption(doc);
       if (live && live.textContent) box.scrollTop = box.scrollHeight;   // words still being spoken: keep the newest in sight
       else markBigger(doc);
+      markMore();
     }
+    // Too long for the panel even at the smallest size: say so with an arrow, until its end is in sight.
+    function markMore() {
+      var words = doc.getElementById("message").textContent || (live && live.textContent);
+      box.classList.toggle("more-below", !!words && box.scrollHeight - box.clientHeight - box.scrollTop > 6);
+    }
+    box.addEventListener("scroll", markMore);
     var seen = new win.MutationObserver(measure);
     seen.observe(box, { childList: true, characterData: true, subtree: true });
     seen.observe(root, { attributes: true, attributeFilter: ["style"] });
