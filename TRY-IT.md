@@ -13,7 +13,7 @@ Use Chrome. Some browsers built into other apps block the camera and microphone.
    - Worked: the line `Countersign is at http://127.0.0.1:8812/`. Leave this window open while you test.
    - Says the port "is already in use": another copy is running. Either use the copy that's already running, or paste the command the message gives (it ends in `--port 8820`), then open `http://127.0.0.1:8820` in Chrome instead of the address in step 4.
 4. **Open the page.** In Chrome, go to `http://127.0.0.1:8812`.
-5. **Start the camera.** Tap **Start camera**. Chrome then asks to use the camera: click **Allow**. Dots and lines should appear on your hand.
+5. **Start the camera.** Scroll down to **Sign reading (experimental)** and tap **Start camera**. Chrome then asks to use the camera: click **Allow**. Dots and lines should appear on your hand.
 6. **When you're done:** click the Terminal window and press Control and C together. That stops Countersign.
 
 ## The 5 checks that matter most
@@ -39,7 +39,7 @@ Write one word per row: **worked**, **missed**, or **wrong** (and what you saw).
 | 10 | Tap **Done** mid-sentence, then **Undo word** | Done ends it now. Undo removes the last word | |
 | 11 | Spell your name, then sign a word | The letters stay, and the word comes after them | Fast spelling is missed: each letter needs a third of a second hold. |
 | 12 | Cover the camera, or pick a text file with **Use a photo** | A plain message says what went wrong | |
-| 13 | Tap **Captions first** under the caption. Tap each of the four "How would you like to talk?" buttons. Then tap **Captions first** again | Big captions, staff card and phone link first, sign reading behind a button. The second tap brings the usual layout back | New (Dec 11). The button wording is a draft until a Deaf adviser sees it. |
+| 13 | Tap **Sign reading (experimental)** on the customer's side to close it. Tap each of the four "How would you like to talk?" buttons. Then tap **Sign reading** again | The camera part goes away and comes back; each button shows the choice big and starts that way of talking | The button wording is a draft until a Deaf adviser sees it. |
 
 ## Then
 Keep the row numbers with your one-word answers, plus anything odd. That is the most useful feedback for the build.
