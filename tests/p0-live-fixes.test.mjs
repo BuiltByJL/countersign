@@ -240,7 +240,7 @@ test("autoClearNow runs when only phone link or ownerInput/customerInput/notes i
     interim: nodes.interim, zhEl: nodes.zhEl, earlier: nodes.earlier, srLog: nodes.srLog, history: nodes.history,
     cueTimer: null, lastKind: null, lastFinal: null,
     clearTimeout() {}, updateCount() {}, setLang: (l) => langs.push(l), SR: null, listening: false, stopping: false, status: mkNode(), document: {},
-    places: { setTurn() {}, fillHint() {} },
+    places: { setTurn() {}, fillHint() {}, forgetTyping() {} },
     window: {
       speechSynthesis: null,
       CounterTalk: {

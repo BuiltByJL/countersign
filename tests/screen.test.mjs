@@ -105,8 +105,8 @@ screen("faults 6 and 7: Spanish reaches the phone and the resident's own buttons
   assert.match(await counter.locator("#customerPhrases button", { hasText: "I need a form" }).textContent(), /Necesito un formulario/);
   assert.equal(await counter.locator("#customerPhrases button:not(.unfold):not(:has(.second[lang=es]))").count(), 0, "every phrase");
   assert.equal(await counter.locator("#prefChoices button:not(:has(.second[lang=es]))").count(), 0, "every way to talk");
-  assert.ok(await inView(counter, ".stage .unchecked"));
-  assert.match(await counter.textContent(".stage .unchecked"), /Nobody has checked this Spanish/);
+  assert.ok(await inView(counter, ".customer .unchecked"));
+  assert.match(await counter.textContent(".customer .unchecked"), /Nobody has checked this Spanish/);
   await phrase(counter, "owner", "Please fill out this form");
   await phone.waitForSelector("#pMsgs li.them .second");
   assert.equal(await phone.textContent("#pMsgs li.them .second"), "Por favor, complete este formulario");
@@ -116,7 +116,7 @@ screen("faults 6 and 7: Spanish reaches the phone and the resident's own buttons
   await counter.click("#langEn");
   await phone.waitForFunction(() => !document.querySelector("#pPhrases .second"));
   assert.equal(await counter.locator("#customerPhrases .second").count(), 0);
-  assert.equal(await counter.isVisible(".stage .unchecked"), false);
+  assert.equal(await counter.isVisible(".customer .unchecked"), false);
   await close();
 });
 
@@ -336,10 +336,12 @@ screen("Clear leaves nothing of the last person: words, notes, flip, size, side,
     const looks = () => tab.evaluate(() => ({ size: getComputedStyle(document.getElementById("message")).fontSize, phrases: document.querySelectorAll(".phrases.open").length }));
     const before = await looks();
     await tab.click("#more > summary");
-    await tab.fill("#notes", secret);
+    await tab.click("#notes");
+    await tab.keyboard.type(secret);
     await tab.click("#notesShow");
     await customerSays(tab, secret);
-    await tab.fill("#customerInput", secret);
+    await tab.click("#customerInput");
+    await tab.keyboard.type(secret);     // typed key by key, so there is something to undo
     await tab.click(more("customer"));
     await tab.click("#langEs");
     for (const id of ["#biggerBtn", "#smallerBtn", "#smallerBtn", "#smallerBtn", "#flipBtn"]) await tab.click(id);
@@ -355,9 +357,15 @@ screen("Clear leaves nothing of the last person: words, notes, flip, size, side,
     assert.deepEqual(after, { page: false, typed: "", stored: false, flipped: false, pressed: "false", lang: "langEn", side: "staff", scroll: 0, more: false }, at);
     assert.deepEqual(await looks(), before, at);
     await tab.click("#more > summary");
-    await tab.focus("#notes");
-    await tab.keyboard.press("ControlOrMeta+z");
-    assert.equal(await tab.inputValue("#notes"), "", "undo brings nothing back");
+    for (const id of ["ownerInput", "customerInput", "notes"]) {
+      if (id === "customerInput") await pickSide(tab, "customer"); else if (width < 900) await pickSide(tab, "staff");
+      await tab.click("#" + id);
+      for (const keys of ["ControlOrMeta+z", "ControlOrMeta+z", "ControlOrMeta+Shift+z", "ControlOrMeta+Shift+z", "ControlOrMeta+Shift+z"]) {
+        await tab.keyboard.press(keys);
+        assert.equal(await tab.inputValue("#" + id), "", `${id}: undo and redo bring nothing back, ${at}`);
+      }
+    }
+    await pickSide(tab, "staff");
     await tab.goto("about:blank");
     await tab.goBack({ waitUntil: "load" });
     await tab.waitForTimeout(200);
@@ -366,6 +374,25 @@ screen("Clear leaves nothing of the last person: words, notes, flip, size, side,
     assert.equal(await tab.locator("#display.flipped").count(), 0, "the next message is the right way up");
     await tab.close();
   }
+});
+
+screen("after Clear the boxes work as before: Enter, the hint, a phrase to finish", async () => {
+  const tab = await browser.open(OFFICE);
+  await phrase(tab, "owner", "Yes");
+  await tab.click("#clearBtn");
+  await tab.click(more("owner"));
+  await phrase(tab, "owner", "The fee is $");
+  assert.equal(await tab.evaluate(() => document.activeElement.id), "ownerInput");
+  await tab.keyboard.press("Enter");
+  assert.match(await tab.textContent("#ownerInput-hint"), /Add the amount/);
+  await tab.keyboard.type("12");
+  await tab.keyboard.press("Enter");
+  assert.equal(await tab.textContent("#message"), "The fee is $12");
+  await tab.click("#customerInput");
+  await tab.keyboard.type("Thank you");
+  await tab.keyboard.press("Enter");
+  assert.equal(await tab.textContent("#message"), "Thank you");
+  await tab.close();
 });
 
 screen("Clear stops live captions, and words the browser hands over late never show", async () => {
@@ -410,6 +437,44 @@ screen("on a phone, Your turn is on the screen after every message, and from far
     await tab.fill("#customerInput", "Thank you");
     await tab.press("#customerInput", "Enter");
     assert.ok(await seen("staff"), `answered, ${height}`);
+    await tab.close();
+  }
+});
+
+screen("on a laptop, Your turn stays in sight too, however far the phrases go", async () => {
+  for (const [width, height] of [[1024, 768], [1280, 800], [1280, 640]]) {
+    const tab = await browser.open(OFFICE, width, height);
+    await tab.click(more("owner"));
+    for (const words of ["The fee is 25 dollars.", "Please pay at Window 2."]) {
+      await tab.fill("#ownerInput", words);
+      await tab.press("#ownerInput", "Enter");
+      assert.ok(await inView(tab, "#customerTitle .your-turn"), `${words} at ${width}x${height}`);
+    }
+    await tab.close();
+  }
+});
+
+screen("Spanish and Chinese on the big panel are always marked as not checked, and the English stays big", async () => {
+  for (const [width, height] of [[375, 812], [1024, 768]]) {
+    const tab = await browser.open(OFFICE, width, height);
+    for (const [button, words] of [["#langEs", /Sin revisar\. Not checked\./], ["#langZh", /未经检查。 Not checked\./]]) {
+      await tab.click(button);
+      await tab.click(more("owner"));
+      await tab.fill("#ownerInput", "The fee is $25");
+      await tab.press("#ownerInput", "Enter");
+      assert.ok(await inView(tab, "#zhMark"), `the fee, ${width}`);
+      assert.match(await tab.textContent("#zhMark"), words);
+      await phrase(tab, "owner", "Please fill out this form");
+      assert.ok(await tab.evaluate(() => parseFloat(getComputedStyle(document.getElementById("message")).fontSize)) >= 36, `big words at ${width}`);
+      await tab.fill("#ownerInput", "Ask for Dana at the desk");
+      await tab.press("#ownerInput", "Enter");
+      await tab.waitForTimeout(100);
+      assert.equal(await tab.isVisible("#zhMark"), false, "nothing translated, nothing to mark");
+      await tab.click(more("owner"));
+      await tab.evaluate(() => scrollTo(0, 0));
+    }
+    await tab.click("#tryBtn");
+    assert.ok(await tab.isVisible("#tryIt .unchecked"), "in the demo");
     await tab.close();
   }
 });

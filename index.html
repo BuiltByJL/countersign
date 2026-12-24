@@ -63,7 +63,7 @@
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   html { scroll-padding-bottom: 88px; }   /* nor does the typing row */
-  html { scroll-padding-top: calc(var(--panel) + 24px); }   /* the panel stays on screen and never covers a focused button */
+  html { scroll-padding-top: calc(var(--panel) + 80px); }   /* the panel stays on screen and never covers a focused button */
   body { margin: 0; font-family: var(--sans); font-size: 16px; line-height: 1.5; background: var(--card); color: var(--ink); }
   [hidden] { display: none !important; }
   svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -201,8 +201,9 @@
   #zhGet { display: inline-block; max-width: 100%; white-space: normal; }
   #display.flipped ~ #zhHelp { transform: rotate(180deg); }   /* turns with the caption */
   .unchecked { margin: 0; font-size: 15px; color: var(--ink-2); }
-  .stage > .unchecked { padding: 24px var(--gutter) 12px; }
-  .stage:has(#zh:not(:empty)) #zhHelp:not([hidden]) ~ .unchecked { display: none; }   /* that line says it already */
+  .customer > .unchecked, .pref .unchecked { margin: 0 0 12px; }
+  #zhMark { margin-top: 4px; font-size: 14px; line-height: 1.3; }
+  #zh:empty + #zhMark, #zh.none + #zhMark { display: none; }   /* no Spanish or Chinese to mark */
 
   /* ---------- the two sides ---------- */
   .app > .staff { --role: var(--owner); --wash: var(--staff-wash); --edge: var(--staff-edge); --hover: var(--staff-hover); }
@@ -212,6 +213,8 @@
   .side-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 16px; min-height: 48px; }
   h2 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; margin: 0; }
   .side-h h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 26px; letter-spacing: -.02em; }
+  /* It stays under the panel while its side is on screen, so "Your turn" is always in sight. */
+  .side-h { position: sticky; top: var(--panel); z-index: 3; margin: -12px calc(-1 * var(--gutter)) 0; padding: 12px var(--gutter) 8px; background: var(--wash); }
   .side-h > button { margin-left: auto; min-height: 48px; font-weight: 600; }
   /* Who answers next. Yellow and green swap with the side it is on. */
   .your-turn, .try-turn { padding: 4px 12px; border-radius: 8px; background: var(--green); color: #fff; font-size: 16px; font-weight: 600; letter-spacing: 0; line-height: 1.4; }
@@ -444,7 +447,7 @@
     .side-tabs button[aria-pressed="false"] { background: var(--card); color: var(--ink-2); font-weight: 500; }
     .side-tabs button:focus-visible { outline-offset: -5px; }
     .side-h h2 { display: none; }
-    .side-h { flex-wrap: nowrap; }
+    .side-h { position: static; flex-wrap: nowrap; margin: 0 0 16px; padding: 0; }
     .side-h > button { flex: 1 1 auto; margin: 0; }
     .side-h > .unfold { flex: 0 1 auto; padding: 0 8px; border-color: transparent; background: transparent; color: var(--ink-2); font-size: 16px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
     .app > :is(.staff, .customer) { padding-top: 24px; }
@@ -523,7 +526,7 @@
     #pState { grid-column: 2; grid-row: auto; }
   }
   @media (max-height: 500px) {
-    .side-tabs, .stack > .row { position: static; }   /* a phone on its side: leave room for the phrases */
+    .side-tabs, .side-h, .stack > .row { position: static; }   /* a phone on its side: leave room for the phrases */
     .p-bar { padding-block: 6px; }
     .p-place { display: none; }
     #pPhrases { max-height: 58px; }
@@ -565,11 +568,11 @@
         <div><span>Deaf customer</span><strong>Read, then answer</strong><p>Share this screen, or the customer uses their own phone.</p></div>
       </div>
       <div id="zh"></div>
+      <div id="zhMark" class="unchecked" hidden></div>
       <div id="interim"></div>
       <div id="capStopped" hidden></div>
     </div>
     <div id="zhHelp" hidden><p id="zhNote" tabindex="-1"></p><button id="zhGet" hidden></button></div>
-    <p class="unchecked" hidden></p>
     <!-- Screen readers: each finished caption, once (the box above also holds half-formed words). -->
     <div id="srLog" class="sr-only" role="log" aria-live="polite"></div>
     <p id="clearedNote" class="note" role="status" hidden>Cleared for privacy after 5 quiet minutes. Nothing was saved.</p>
@@ -616,6 +619,7 @@
       <h2 id="customerTitle">Customer<span class="your-turn" data-turn="customer" hidden>Your turn</span></h2>
       <button id="phoneShortcut" class="go" aria-controls="phoneCard"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Text from a phone</button>
     </div>
+    <p class="unchecked" hidden></p>
     <div class="stack">
       <div class="phrases" id="customerPhrases"></div>
       <div class="row">
@@ -675,6 +679,7 @@
 
   <div id="prefCard" class="pref" role="group" aria-labelledby="prefTitle">
     <p id="prefTitle" class="pref-h">How would you like to talk?<span>Optional. Customer: tap one and staff will follow.</span></p>
+    <p class="unchecked" hidden></p>
     <div class="phrases" id="prefChoices"></div>
   </div>
 
@@ -968,11 +973,11 @@
     if (lang === "zh" && /[\u4e00-\u9fff]/.test(text)) return;
     var want = lang;
     zhEl.lang = HTML_LANG[want];
-    zhEl.textContent = "…";
+    zhEl.textContent = "…"; zhEl.className = "none";
     showHelp();
     function put(t) {
       if (lang !== want || message.textContent !== text) return;
-      zhEl.textContent = t || NONE[want];
+      zhEl.textContent = t || NONE[want]; zhEl.className = t ? "" : "none";
       showHelp();
       if (t && window.CounterTalk.relaySecond) window.CounterTalk.relaySecond(text, t, HTML_LANG[want]);   // the phone shows both too
       if (!say || !t) return;
@@ -1166,12 +1171,13 @@
   // A phrase ending in "…" goes into the box to finish; others show right away.
   var UNFINISHED = {};   // typing box id -> the phrases that need something added
   function makePhrases(list, containerId, inputId, from) {
-    var box = $(containerId), input = $(inputId);
+    var box = $(containerId);
     UNFINISHED[inputId] = list;
     list.forEach(function (p) {
       var btn = document.createElement("button");
       btn.textContent = p;
       btn.addEventListener("click", function () {
+        var input = $(inputId);   // looked up each time: Clear puts a new box in its place
         if (/…$/.test(p) || /\$$/.test(p)) {
           input.value = p.replace(/…$/, " ");
           places.fillHint(document, inputId, p);
@@ -1189,8 +1195,8 @@
   places.watchCaption(document, window);   // keeps long captions inside the box
 
   function wireInput(inputId, btnId, from) {
-    var input = $(inputId);
     function send() {
+      var input = $(inputId);
       // "The fee is $" with no amount says nothing: keep it in the box and say what is missing.
       var half = places.unfinished(input.value, UNFINISHED[inputId]);
       if (half) { places.fillHint(document, inputId, half); input.focus(); return; }
@@ -1198,8 +1204,8 @@
       places.fillHint(document, inputId, "");
     }
     $(btnId).addEventListener("click", send);
-    input.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) send();
+    $(inputId).parentNode.addEventListener("keydown", function (e) {
+      if (e.target.id === inputId && e.key === "Enter" && !e.isComposing && e.keyCode !== 229) send();
     });
   }
   wireInput("customerInput", "customerSend", "customer");
@@ -1248,6 +1254,7 @@
     $("interpreterStep").hidden = true;
     // Everything the last person typed, and how the screen was turned, sized and scrolled for them.
     ["notes", "ownerInput", "customerInput"].forEach(function (id) { $(id).value = ""; });
+    places.forgetTyping(document, ["notes", "ownerInput", "customerInput", "teachWord"]);
     ["ownerInput", "customerInput"].forEach(function (id) { places.fillHint(document, id, ""); });
     display.classList.remove("flipped"); $("flipBtn").setAttribute("aria-pressed", "false");
     if (listening || stopping) dropListening();   // words still being heard are the last person's too
@@ -2312,7 +2319,7 @@ function pickFile(inputId, start) {
 $("videoBtn").addEventListener("click", pickFile("videoFile", startVideo));
 $("photoBtn").addEventListener("click", pickFile("photoFile", startPhoto));
 $("teachBtn").addEventListener("click", startRecording);
-$("teachWord").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) startRecording(); });
+$("teachWord").parentNode.addEventListener("keydown", (e) => { if (e.target.id === "teachWord" && e.key === "Enter" && !e.isComposing) startRecording(); });
 $("signClear").addEventListener("click", () => {
   pipeline.clear();
   applySentence(sentence.clear());
@@ -2744,6 +2751,7 @@ import { mountTryIt } from "./src/ui/try-it.js";
     window.CounterTalk.resetSize();
     state.oldSize = null;
     bigCaptions(state, hooks());
+    if (office) { layout = "captions"; renderSigns(); }   // sign reading closed again; the shop remembers its own choice
     window.CounterPlaces.freshStart(document, window);
   };
   // The code has done its job: go back to the words and the staff side, ready to answer.

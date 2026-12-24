@@ -46,7 +46,9 @@ export function mountTryIt(doc, talk) {
   const titles = make("div");
   const title = make("h2", "", "One talk, both sides");
   title.id = "tryTitle";
-  titles.append(title, make("p", "try-label", DEMO_LABEL));
+  const unchecked = make("p", "try-label unchecked");   // filled in while Spanish or Chinese is picked
+  unchecked.hidden = true;
+  titles.append(title, make("p", "try-label", DEMO_LABEL), unchecked);
   const close = make("button", "quiet", "Close");
   close.type = "button";
   head.append(titles, close);

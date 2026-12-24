@@ -229,6 +229,16 @@
     win.scrollTo(0, 0);
   }
 
+  // For Clear: an emptied box still gives its words back to undo and redo (Cmd+Z, Cmd+Shift+Z).
+  // A new box in its place has nothing to give back.
+  function forgetTyping(doc, ids) {
+    ids.forEach(function (id) {
+      var box = doc.getElementById(id), fresh = box.cloneNode(false);
+      fresh.value = "";
+      box.replaceWith(fresh);
+    });
+  }
+
   // For Clear: the page as the next person should find it.
   function freshStart(doc, win) {
     Array.prototype.forEach.call(doc.querySelectorAll(".unfold"), function (b) { b.fold(); });
@@ -302,7 +312,7 @@
       line.setAttribute("role", "status");
       input.parentNode.insertBefore(line, input);   // in the typing row, so it is on screen whenever the box is
       input.setAttribute("aria-describedby", line.id);
-      input.addEventListener("input", function () { if (!input.value) line.textContent = ""; });
+      input.parentNode.addEventListener("input", function (ev) { if (ev.target.id === inputId && !ev.target.value) line.textContent = ""; });
     }
     line.textContent = phrase ? hintFor(phrase, sendName(doc, inputId)) : "";
   }
@@ -332,6 +342,8 @@
   // Said where those words show: nobody who speaks the language has read them.
   var UNCHECKED = { es: ["Nadie ha revisado este español.", "Nobody has checked this Spanish."],
     "zh-Hans": ["没有人检查过这些中文。", "Nobody has checked this Chinese."] };
+  // On the big panel it is two words, so the message stays big.
+  var UNCHECKED_SHORT = { es: ["Sin revisar.", "Not checked."], "zh-Hans": ["未经检查。", "Not checked."] };
   function uncheckedNote(doc, tag) {
     Array.prototype.forEach.call(doc.querySelectorAll(".unchecked"), function (el) {
       el.textContent = "";
@@ -340,7 +352,7 @@
       [tag, "en"].forEach(function (l, i) {
         var part = doc.createElement("span");
         part.lang = l;
-        part.textContent = (i ? " " : "") + UNCHECKED[tag][i];
+        part.textContent = (i ? " " : "") + (el.id === "zhMark" ? UNCHECKED_SHORT : UNCHECKED)[tag][i];
         el.appendChild(part);
       });
     });
@@ -411,7 +423,7 @@
   }
 
   root.CounterPlaces = { readPlace: readPlace, OFFICE: OFFICE, officeWords: officeWords, applyOfficePage: applyOfficePage,
-    foldPhrases: foldPhrases, pickSide: pickSide, backToTalk: backToTalk, freshStart: freshStart, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
+    foldPhrases: foldPhrases, pickSide: pickSide, backToTalk: backToTalk, freshStart: freshStart, forgetTyping: forgetTyping, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
     watchCaption: watchCaption, hintFor: hintFor, fillHint: fillHint,
     fillGap: fillGap, unfinished: unfinished, setTurn: setTurn, secondWords: secondWords, uncheckedNote: uncheckedNote, moreLabel: moreLabel };
 })(typeof globalThis !== "undefined" ? globalThis : this);

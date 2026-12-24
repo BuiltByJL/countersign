@@ -173,7 +173,7 @@ Then open `http://127.0.0.1:8812`. Double-clicking `index.html` no longer loads 
 **At the counter:** the app starts with the front camera. Tap "Use back camera" if the screen should face staff while the back camera faces the customer.
 
 ## Tested so far
-- 469 automatic checks of the sign logic, double letters, caption builder, sentence builder, scoring, back end, accessibility (contrast, screen readers, focus), the offline copy and the town office screen (`npm test`). 33 of them open the page in a real browser at phone, tablet and laptop size; they need Playwright and are skipped without it ([how to run them](tests/helpers/browser.mjs)).
+- 472 automatic checks of the sign logic, double letters, caption builder, sentence builder, scoring, back end, accessibility (contrast, screen readers, focus), the offline copy and the town office screen (`npm test`). 36 of them open the page in a real browser at phone, tablet and laptop size; they need Playwright and are skipped without it ([how to run them](tests/helpers/browser.mjs)).
 - The letter readers on 712 real photos (see [Measured](#measured)).
 - The page in a desktop browser at tablet and phone width, using photo and video files in place of a live camera. A photo went all the way to a caption. A short test video was tracked, but that clip was too short to produce a caption in our check.
 - Phone texting between two browser windows over the real PeerJS service (earlier version).

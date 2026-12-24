@@ -54,7 +54,7 @@ test("after 'Type on my phone', keyboard focus lands on the phone button (2.4.3)
 });
 
 test("the panel that stays on screen never hides the focused button (2.4.11)", () => {
-  assert.match(page, /html \{ scroll-padding-top: calc\(var\(--panel\) \+ 24px\); \}/);
+  assert.match(page, /html \{ scroll-padding-top: calc\(var\(--panel\) \+ 80px\); \}/);
 });
 
 test("'reduce motion' also stops smooth scrolling", () => {
