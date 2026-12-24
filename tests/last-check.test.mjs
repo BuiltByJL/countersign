@@ -81,3 +81,27 @@ screen("live captions: the newest spoken word is always on the panel, and the ne
     await tab.close();
   }
 });
+
+screen("on the resident's phone every translated message keeps its own not-checked mark, whatever language staff pick next", async () => {
+  const counter = await browser.open(OFFICE);
+  await counter.click("#phoneShortcut");
+  await counter.waitForSelector("#qr svg");
+  const phone = await browser.open(await counter.textContent("#joinLink"), 375);
+  await phone.waitForSelector('#pState[data-state="connected"]');
+  const marks = () => phone.locator("#pMsgs li:has(.second)").evaluateAll((all) => all.map((li) => [li.querySelector(".second").lang, li.querySelector(".second-mark")?.textContent || "no mark"]));
+  await counter.click("#langEs");
+  await says(counter, "owner", "The fee is $25");
+  await says(counter, "owner", "Please fill out this form");
+  await phone.waitForFunction(() => document.querySelectorAll("#pMsgs .second").length === 2);
+  const es = "Sin revisar. Not checked.", zh = "未经检查。 Not checked.";
+  assert.deepEqual(await marks(), [["es", es], ["es", es]]);
+  assert.ok(await inView(phone, "#pMsgs li:last-child .second-mark"));
+  await counter.click("#langZh");
+  await phone.waitForSelector("#pMsgs .second[lang=zh-Hans]");
+  assert.deepEqual(await marks(), [["es", es], ["zh-Hans", zh]], "Chinese picked");
+  await counter.click("#langEn");
+  await phone.waitForFunction(() => !document.querySelector("#pPhrases .second"));
+  assert.deepEqual(await marks(), [["es", es], ["zh-Hans", zh]], "English picked");
+  await phone.close();
+  await counter.close();
+});

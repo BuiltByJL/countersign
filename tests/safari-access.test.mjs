@@ -199,7 +199,7 @@ test("phone: the Spanish line sits under its own message, once, and never under 
   p.conn.emit("data", { t: "msg", from: "owner", text: "Yes" });
   p.conn.emit("data", { t: "second", text: "Yes", second: "Sí", lang: "es" });
   p.conn.emit("data", { t: "second", text: "Yes", second: "Sí", lang: "es" });
-  assert.equal(p.lines().at(-1), "StaffYesSí");
+  assert.equal(p.lines().at(-1), "StaffYesSíSin revisar. Not checked.");
   p.conn.emit("data", { t: "msg", from: "owner", text: "No" });
   p.conn.emit("data", { t: "second", text: "Yes", second: "Sí", lang: "es" });
   assert.equal(p.lines().at(-1), "StaffNo");

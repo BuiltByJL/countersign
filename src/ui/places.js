@@ -348,13 +348,20 @@
     Array.prototype.forEach.call(doc.querySelectorAll(".unchecked"), function (el) {
       el.textContent = "";
       el.hidden = !UNCHECKED[tag];
-      if (el.hidden) return;
-      [tag, "en"].forEach(function (l, i) {
-        var part = doc.createElement("span");
-        part.lang = l;
-        part.textContent = (i ? " " : "") + (el.id === "zhMark" ? UNCHECKED_SHORT : UNCHECKED)[tag][i];
-        el.appendChild(part);
-      });
+      if (!el.hidden) bothWays(doc, el, tag, (el.id === "zhMark" ? UNCHECKED_SHORT : UNCHECKED)[tag]);
+    });
+  }
+  // The short mark for one translated message on the resident's phone. It belongs to those words, so it
+  // stays with them whatever language is picked later.
+  function uncheckedMark(doc, el, tag) { bothWays(doc, el, tag, UNCHECKED_SHORT[tag]); }
+  // words: in the picked language, then in English, each marked so a screen reader uses the right voice.
+  function bothWays(doc, el, tag, words) {
+    el.textContent = "";
+    [tag, "en"].forEach(function (l, i) {
+      var part = doc.createElement("span");
+      part.lang = l;
+      part.textContent = (i ? " " : "") + words[i];
+      el.appendChild(part);
     });
   }
 
@@ -426,5 +433,5 @@
   root.CounterPlaces = { readPlace: readPlace, OFFICE: OFFICE, officeWords: officeWords, applyOfficePage: applyOfficePage,
     foldPhrases: foldPhrases, pickSide: pickSide, backToTalk: backToTalk, freshStart: freshStart, forgetTyping: forgetTyping, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
     watchCaption: watchCaption, hintFor: hintFor, fillHint: fillHint,
-    fillGap: fillGap, unfinished: unfinished, setTurn: setTurn, secondWords: secondWords, uncheckedNote: uncheckedNote, moreLabel: moreLabel };
+    fillGap: fillGap, unfinished: unfinished, setTurn: setTurn, secondWords: secondWords, uncheckedNote: uncheckedNote, uncheckedMark: uncheckedMark, moreLabel: moreLabel };
 })(typeof globalThis !== "undefined" ? globalThis : this);
