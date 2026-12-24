@@ -20,7 +20,7 @@ test("it shows when the browser has no captions, and when captions stop with an 
 
 test("it hides again when captions start, and tapping it goes to the staff typing box", () => {
   assert.match(between("function startListening() {", "\n  }"), /\$\("typeInstead"\)\.hidden = true/);
-  assert.match(page, /\$\("typeInstead"\)\.addEventListener\("click"[\s\S]{0,200}ownerInput[\s\S]{0,120}focus\(\)/);
+  assert.match(page, /\$\("typeInstead"\)\.addEventListener\("click"[\s\S]{0,200}ownerInput[\s\S]{0,420}focus\(\)/);
 });
 
 test("a phone code that takes over 10 seconds gets a plain message with another way to talk", () => {

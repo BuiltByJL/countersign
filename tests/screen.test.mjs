@@ -232,6 +232,100 @@ screen("the flipped caption keeps clear of the panel's own buttons", async () =>
   await tab.close();
 });
 
+// ---------- what a cold tester ran into on Dec 24 ----------
+screen("the big words are on the screen after every message, however far down the page is", async () => {
+  for (const width of [375, 1280]) {
+    const { counter, phone, close } = await pair();
+    await counter.setViewportSize({ width, height: width < 700 ? 667 : 800 });
+    await counter.click("#ownerPhrases .unfold");
+    await counter.locator("#ownerInput").scrollIntoViewIfNeeded();
+    await counter.fill("#ownerInput", "The fee is $12");
+    await counter.press("#ownerInput", "Enter");
+    assert.ok(await inView(counter, "#message"), `staff typed, at ${width}`);
+    await counter.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await phone.fill("#pInput", "Thank you");
+    await phone.click("#pSend");
+    await counter.waitForFunction(() => document.getElementById("message").textContent === "Thank you");
+    assert.ok(await inView(counter, "#message"), `from the phone, at ${width}`);
+    await counter.mouse.wheel(0, 250);
+    await counter.waitForTimeout(200);
+    assert.ok(await counter.evaluate(() => scrollY) > 100 && await inView(counter, "#message"), `after scrolling, at ${width}`);
+    await close();
+  }
+});
+
+screen("once a phone joins, the counter is back at the words with the staff box ready", async () => {
+  const counter = await browser.open(OFFICE, 375);
+  await pickSide(counter, "customer");
+  await counter.click("#phoneShortcut");
+  await counter.waitForSelector("#qr svg");
+  const phone = await browser.open(await counter.textContent("#joinLink"), 375);
+  await phone.waitForSelector('#pState[data-state="connected"]');
+  await counter.waitForTimeout(100);
+  assert.ok(await inView(counter, "#ownerInput"));
+  await phone.close();
+  await counter.close();
+});
+
+screen("Clear leaves nothing half-typed for the next person, and its note goes at the next key", async () => {
+  const tab = await browser.open(OFFICE);
+  await phrase(tab, "owner", "Yes");
+  await tab.fill("#customerInput", "My case number is 555");
+  await tab.fill("#ownerInput", "Your case");
+  await tab.click("#clearBtn");
+  assert.equal(await tab.inputValue("#customerInput") + await tab.inputValue("#ownerInput"), "");
+  assert.ok(await inView(tab, "#clearedNote"));
+  await tab.keyboard.press("Tab");
+  assert.equal(await tab.isVisible("#clearedNote"), false);
+  await tab.close();
+});
+
+screen("choosing Type instead puts the captions warning away, and so does Stop", async () => {
+  for (const next of ["#typeInstead", "#listenBtn"]) {
+    const tab = await browser.open(OFFICE, 375);
+    await tab.click("#listenBtn");           // the pretend service never answers, like an unanswered question
+    await tab.waitForSelector("#typeInstead", { timeout: 6000 });
+    await tab.click(next);
+    assert.equal(await tab.isVisible("#captionHelp"), false, next);
+    assert.equal(await tab.textContent("#listenBtn"), "Start live captions");
+    await tab.close();
+  }
+});
+
+screen("keyboard only: whatever has the focus is in view, never under the panel or the typing row", async () => {
+  for (const [address, width] of [[OFFICE, 375], [OFFICE, 1280], ["", 375]]) {
+    const tab = await browser.open(address, width);
+    await phrase(tab, "owner", "Yes");
+    await tab.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
+    const hidden = [];
+    for (let i = 0; i < 45; i++) {
+      await tab.keyboard.press("Tab");
+      const lost = await tab.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return null;
+        const r = el.getBoundingClientRect(), x = r.left + r.width / 2;
+        const seen = [r.top + 3, r.bottom - 3].every((y) => { const at = document.elementFromPoint(x, y); return at && (el.contains(at) || at.contains(el)); });
+        return seen || r.height > innerHeight / 2 ? null : el.id || el.textContent.slice(0, 30);
+      });
+      if (lost) hidden.push(lost);
+    }
+    assert.deepEqual(hidden, [], `${address || "shop"} at ${width}`);
+    await tab.close();
+  }
+});
+
+screen("keyboard only: the first Tab offers the resident's side; a tap on a half of the panel goes there too", async () => {
+  const tab = await browser.open(OFFICE, 375);
+  await tab.keyboard.press("Tab");
+  assert.equal(await tab.evaluate(() => document.activeElement.textContent), "Go to the resident's side");
+  await tab.keyboard.press("Enter");
+  assert.equal(await tab.evaluate(() => document.activeElement.textContent), "Yes");
+  await tab.click('.side-tabs [data-side="staff"]');
+  await tab.click("#sides > div:last-child");
+  assert.ok(await tab.isVisible("#customerInput"));
+  await tab.close();
+});
+
 screen("every button is at least 44 pixels each way, and no text is under 13 pixels", async () => {
   for (const [address, width] of [[OFFICE, 375], ["", 375], [OFFICE, 1280], ["", 1280], [OFFICE + "#join=bad", 375]]) {
     const tab = await browser.open(address, width);

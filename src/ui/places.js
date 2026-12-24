@@ -185,9 +185,30 @@
       Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === side)); });
     }
     Array.prototype.forEach.call(buttons, function (b) { b.addEventListener("click", function () { set(b.getAttribute("data-side")); }); });
+    // A tap on a person's half of the opening panel goes to their side too.
+    Array.prototype.forEach.call(doc.querySelectorAll("#sides > div"), function (half, i) {
+      half.addEventListener("click", function () {
+        set(i ? "customer" : "staff");
+        if (!narrow()) doc.getElementById(i ? "customerInput" : "ownerInput").focus();   // on a phone that would bring up the keyboard
+      });
+    });
+    doc.getElementById("skipToCustomer").addEventListener("click", function (ev) {
+      ev.preventDefault();
+      set("customer");
+      doc.querySelector("#customerPhrases button:not(.extra)").focus();
+    });
+    function narrow() { return doc.defaultView.matchMedia("(max-width: 900px)").matches; }
     // "How would you like to talk?" is the resident's: their typing box has to be there to land in.
     doc.getElementById("prefChoices").addEventListener("click", function () { set("customer"); }, true);
     set("staff");
+  }
+
+  // Back to the words and the staff side. Not while someone is part-way through typing.
+  function backToTalk(doc, win) {
+    var typing = doc.activeElement;
+    if (typing && /^(INPUT|TEXTAREA)$/.test(typing.tagName) && String(typing.value || "").trim()) return;
+    doc.querySelector('.side-tabs [data-side="staff"]').click();
+    win.scrollTo(0, 0);
   }
 
   // The camera stays off until the person explicitly starts it.
@@ -330,7 +351,7 @@
     var list = doc.getElementById("ownerPhrases"), caption = doc.getElementById("display");
     if (!list || !caption) return;
     var box = list.getBoundingClientRect();
-    if (box.top >= caption.getBoundingClientRect().bottom - 1 && box.bottom <= win.innerHeight + 1) return;
+    if (box.top >= Math.max(0, caption.getBoundingClientRect().bottom - 1) && box.bottom <= win.innerHeight + 1) return;
     var typing = doc.activeElement;
     var draft = typing && /^(INPUT|TEXTAREA)$/.test(typing.tagName) ? String(typing.value || "").trim() : "";
     if (draft && draft !== text) return;
@@ -364,7 +385,7 @@
   }
 
   root.CounterPlaces = { readPlace: readPlace, OFFICE: OFFICE, officeWords: officeWords, applyOfficePage: applyOfficePage,
-    foldPhrases: foldPhrases, pickSide: pickSide, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
+    foldPhrases: foldPhrases, pickSide: pickSide, backToTalk: backToTalk, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
     watchCaption: watchCaption, hintFor: hintFor, fillHint: fillHint,
     fillGap: fillGap, unfinished: unfinished, setTurn: setTurn, secondWords: secondWords, uncheckedNote: uncheckedNote, moreLabel: moreLabel };
 })(typeof globalThis !== "undefined" ? globalThis : this);
