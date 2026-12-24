@@ -210,7 +210,7 @@ screen("translated buttons are never on the screen without the note that nobody 
 });
 
 screen("keyboard only, with Spanish picked: the note never covers what has the focus", async () => {
-  for (const [width, height] of [[375, 667], [1024, 768]]) {
+  for (const [width, height] of [[375, 667], [1024, 768], [568, 320]]) {
     const tab = await browser.open(OFFICE, width, height);
     await tab.click("#langEs");
     await pickSide(tab, "customer");
@@ -229,6 +229,19 @@ screen("keyboard only, with Spanish picked: the note never covers what has the f
       if (lost) hidden.push(lost);
     }
     assert.deepEqual(hidden, [], `${width}x${height}`);
+    await tab.close();
+  }
+});
+
+screen("a message that fits leaves the panel nothing to scroll, so it is not one more stop for the Tab key", async () => {
+  for (const [place, width, height] of [["", 375, 667], [OFFICE, 667, 375], [OFFICE, 1024, 600]]) {
+    const tab = await browser.open(place, width, height);
+    for (const pick of ["#langEs", "#langZh"]) {
+      await tab.click(pick);
+      await says(tab, "owner", "Thank you");
+      await tab.waitForFunction(() => document.getElementById("zh").textContent.length > 1);
+      assert.equal(await tab.evaluate(() => { const d = document.getElementById("display"); return d.scrollHeight - d.clientHeight; }), 0, `${pick}, ${place || "shop"} at ${width}x${height}`);
+    }
     await tab.close();
   }
 });

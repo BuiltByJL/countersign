@@ -387,7 +387,7 @@
   function fitCaption(doc) {
     var box = doc.getElementById("display");
     if (!box) return 1;
-    function fits(fit) { box.style.setProperty("--fit", String(fit)); return box.scrollHeight <= box.clientHeight + 1; }
+    function fits(fit) { box.style.setProperty("--fit", String(fit)); return box.scrollHeight <= box.clientHeight; }   // not even 1 pixel over: a panel that scrolls is one more stop for the Tab key
     box.classList.remove("fit-noearlier");
     if (fits(1)) return 1;
     var low = 0.8, high = 1;

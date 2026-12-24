@@ -554,6 +554,8 @@
   @media (max-height: 500px) {
     .side-tabs, .side-h, .stack > .row { position: static; }   /* a phone on its side: leave room for the phrases */
     .side-tabs { z-index: auto; }   /* they scroll away under the panel, never over its words */
+    html { scroll-padding-bottom: 12px; }   /* the typing row scrolls away too: nothing to keep clear of */
+    html:has(#zhMark:not([hidden])) { scroll-padding-top: calc(var(--panel) + 80px); }   /* the not-checked note, on two lines, never covers a focused button */
     /* The panel is at its lowest: a phone's small edges, so a translation is in sight next to its "Not checked." */
     #display { border-bottom-width: 46px; padding-top: 12px; }
     #display.flipped { padding-block: 0; border-width: 46px 0 12px; }
