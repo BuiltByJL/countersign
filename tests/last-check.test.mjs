@@ -209,10 +209,17 @@ screen("translated buttons are never on the screen without the note that nobody 
   }
 });
 
-screen("keyboard only, with Spanish picked: the note never covers what has the focus", async () => {
+screen("keyboard only, with Spanish picked: the note never covers what has the focus, nor the line above it", async () => {
   for (const [width, height] of [[375, 667], [1024, 768], [568, 320]]) {
     const tab = await browser.open(OFFICE, width, height);
     await tab.click("#langEs");
+    const cut = await tab.evaluate(() => {
+      const note = document.querySelector(".pref .unchecked"), line = document.createRange();
+      note.scrollIntoView({ block: "center" });
+      line.selectNodeContents(document.getElementById("prefTitle"));
+      return Math.round(line.getBoundingClientRect().bottom - note.getBoundingClientRect().top);
+    });
+    assert.ok(cut <= 0, `${cut}px of the line above the note is covered, ${width}x${height}`);
     await pickSide(tab, "customer");
     await tab.click(".unfold[aria-controls=customerPhrases]");
     await tab.evaluate(() => { document.activeElement.blur(); scrollTo(0, document.body.scrollHeight); });

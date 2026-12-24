@@ -451,6 +451,7 @@
     .stack { gap: 12px; }
   }
   /* Narrow: one side at a time, picked right under the words, so the answer is always on screen. */
+  @media (min-width: 901px), (max-height: 500px) { .pref-h:has(+ .unchecked:not([hidden])) { margin-bottom: 24px; } }   /* the note reaches up this far: never onto the line above it */
   @media (min-width: 901px) { .pref .unchecked { margin-top: -20px; padding-top: 20px; } }   /* right under the panel: room for its pointer */
   .side-tabs { display: none; }
   @media (max-width: 900px) {
