@@ -359,3 +359,21 @@ screen("asking for an interpreter in the page's own Spanish or Chinese words bri
   }
   await tab.close();
 });
+
+screen("a refused microphone shows its reason and Type instead on the screen, on a sideways phone too, and never takes the box someone types in off it", async () => {
+  for (const [address, width, height] of [["", 844, 390], [OFFICE, 667, 375], [OFFICE, 568, 320], [OFFICE, 375, 667]]) {
+    const tab = await browser.open(address, width, height), at = `${address || "shop"} at ${width}x${height}`;
+    await tab.click("#listenBtn");
+    await tab.evaluate(() => { window.heard.onerror({ error: "not-allowed" }); window.heard.onend(); });
+    assert.ok(await inView(tab, "#speechStatus"), `the reason, ${at}`);
+    assert.ok(await inView(tab, "#typeInstead"), `Type instead, ${at}`);
+    await tab.click("#typeInstead");
+    await tab.click("#listenBtn");
+    await tab.evaluate(() => window.heard.onstart());
+    await tab.fill("#ownerInput", "half a reply");
+    await tab.focus("#ownerInput");
+    await tab.evaluate(() => { window.heard.onerror({ error: "network" }); window.heard.onend(); });
+    assert.ok(await inView(tab, "#ownerInput"), `the box someone types in stays on the screen, ${at}`);
+    await tab.close();
+  }
+});

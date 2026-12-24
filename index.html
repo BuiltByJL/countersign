@@ -1424,6 +1424,9 @@
     var capStopped = $("capStopped");
     capStopped.textContent = note || "Captions stopped.";
     capStopped.hidden = false;
+    // On a sideways phone the reason is below the screen: bring it up. Not when the page opens, nor under someone typing.
+    var help = $("captionHelp"), typing = document.activeElement;
+    if (SR && help && help.scrollIntoView && !(typing && /^(INPUT|TEXTAREA)$/.test(typing.tagName))) help.scrollIntoView({ block: "nearest" });
   }
   $("typeInstead").addEventListener("click", function () {
     var box = $("ownerInput");
