@@ -436,10 +436,17 @@
     var box = doc.getElementById("display"), live = doc.getElementById("interim"), root = doc.documentElement, view = win.visualViewport;
     if (!box || !win.MutationObserver) return;
     function set(name, value) { if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value); }
+    // How much room something takes under the panel while the page scrolls. 0 if it scrolls away.
+    function stuck(css) {
+      var el = doc.querySelector(css);
+      return el && win.getComputedStyle(el).position === "sticky" ? el.offsetHeight : 0;
+    }
     function measure() {
       var bar = doc.querySelector("header.bar");
       if (bar && bar.offsetHeight) set("--office-top", bar.offsetHeight + "px");
       if (view) set("--vvh", Math.round(view.height) + "px");
+      set("--tabs", stuck(".side-tabs") + "px");
+      set("--side-head", stuck(".app > .customer .side-h") + "px");
       fitCaption(doc);
       if (live && live.textContent) box.scrollTop = box.scrollHeight;   // words still being spoken: keep the newest in sight
       else markBigger(doc);

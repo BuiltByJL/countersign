@@ -180,3 +180,55 @@ screen("Bigger never makes the words smaller, and is greyed out when nothing lar
     await tab.close();
   }
 });
+
+// A note counts as seen only if its words are: nothing drawn over them, not even the panel's pointer.
+screen("translated buttons are never on the screen without the note that nobody has checked them", async () => {
+  for (const [address, width, height, lang] of [[OFFICE, 320, 568, "#langEs"], [OFFICE, 375, 667, "#langZh"], ["", 375, 667, "#langEs"], [OFFICE, 768, 1024, "#langEs"], [OFFICE, 1024, 768, "#langEs"], [OFFICE, 667, 375, "#langEs"], [OFFICE, 900, 500, "#langZh"]]) {
+    for (const speaker of ["customer", "owner"]) {
+      const tab = await browser.open(address, width, height);
+      await tab.click(lang);
+      await says(tab, speaker, "Thank you");
+      await pickSide(tab, "customer");
+      await tab.click(".unfold[aria-controls=customerPhrases]");
+      const alone = await tab.evaluate(() => {
+        const on = (el, x, y) => { const top = document.elementFromPoint(x, y); return !!top && (el === top || el.contains(top)); };
+        const shown = (el) => { const r = el.getBoundingClientRect(), y = r.top + r.height / 2; return r.height > 0 && y > 0 && y < innerHeight && on(el, r.left + r.width / 2, y); };
+        const readable = (el) => { const words = document.createRange(); words.selectNodeContents(el); const lines = [...words.getClientRects()]; return lines.length > 0 && lines.every((r) => r.bottom <= innerHeight && [2, r.width / 2, r.width - 2].every((x) => on(el, r.left + x, r.top + r.height / 2))); };
+        const bad = [];
+        for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 30) {
+          scrollTo(0, y);
+          for (const [words, note] of [["#customerPhrases .second", ".customer > .unchecked"], ["#prefChoices .second", ".pref .unchecked"]]) {
+            if ([...document.querySelectorAll(words)].some(shown) && !readable(document.querySelector(note))) bad.push(`${words} at ${y}`);
+          }
+        }
+        return bad;
+      });
+      assert.deepEqual(alone, [], `${address || "shop"} at ${width}x${height}, ${speaker} spoke`);
+      await tab.close();
+    }
+  }
+});
+
+screen("keyboard only, with Spanish picked: the note never covers what has the focus", async () => {
+  for (const [width, height] of [[375, 667], [1024, 768]]) {
+    const tab = await browser.open(OFFICE, width, height);
+    await tab.click("#langEs");
+    await pickSide(tab, "customer");
+    await tab.click(".unfold[aria-controls=customerPhrases]");
+    await tab.evaluate(() => { document.activeElement.blur(); scrollTo(0, document.body.scrollHeight); });
+    await tab.focus("#phoneBtn");
+    const hidden = [];
+    for (let i = 0; i < 24; i++) {
+      await tab.keyboard.press("Shift+Tab");
+      const lost = await tab.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return null;
+        const r = el.getBoundingClientRect(), x = r.left + r.width / 2;
+        return [r.top + 3, r.bottom - 3].every((y) => { const at = document.elementFromPoint(x, y); return at && (el.contains(at) || at.contains(el)); }) || r.height > innerHeight / 2 ? null : el.id || el.textContent.slice(0, 30);
+      });
+      if (lost) hidden.push(lost);
+    }
+    assert.deepEqual(hidden, [], `${width}x${height}`);
+    await tab.close();
+  }
+});
