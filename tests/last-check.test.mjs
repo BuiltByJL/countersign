@@ -262,3 +262,16 @@ screen("on a phone the panel's buttons stay out of the words' part of the panel,
     await tab.close();
   }
 });
+
+screen("a refused microphone gets the real reason even when the browser gives none, and only then", async () => {
+  for (const [state, line] of [["denied", /^Live captions are blocked\. Check your microphone permissions, or type instead\.$/], ["prompt", /^Captions ended\./], [null, /^Captions ended\./]]) {
+    const tab = await browser.open(OFFICE, 375);
+    await tab.evaluate((answer) => { Object.defineProperty(navigator, "permissions", { configurable: true, value: answer ? { query: async () => ({ state: answer }) } : undefined }); }, state);
+    await tab.click("#listenBtn");
+    await tab.evaluate(() => { window.heard.onend(); window.heard.onend(); });   // it tries once more by itself, then gives up
+    await tab.waitForTimeout(100);
+    assert.match(await tab.textContent("#speechStatus"), line, String(state));
+    assert.ok(await inView(tab, "#typeInstead"));
+    await tab.close();
+  }
+});

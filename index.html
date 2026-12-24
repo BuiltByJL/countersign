@@ -1440,6 +1440,15 @@
       }
       if (listening) interim.textContent = partial ? "Staff is talking… " + partial : "";
     };
+    var BLOCKED = "Live captions are blocked. Check your microphone permissions, or type instead.";
+    // Some browsers refuse the microphone without saying so. Then ask the browser, and give the real reason.
+    function checkIfBlocked() {
+      var said = status.textContent, asks = navigator.permissions;
+      if (!asks || !asks.query) return;
+      Promise.resolve().then(function () { return asks.query({ name: "microphone" }); }).then(function (answer) {
+        if (answer.state === "denied" && status.textContent === said) status.textContent = BLOCKED;
+      }).catch(function () { /* this browser can't tell: the first line stands */ });
+    }
     rec.onerror = function (e) {
       if (!listening) return;
       if (e.error === "no-speech" && restartAvailable) {
@@ -1453,7 +1462,7 @@
       if (e.error === "service-not-allowed") {
         status.textContent = "This browser's speech service is off. On an iPhone, iPad or Mac, check that Siri or Dictation is on, or type instead.";
       } else if (e.error === "not-allowed") {
-        status.textContent = "Live captions are blocked. Check your microphone permissions, or type instead.";
+        status.textContent = BLOCKED;
       } else if (e.error === "no-speech") {
         status.textContent = "Didn't hear anything. Tap to try again, or type instead.";
       } else if (e.error === "network") {
@@ -1476,7 +1485,7 @@
         startListening();
         return;
       }
-      if (listening) { status.textContent = "Captions ended. Tap to try again, or type instead."; offerTyping(); }
+      if (listening) { status.textContent = "Captions ended. Tap to try again, or type instead."; offerTyping(); checkIfBlocked(); }
       if (stopping) status.textContent = "";
       resetListening();
     };
