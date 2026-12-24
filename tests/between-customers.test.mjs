@@ -22,7 +22,7 @@ test("new caption cue: a finished caption marks the caption box for 2 seconds, n
 test("the cue is one steady edge, not a flash (WCAG 2.3.1), and reduce-motion turns its fade off", () => {
   // An outline, not a shadow: dark mode sets --shadow-float to "none", and "none, inset ..." is invalid CSS.
   // The text colour, not green: green means "Customer" in dark mode, and the cue is for any speaker.
-  assert.match(page, /#display\.new-caption \{ outline: 4px solid var\(--ink\); outline-offset: -4px; \}/);
+  assert.match(page, /#display\.new-caption \{ outline: 4px solid var\(--ink\); outline-offset: -12px; \}/);
   assert.doesNotMatch(page, /new-caption[^}]*animation/);
   assert.match(page, /@media \(prefers-reduced-motion: reduce\) \{ \* \{ transition: none !important; \} \}/);
 });

@@ -41,7 +41,8 @@
         "i'd like to type on my phone": "我想用手机打字",
         "i'd like to type here": "我想在这里打字",
         "can we write on paper, please?": "请问我们可以写在纸上吗？",
-        "please talk. i'll read the captions": "请说话，我会看字幕"
+        "please talk. i'll read the captions": "请说话，我会看字幕",
+        "where do i go for…": "……在哪里办？"
       },
       es: {
         "where do i bring it back?": "¿Dónde lo entrego?",
@@ -57,7 +58,8 @@
         "i'd like to type on my phone": "Quiero escribir en mi teléfono",
         "i'd like to type here": "Quiero escribir aquí",
         "can we write on paper, please?": "¿Podemos escribir en papel, por favor?",
-        "please talk. i'll read the captions": "Hable, por favor. Leeré los subtítulos"
+        "please talk. i'll read the captions": "Hable, por favor. Leeré los subtítulos",
+        "where do i go for…": "¿Adónde voy para…?"
       }
     },
     labels: {
@@ -68,6 +70,41 @@
     }
   };
 
+  // The set lines with a gap, for phrases someone finishes by typing. "~" is where the added words go.
+  // Money stays as typed. Days of the week, and words the page has, are put into the language; anything
+  // else stays in quotation marks exactly as typed, so nobody takes it for a translation.
+  // Written with AI help. Nobody has checked them.
+  var GAPS = [
+    { start: "The fee is $", kind: "money", es: "La tarifa es de $~", zh: "费用是 $~" },
+    { start: "Total is $", kind: "money", es: "El total es $~", zh: "总共 $~" },
+    { start: "Please come back on ", kind: "day", es: "Por favor, vuelva el ~", zh: "请在~再来" },
+    { start: "Where do I go for ", es: "¿Adónde voy para ~?", zh: "~在哪里办？" },
+    { start: "Where is ", es: "¿Dónde está ~?", zh: "~在哪里？" },
+    { start: "Do you have ", es: "¿Tiene ~?", zh: "有没有~？" },
+    { start: "I'm looking for ", es: "Busco ~", zh: "我在找~" }
+  ];
+  var DAYS = {
+    es: { monday: "lunes", tuesday: "martes", wednesday: "miércoles", thursday: "jueves", friday: "viernes", saturday: "sábado", sunday: "domingo" },
+    zh: { monday: "星期一", tuesday: "星期二", wednesday: "星期三", thursday: "星期四", friday: "星期五", saturday: "星期六", sunday: "星期日" }
+  };
+  // The filled-in line, or null when no set line fits. dict: the page's words in that language.
+  function fillGap(text, lang, dict) {
+    var said = String(text || "").trim();
+    for (var i = 0; i < GAPS.length; i++) {
+      var g = GAPS[i];
+      if (said.slice(0, g.start.length).toLowerCase() !== g.start.toLowerCase() || !g[lang]) continue;
+      var added = said.slice(g.start.length).trim().replace(/[.?!]+$/, ""), low = added.toLowerCase();
+      if (!added) return null;
+      if (g.kind === "money") return /^\d[\d,]*(\.\d+)?$/.test(added) ? g[lang].replace("~", function () { return added; }) : null;
+      var known = DAYS[lang][low] || (dict && dict[low]);
+      // 1/5 is January 5 here and May 1 in much of the world: leave a date like that to the English line.
+      if (g.kind === "day" && !known && /\d\s*[\/.-]\s*\d/.test(added)) return null;
+      var words = known ? (lang === "es" ? known.toLowerCase() : known) : lang === "es" ? "«" + added + "»" : "“" + added + "”";
+      return g[lang].replace("~", function () { return words; });
+    }
+    return null;
+  }
+
   // Shop wording to office wording, for text on the page and messages the scripts write.
   // "counter words" (what the sign reader knows) stays as it is.
   var SWAPS = [
@@ -75,7 +112,7 @@
     [/\bcustomer\b/g, "resident"],
     [/\bThe counter ended\b/g, "The office ended"],
     [/\bthe counter screen\b/g, "the office screen"],
-    [/\b(at|to) the counter\b/gi, "$1 the window"]
+    [/\b(at|to|across) the counter\b/gi, "$1 the window"]
   ];
   function officeWords(text) {
     return SWAPS.reduce(function (t, s) { return t.replace(s[0], s[1]); }, String(text));
@@ -83,11 +120,10 @@
 
   // Lines that need more than a word swap: [selector, what to set, office wording].
   var PAGE = [
-    ["meta[name=theme-color]", "content", "#ffffff"],
+    ["meta[name=theme-color][media*=dark]", "content", "#ffffff"],   // the office stays light
     [".tagline", "textContent", "Captions and texting for Deaf residents at a town office"],
     ["#ownerSend", "textContent", "Show to resident"],
     ["#customerSend", "textContent", "Show to staff"],
-    ["#prefTitle span", "textContent", "Optional. Resident: tap one and staff will follow."],
     ["#notes", "placeholder", "Anything that needs more room, like a room number or a list of papers to bring"],
     ["meta[name=description]", "content", "Countersign for a town office window or a school front office: a prototype with live captions, typing and texting from a Deaf resident's own phone."]
   ];
@@ -116,48 +152,17 @@
     });
     Array.prototype.forEach.call(doc.querySelectorAll(".office-only"), function (el) { el.hidden = false; });
     doc.body.classList.add("office");
-    // "Start live captions" sits beside the Staff heading, so the phrases are right under the caption.
-    var head = doc.querySelector(".card.staff .card-h"), listen = doc.querySelector("#listenBtn");
-    if (head && listen) head.appendChild(listen);
-    // Match the phone link on the resident side to the microphone on the staff side.
-    var shortcut = doc.querySelector("#phoneShortcut"), icon = doc.querySelector("#phoneBtn svg");
-    if (shortcut && icon && icon.cloneNode) shortcut.prepend(icon.cloneNode(true));
-    [["#smallerBtn", "Smaller text"], ["#biggerBtn", "Bigger text"], ["#flipBtn", "Flip caption"]]
-      .forEach(function (row) {
-        var btn = doc.querySelector(row[0]);
-        if (!btn) return;
-        var icon = btn.querySelector && btn.querySelector("svg");
-        btn.textContent = row[1];
-        if (icon) btn.prepend(icon);
-        btn.classList.remove("icon");
-      });
-    var button = doc.querySelector("#layoutBtn");
-    if (button) button.textContent = "Show camera view";
-    // It belongs with sign reading, not with the caption's own tools.
-    var signs = doc.querySelector("#signToggle");
-    if (button && signs && signs.after) signs.after(button);
-  }
-
-  // Keep the tab order in step with the visual order every time the phone card moves.
-  function arrangeLayout(doc, layout) {
-    var button = doc.getElementById("layoutBtn"), more = doc.getElementById("more");
-    var simple = layout === "captions";
-    more.before(doc.getElementById("prefCard"));
-    if (simple) more.before(doc.getElementById("phoneCard"));
-    doc.querySelector(".staff .stack").appendChild(doc.querySelector(".staff .seg"));
-    doc.querySelector(".card.customer .card-h").after(doc.querySelector(".card.customer .stack"));
-    button.textContent = simple ? "Show camera view" : "Back to simple view";
-    button.setAttribute("title", simple ? "Show experimental sign reading and camera tools" : "Hide camera tools and bring back larger captions and the phone link");
-    button.setAttribute("aria-controls", "camBox prefCard");
-    button.removeAttribute("aria-pressed");
   }
 
   // A first conversation needs a few phrases, not all of them.
+  var SHOP_FIRST = ["Yes", "No", "One moment, please", "Over there", "Total is $", "Cash or card?",
+    "Hello", "Where is…", "How much is this?", "Do you have…", "I'm looking for…", "Can you write it down?"];
   function foldPhrases(doc) {
+    var first = doc.body && doc.body.classList.contains("office") ? OFFICE.firstPhrases : SHOP_FIRST;
     ["ownerPhrases", "customerPhrases"].forEach(function (id) {
       var list = doc.getElementById(id), button = doc.createElement("button");
       Array.prototype.forEach.call(list.children, function (b) {
-        if (OFFICE.firstPhrases.indexOf(b.textContent) < 0) b.classList.add("extra");
+        if (first.indexOf(b.textContent) < 0) b.classList.add("extra");
       });
       button.className = "unfold";
       button.setAttribute("aria-controls", id);
@@ -181,7 +186,7 @@
     }
     Array.prototype.forEach.call(buttons, function (b) { b.addEventListener("click", function () { set(b.getAttribute("data-side")); }); });
     // "How would you like to talk?" is the resident's: their typing box has to be there to land in.
-    doc.getElementById("prefChoices").addEventListener("click", function () { set("resident"); }, true);
+    doc.getElementById("prefChoices").addEventListener("click", function () { set("customer"); }, true);
     set("staff");
   }
 
@@ -189,7 +194,7 @@
   function revealCamera(doc, win) {
     var box = doc.getElementById("camBox");
     box.tabIndex = -1;
-    box.scrollIntoView({ behavior: win.CounterScroll(), block: "start" });
+    (doc.getElementById("signs") || box).scrollIntoView({ behavior: win.CounterScroll(), block: "start" });
     box.focus({ preventScroll: true });
   }
 
@@ -223,11 +228,20 @@
 
   // A phrase that still needs something ("The fee is $", "Where do I go for…") goes into the typing
   // box. This line under the box says what to do next. An empty phrase takes the line away.
-  var SEND_NAMES = { ownerInput: "Show to resident", customerInput: "Show to staff", pInput: "Send" };
+  var SEND_BUTTONS = { ownerInput: "ownerSend", customerInput: "customerSend", pInput: "pSend" };
   function hintFor(phrase, send) {
     var what = /\$$/.test(phrase) ? "Add the amount" : /come back on/i.test(phrase) ? "Add the day"
       : /go for/i.test(phrase) ? "Add what you need" : "Finish the sentence";
     return what + ", then tap " + send + ".";
+  }
+  function sendName(doc, inputId) {
+    var button = doc.getElementById(SEND_BUTTONS[inputId]);
+    return (button && button.textContent.trim()) || "Show";
+  }
+  // The phrase someone tapped but never finished ("The fee is $" and nothing after it), or null.
+  function unfinished(text, phrases) {
+    function bare(t) { return String(t || "").toLowerCase().replace(/[\s.…$?!]+$/, ""); }
+    return (phrases || []).filter(function (p) { return /[…$]$/.test(p) && bare(p) === bare(text); })[0] || null;
   }
   function fillHint(doc, inputId, phrase) {
     var input = doc.getElementById(inputId);
@@ -243,7 +257,52 @@
       input.setAttribute("aria-describedby", line.id);
       input.addEventListener("input", function () { if (!input.value) line.textContent = ""; });
     }
-    line.textContent = phrase ? hintFor(phrase, SEND_NAMES[inputId] || "Show") : "";
+    line.textContent = phrase ? hintFor(phrase, sendName(doc, inputId)) : "";
+  }
+
+  // Whose turn it is, in words on that person's side ("Your turn"). who: "staff", "customer" or "".
+  function setTurn(doc, who) {
+    Array.prototype.forEach.call(doc.querySelectorAll("[data-turn]"), function (el) { el.hidden = el.getAttribute("data-turn") !== who; });
+  }
+
+  // Spanish or Chinese under each phrase button, from the page's own list. tag "" takes it away.
+  function secondWords(list, tag, dict) {
+    if (!list) return;
+    Array.prototype.forEach.call(list.children, function (button) {
+      if (button.classList.contains("unfold")) return;
+      var old = button.querySelector(".second");
+      if (old) old.remove();
+      var said = button.getAttribute("data-say") || button.textContent;
+      var words = tag && dict && dict[said.toLowerCase().trim().replace(/[!.]+$/, "")];
+      if (!words) return;
+      var line = button.ownerDocument.createElement("span");
+      line.className = "second";
+      line.lang = tag;
+      line.textContent = words;
+      button.appendChild(line);
+    });
+  }
+  // Said where those words show: nobody who speaks the language has read them.
+  var UNCHECKED = { es: ["Nadie ha revisado este español.", "Nobody has checked this Spanish."],
+    "zh-Hans": ["没有人检查过这些中文。", "Nobody has checked this Chinese."] };
+  function uncheckedNote(doc, tag) {
+    Array.prototype.forEach.call(doc.querySelectorAll(".unchecked"), function (el) {
+      el.textContent = "";
+      el.hidden = !UNCHECKED[tag];
+      if (el.hidden) return;
+      [tag, "en"].forEach(function (l, i) {
+        var part = doc.createElement("span");
+        part.lang = l;
+        part.textContent = (i ? " " : "") + UNCHECKED[tag][i];
+        el.appendChild(part);
+      });
+    });
+  }
+
+  // "More" lists only what is in it right now.
+  function moreLabel(doc) {
+    var more = doc.getElementById("more"), signs = !doc.body.classList.contains("signing-hidden");
+    more.querySelector("summary span").textContent = "Conversation, notes, sound" + (signs ? ", sign reader settings" : "");
   }
 
   // Shrinks a long caption (and its translation) until it fits the box. The two earlier captions
@@ -305,6 +364,7 @@
   }
 
   root.CounterPlaces = { readPlace: readPlace, OFFICE: OFFICE, officeWords: officeWords, applyOfficePage: applyOfficePage,
-    arrangeLayout: arrangeLayout, foldPhrases: foldPhrases, pickSide: pickSide, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
-    watchCaption: watchCaption, hintFor: hintFor, fillHint: fillHint };
+    foldPhrases: foldPhrases, pickSide: pickSide, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
+    watchCaption: watchCaption, hintFor: hintFor, fillHint: fillHint,
+    fillGap: fillGap, unfinished: unfinished, setTurn: setTurn, secondWords: secondWords, uncheckedNote: uncheckedNote, moreLabel: moreLabel };
 })(typeof globalThis !== "undefined" ? globalThis : this);

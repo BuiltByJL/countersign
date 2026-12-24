@@ -1,6 +1,6 @@
-// "Captions first": a layout where the hearing person does the work. Staff captions, staff typing and
-// the phone link come first; the customer picks how they want to talk; sign reading is a labeled
-// experiment behind a button. An addition: the old layout stays the default and one tap switches back.
+// Captions first: the hearing person does the work. Staff captions, staff typing and the phone link
+// come first; the customer picks how they want to talk; sign reading is a labeled experiment behind a
+// button. The shop opens with sign reading showing ("classic"), the office with it closed ("captions").
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -62,13 +62,8 @@ test("captions are bigger in this layout, but still fit a phone", () => {
   assert.equal(bigCaptionRem(100), 2);                    // never tinier than 2rem (32px)
 });
 
-test("while nothing has been said yet, the empty hint stays small so the pick card shows on a phone", () => {
-  assert.match(page, /body\.captions-first #message:empty::before\s*\{[^}]*font-size:\s*2\dpx/);
-});
-
-
-test("the page has the switch, the pick card and the experimental label", () => {
-  assert.match(page, /id="layoutBtn"/);
+test("the page has one sign reading button, the pick card and the experimental label", () => {
+  assert.doesNotMatch(page, /layoutBtn|Show camera view/);   // fault 12: one button, one name
   assert.match(page, /id="prefCard"/);
   assert.match(page, /id="signToggle"[^>]*>[^<]*Sign reading \(experimental\)/);
   assert.match(page, /src\/ui\/captions-first\.js/);
@@ -80,9 +75,9 @@ test("hiding sign reading also stops the camera, so it never runs out of sight",
 
 test("hiding sign reading stops a running camera, and showing it never starts one", () => {
   const classes = new Set(), attrs = {};
-  const card = { classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } };
+  const body = { classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } };
   const toggle = { setAttribute: (k, v) => { attrs[k] = v; } };
-  const doc = { querySelector: () => card, getElementById: () => toggle };
+  const doc = { body, getElementById: () => toggle };
   let stops = 0;
   const running = { on: true, stop: () => { stops++; } }, idle = { on: false, stop: () => { stops++; } };
   showSigning(doc, false, { camera: running });

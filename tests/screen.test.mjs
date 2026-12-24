@@ -42,6 +42,191 @@ screen("fault 2: when captions can't start, the reason and Type instead are on t
   }
 });
 
+const phrase = (tab, side, words) => tab.locator(`#${side}Phrases button`, { hasText: words }).first().click();
+const pickSide = async (tab, side) => { if (await tab.isVisible(".side-tabs")) await tab.click(`.side-tabs button[data-side="${side}"]`); };
+const customerSays = async (tab, words) => { await pickSide(tab, "customer"); await tab.fill("#customerInput", words); await tab.click("#customerSend"); };
+// The counter and a phone, joined through the pretend phone link.
+async function pair(address = OFFICE) {
+  const counter = await browser.open(address);
+  await counter.click("#phoneShortcut");
+  await counter.waitForSelector("#qr svg");
+  const phone = await browser.open(await counter.textContent("#joinLink"), 375);
+  await phone.waitForSelector('#pState[data-state="connected"]');
+  return { counter, phone, close: async () => { await phone.close(); await counter.close(); } };
+}
+
+screen("fault 3: the captions problem leaves the big panel with the next message, and with Clear", async () => {
+  const tab = await browser.open(OFFICE);
+  await blockCaptions(tab);
+  assert.ok(await inView(tab, "#capStopped"), "it does show at first");
+  await phrase(tab, "owner", "One moment");
+  assert.equal(await tab.isVisible("#capStopped"), false, "under a new message");
+  await blockCaptions(tab);
+  await tab.click("#clearBtn");
+  assert.equal(await tab.isVisible("#capStopped"), false, "after Clear");
+  assert.equal(await tab.isVisible("#typeInstead"), false);
+  await tab.close();
+});
+
+screen("fault 4: the demo is a filled button on the first screen, with no made-up time on it", async () => {
+  for (const width of [320, 375, 768, 1280]) {
+    const tab = await browser.open(OFFICE, width);
+    assert.ok(await inView(tab, "#tryBtn"), `at ${width}`);
+    assert.doesNotMatch(await tab.textContent("#tryBtn"), /\d|second/);
+    const [button, page] = await tab.evaluate(() => ["#tryBtn", "header.bar"].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
+    assert.notEqual(button, page);
+    await tab.close();
+  }
+});
+
+screen("fault 5: an unfinished phrase stays in the box and says what to add, on the counter and the phone", async () => {
+  const { counter, phone, close } = await pair();
+  await counter.click("#ownerPhrases .unfold");
+  for (const [words, hint] of [["The fee is $", /Add the amount/], ["Please come back on", /Add the day/]]) {
+    await phrase(counter, "owner", words);
+    await counter.click("#ownerSend");
+    assert.equal(await counter.textContent("#message"), "", words);
+    assert.match(await counter.textContent("#ownerInput-hint"), hint);
+  }
+  await counter.fill("#ownerInput", "The fee is $12");
+  await counter.press("#ownerInput", "Enter");
+  assert.equal(await counter.textContent("#message"), "The fee is $12");
+  await phone.click("#pMore");
+  await phone.locator("#pPhrases button", { hasText: "Where do I go for" }).click();
+  await phone.click("#pSend");
+  assert.equal(await phone.locator("#pMsgs li.me").count(), 0);
+  assert.match(await phone.textContent("#pInput-hint"), /Add what you need, then tap Send/);
+  await close();
+});
+
+screen("faults 6 and 7: Spanish reaches the phone and the resident's own buttons, marked as unchecked", async () => {
+  const { counter, phone, close } = await pair();
+  await counter.click("#langEs");
+  assert.match(await counter.locator("#customerPhrases button", { hasText: "I need a form" }).textContent(), /Necesito un formulario/);
+  assert.equal(await counter.locator("#customerPhrases button:not(.unfold):not(:has(.second[lang=es]))").count(), 0, "every phrase");
+  assert.equal(await counter.locator("#prefChoices button:not(:has(.second[lang=es]))").count(), 0, "every way to talk");
+  assert.ok(await inView(counter, ".stage .unchecked"));
+  assert.match(await counter.textContent(".stage .unchecked"), /Nobody has checked this Spanish/);
+  await phrase(counter, "owner", "Please fill out this form");
+  await phone.waitForSelector("#pMsgs li.them .second");
+  assert.equal(await phone.textContent("#pMsgs li.them .second"), "Por favor, complete este formulario");
+  assert.match(await phone.textContent("#pMsgs li.them"), /Please fill out this form/);
+  assert.match(await phone.textContent("#phoneApp .unchecked"), /Nobody has checked this Spanish/);
+  assert.ok(await phone.locator("#pPhrases .second[lang=es]").count() > 5);
+  await counter.click("#langEn");
+  await phone.waitForFunction(() => !document.querySelector("#pPhrases .second"));
+  assert.equal(await counter.locator("#customerPhrases .second").count(), 0);
+  assert.equal(await counter.isVisible(".stage .unchecked"), false);
+  await close();
+});
+
+screen("the fee, the day and 'Where do I go for' have Spanish and Chinese once filled in", async () => {
+  const tab = await browser.open(OFFICE);
+  await tab.click("#langEs");
+  for (const [words, es] of [["The fee is $12.50", "La tarifa es de $12.50"], ["Please come back on Monday", "Por favor, vuelva el lunes"], ["Where do I go for a parking permit?", "¿Adónde voy para «a parking permit»?"]]) {
+    await tab.fill("#ownerInput", words);
+    await tab.click("#ownerSend");
+    await tab.waitForFunction((t) => document.getElementById("zh").textContent === t, es);
+  }
+  await tab.close();
+});
+
+screen("fault 8: Clear says on the panel that the phone chat ended too, and goes back to English", async () => {
+  const { counter, phone, close } = await pair();
+  await counter.click("#langEs");
+  await phrase(counter, "owner", "Please sign here");
+  assert.match(await counter.textContent("#clearBtn"), /Clear and end phone chat/, "said before the tap");
+  await counter.click("#clearBtn");
+  assert.ok(await inView(counter, "#clearedNote"));
+  assert.match(await counter.textContent("#clearedNote"), /phone chat ended too, so the next resident can't see/);
+  assert.equal(await counter.getAttribute("#langEn", "aria-pressed"), "true");
+  assert.equal(await counter.textContent("#clearWord"), "Clear");
+  await phone.waitForSelector('#pState[data-state="disconnected"]');
+  assert.match(await phone.textContent("#pMsgs"), /ended this chat, so the next resident can't read it\. To keep talking, ask for a new code/);
+  await close();
+});
+
+screen("fault 9: asking for an interpreter shows staff a marked blank, with no made-up instructions", async () => {
+  const tab = await browser.open(OFFICE, 375);
+  await pickSide(tab, "customer");
+  await phrase(tab, "customer", "I need a sign language interpreter");
+  await pickSide(tab, "staff");
+  assert.ok(await inView(tab, "#interpreterStep"));
+  assert.match(await tab.textContent("#interpreterStep"), /Interpreter requested\.[\s\S]*\[Blank\. This office has not written its step here yet\.\]/);
+  await tab.click("#clearBtn");
+  assert.equal(await tab.isVisible("#interpreterStep"), false);
+  await tab.close();
+});
+
+screen("fault 10: the phone box says how messages travel", async () => {
+  const tab = await browser.open(OFFICE);
+  assert.match(await tab.textContent("#phoneCard"), /straight between the two devices, encrypted\. A free public service, PeerJS, only helps them find each other/);
+  await tab.close();
+});
+
+screen("fault 11: older lines on the panel say who said them", async () => {
+  const tab = await browser.open(OFFICE);
+  await customerSays(tab, "I need a form");
+  await phrase(tab, "owner", "Yes");
+  await customerSays(tab, "Thank you");
+  assert.deepEqual(await tab.locator("#earlier p").allTextContents(), ["Resident I need a form", "Staff Yes"]);
+  await tab.close();
+});
+
+screen("faults 12 and 13: one honest name for sign reading, and More lists only what is in it", async () => {
+  const tab = await browser.open(OFFICE);
+  assert.doesNotMatch(await tab.evaluate(() => document.body.innerText), /camera view/i);
+  assert.equal(await tab.isVisible("#camBox"), false);
+  assert.equal(await tab.textContent("#more summary span"), "Conversation, notes, sound");
+  await tab.click("#signToggle");
+  assert.ok(await tab.isVisible("#camBox"));
+  assert.match(await tab.textContent("#signsTitle"), /experimental/);
+  assert.match(await tab.textContent("#more summary span"), /sign reader settings/);
+  await tab.click("#more > summary");
+  assert.ok(await tab.isVisible("#readerTitle"));
+  await tab.close();
+});
+
+screen("the turn is clear: after each message, 'Your turn' is on the other person's side only", async () => {
+  for (const width of [375, 1280]) {
+    const tab = await browser.open(OFFICE, width);
+    const turns = () => tab.locator(".your-turn:visible").evaluateAll((all) => all.map((el) => el.dataset.turn));
+    assert.deepEqual(await turns(), [], "nobody has spoken");
+    await phrase(tab, "owner", "One moment");
+    assert.deepEqual(await turns(), ["customer"], `staff spoke, at ${width}`);
+    await customerSays(tab, "Thank you");
+    assert.deepEqual(await turns(), ["staff"], `resident spoke, at ${width}`);
+    await tab.click("#clearBtn");
+    assert.deepEqual(await turns(), []);
+    await tab.close();
+  }
+});
+
+screen("on a small phone the typing box is always on the screen, on both sides", async () => {
+  for (const address of [OFFICE, ""]) {
+    const tab = await browser.open(address, 375);
+    assert.ok(await inView(tab, "#ownerInput"), "staff");
+    await pickSide(tab, "customer");
+    assert.ok(await inView(tab, "#customerInput"), "customer");
+    await tab.close();
+  }
+});
+
+screen("every button is at least 44 pixels each way, and no text is under 13 pixels", async () => {
+  for (const [address, width] of [[OFFICE, 375], ["", 375], [OFFICE, 1280], ["", 1280], [OFFICE + "#join=bad", 375]]) {
+    const tab = await browser.open(address, width);
+    if (await tab.isVisible("#more > summary")) await tab.click("#more > summary");
+    const small = await tab.evaluate(() => [...document.querySelectorAll("button, summary, .row input")].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width && (r.width < 43.5 || r.height < 43.5);
+    }).map((el) => el.id || el.textContent));
+    assert.deepEqual(small, [], `${address || "shop"} at ${width}`);
+    const tiny = await tab.evaluate(() => [...document.querySelectorAll("body *")].filter((el) => el.getClientRects().length && [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) && parseFloat(getComputedStyle(el).fontSize) < 13).map((el) => el.textContent.slice(0, 30)));
+    assert.deepEqual(tiny, []);
+    await tab.close();
+  }
+});
+
 screen("nothing runs off the side of the screen", async () => {
   for (const address of [OFFICE, "", "?layout=captions", OFFICE + "#join=bad", "#join=bad"]) {
     for (const width of [320, 375, 768, 1024, 1280]) {

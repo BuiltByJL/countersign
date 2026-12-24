@@ -77,7 +77,7 @@ function zhHarness() {
     zhEl: { textContent: "", lang: "" }, message: { textContent: "" }, lang: "es",
     HTML_LANG: { en: "en", es: "es", zh: "zh-Hans" }, NONE: { es: "(sin traducción)", zh: "（无翻译）" },
     translate: (t) => Promise.resolve("ES:" + t), showHelp: () => {},
-    announce: (who, t) => said.push(t),
+    announce: (who, t) => said.push(t), window: { CounterTalk: {} },
     setTimeout: (fn, ms) => { timers.push({ fn, ms, on: true }); return timers.length; },
     clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].on = false; },
   };

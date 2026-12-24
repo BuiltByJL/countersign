@@ -233,13 +233,15 @@ test("autoClearNow runs when only phone link or ownerInput/customerInput/notes i
     notes: mkNode(), customerInput: mkNode(), ownerInput: mkNode()
   };
   let phoneActive = false;
-  const endCalls = [];
+  const endCalls = [], langs = [];
+  Object.assign(nodes, { capStopped: mkNode(), typeInstead: mkNode(), interpreterStep: mkNode() });
   const ctx = {
     $: (id) => nodes[id],
     clearedNote: nodes.clearedNote, display: nodes.display, who: nodes.who, message: nodes.message,
     interim: nodes.interim, zhEl: nodes.zhEl, earlier: nodes.earlier, srLog: nodes.srLog, history: nodes.history,
     cueTimer: null, lastKind: null, lastFinal: null,
-    clearTimeout() {}, updateCount() {},
+    clearTimeout() {}, updateCount() {}, setLang: (l) => langs.push(l), SR: null, listening: false, status: mkNode(), document: {},
+    places: { setTurn() {}, fillHint() {} },
     window: {
       speechSynthesis: null,
       CounterTalk: {
@@ -282,6 +284,7 @@ test("autoClearNow runs when only phone link or ownerInput/customerInput/notes i
   ctx.clearScreen();
   assert.equal(phoneActive, false);
   assert.deepEqual(endCalls, ["auto", "manual"]);
+  assert.ok(langs.length && langs.every((l) => l === "en"), "the next customer starts in English");
 });
 
 test("public wording is consistent: no 'ASL live captions' claim in title, tagline, README or package.json", () => {

@@ -1,5 +1,4 @@
-// Captions first, reading help (Dec 11 accessibility pass; Claude's picks, all limited to this optional
-// layout so the default screen is unchanged): the last two captions stay on screen, the still-forming
+// Reading help on the big panel (Dec 11 accessibility pass; Claude's picks): the last two captions stay on screen, the still-forming
 // words are bigger and darker, and the caption itself says when captions have stopped.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -8,10 +7,9 @@ import { readFile } from "node:fs/promises";
 const page = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const between = (a, b) => { const i = page.indexOf(a); assert.ok(i >= 0, a); return page.slice(i, page.indexOf(b, i + a.length)); };
 
-test("the two captions before the newest stay on screen, smaller, in Captions first only", () => {
+test("the two captions before the newest stay on screen, smaller", () => {
   assert.match(page, /<div id="earlier" aria-hidden="true"><\/div>\s*<div id="who">/);
-  assert.match(page, /#earlier \{ display: none; \}/);
-  assert.match(page, /body\.captions-first #earlier:not\(:empty\) \{ display: block;[^}]*color: var\(--ink-2\)/);
+  assert.match(page, /#earlier \{ font-size: max\(15px, calc\(var\(--msg-size\) \* \.34[^}]*color: var\(--ink-2\)/);
   assert.match(between("function keepEarlier(", "\n  }\n"), /while \(earlier\.children\.length > 2\)/);
 });
 
@@ -36,11 +34,16 @@ test("tapping the same phrase twice does not copy it above itself", () => {
   assert.match(show, /var same = lastFinal && lastFinal\.text === text && lastFinal\.kind === lastKind;/);
 });
 
-test("each earlier line keeps its speaker's colour bar; notes get a neutral one", () => {
-  assert.match(between("function keepEarlier(", "\n  }\n"), /p\.className = kind === "owner" \? "by-owner" : kind === "note" \? "by-other" : "by-customer";/);
-  assert.match(page, /#earlier p\.by-owner \{ border-left: 3px solid var\(--owner\);/);
-  assert.match(page, /#earlier p\.by-customer \{ border-left: 3px solid var\(--customer\);/);
-  assert.match(page, /#earlier p\.by-other \{ border-left: 3px solid var\(--ink-3\);/);
+test("each earlier line starts with its speaker's name, not only a color (fault 11)", () => {
+  const src = between("function keepEarlier(", "\n  }\n") + "\n  }";
+  const node = (text = "") => ({ kids: [], textContent: text, appendChild(k) { this.kids.push(k); }, get children() { return this.kids; }, removeChild(k) { this.kids.splice(this.kids.indexOf(k), 1); }, get firstChild() { return this.kids[0]; } });
+  const earlier = node(), say = (t) => t.replace("Customer", "Resident");
+  const document = { createElement: () => node(), createTextNode: node };
+  const keep = new Function("earlier", "say", "document", src + "\nreturn keepEarlier;")(earlier, say, document);
+  for (const [text, kind] of [["Hello", "customer"], ["Yes", "owner"], ["Room 4", "note"]]) keep(text, kind);
+  assert.deepEqual(earlier.kids.map((p) => p.kids.map((k) => k.textContent).join("")), ["Staff Yes", "Note Room 4"]);
+  keep("I need a form", "signed");
+  assert.equal(earlier.kids[1].kids[0].textContent, "Resident");
 });
 
 test("Clear empties the earlier lines too", () => {
@@ -49,13 +52,12 @@ test("Clear empties the earlier lines too", () => {
   assert.match(clear, /lastFinal = null;/);
 });
 
-test("still-forming words are bigger and darker in Captions first (0.7 size, 7:1 grey)", () => {
-  assert.match(page, /body\.captions-first #interim \{ font-size: calc\(var\(--msg-size\) \* 0\.7\); color: var\(--ink-2\); \}/);
+test("still-forming words are big and dark (0.6 of the caption, 7:1 grey)", () => {
+  assert.match(page, /#zh, #interim \{ font-size: max\(16px, calc\(var\(--msg-size\) \* \.6[^}]*color: var\(--ink-2\);/);
 });
 
 test("the big caption says when captions stopped, or that this browser has none", () => {
   assert.match(page, /<div id="capStopped" hidden><\/div>/);
-  assert.match(page, /body\.captions-first #capStopped:not\(\[hidden\]\) \{ display: block;/);
   const offer = between("function offerTyping(", "\n  }\n");
   assert.match(offer, /capStopped\.textContent = note \|\| "Captions stopped\.";/);
   assert.match(between("if (!SR) {", "} else {"), /offerTyping\("No live captions in this browser\."\)/);

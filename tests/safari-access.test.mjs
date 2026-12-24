@@ -125,7 +125,7 @@ test("both sides send their first signal at once, so a line that drops right aft
 
 test("phone: a chat staff ended still says the counter ended it", async () => {
   const p = await phone(); p.conn.emit("data", { t: "ping" }); p.conn.close();
-  assert.match(p.lines().at(-1), /The counter ended the chat/);
+  assert.match(p.lines().at(-1), /The counter ended this chat, so the next customer can't read it/);
 });
 
 test("phone: losing only the finder service does not break a chat that works", async () => {
@@ -183,6 +183,26 @@ test("counter: losing the finder service keeps a live chat, but still ends a lin
   c.conn.close(); assert.ok(c.peer.destroyed);
   const w = boot(); w.els.phoneBtn = w.els.phoneBtn || new El(); w.els.phoneBtn.click(); await tick(); w.peers[0].emit("open");
   w.peers[0].emit("error", { type: "network" }); assert.ok(w.peers[0].destroyed);
+});
+
+// ---------- the second language on the phone (fault 6) ----------
+test("counter: the Spanish line goes only to a phone that was sent the English one", async () => {
+  const c = await counter(), talk = c.box.CounterTalk;
+  talk.relaySecond("Before it joined", "Antes", "es");
+  assert.ok(!c.conn.sent.some((m) => m.t === "second"), "a message from before stays off the phone");
+  talk.relay("Yes", "owner"); talk.relaySecond("Yes", "Sí", "es");
+  assert.deepEqual(c.conn.sent.at(-1), { t: "second", text: "Yes", second: "Sí", lang: "es" });
+});
+
+test("phone: the Spanish line sits under its own message, once, and never under another", async () => {
+  const p = await phone();
+  p.conn.emit("data", { t: "msg", from: "owner", text: "Yes" });
+  p.conn.emit("data", { t: "second", text: "Yes", second: "Sí", lang: "es" });
+  p.conn.emit("data", { t: "second", text: "Yes", second: "Sí", lang: "es" });
+  assert.equal(p.lines().at(-1), "StaffYesSí");
+  p.conn.emit("data", { t: "msg", from: "owner", text: "No" });
+  p.conn.emit("data", { t: "second", text: "Yes", second: "Sí", lang: "es" });
+  assert.equal(p.lines().at(-1), "StaffNo");
 });
 
 // ---------- language marks (WCAG 3.1.2) ----------

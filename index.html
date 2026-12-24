@@ -4,211 +4,311 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Countersign: a free prototype web app for any counter without an interpreter. Live captions, tap-to-say phrases, texting from a phone, and English, Spanish or Chinese text between a deaf customer and hearing staff.">
-<meta name="theme-color" content="#f7f4ee">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18201c" media="(prefers-color-scheme: dark)">
 <title>Countersign · Live captions and counter texting for Deaf customers</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Countersign%20logo%22%3E%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231f1b16%22/%3E%20%20%3Cpath%20fill%3D%22%23efe9de%22%20d%3D%22M16%2010h17a6%206%200%200%201%206%206v5a6%206%200%200%201-6%206h-6v5l-8-5h-3a6%206%200%200%201-6-6v-5a6%206%200%200%201%206-6Z%22/%3E%20%20%3Cpath%20fill%3D%22%235fbf9f%22%20d%3D%22M48%2051H31a6%206%200%200%201-6-6v-5a6%206%200%200%201%206-6h6v-5l8%205h3a6%206%200%200%201%206%206v5a6%206%200%200%201-6%206Z%22/%3E%20%20%3Cpath%20d%3D%22M13%2056h38%22%20stroke%3D%22%23efe9de%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Countersign%20logo%22%3E%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%2317211d%22/%3E%20%20%3Cpath%20fill%3D%22%23a5e3c9%22%20d%3D%22M16%2010h17a6%206%200%200%201%206%206v5a6%206%200%200%201-6%206h-6v5l-8-5h-3a6%206%200%200%201-6-6v-5a6%206%200%200%201%206-6Z%22/%3E%20%20%3Cpath%20fill%3D%22%23ffd23f%22%20d%3D%22M48%2051H31a6%206%200%200%201-6-6v-5a6%206%200%200%201%206-6h6v-5l8%205h3a6%206%200%200%201%206%206v5a6%206%200%200%201-6%206Z%22/%3E%20%20%3Cpath%20d%3D%22M13%2056h38%22%20stroke%3D%22%23efe9de%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* Direction: a calm counter screen, readable at arm's length.
-     Warm paper neutrals, one awning green accent, the big caption is the one bright moment.
-     Signature: the speaker stripe and dot (staff amber, customer green). */
+  /* One look for every page: the screen is the counter. Staff have the left side (sign green), the
+     customer has the right side (sign yellow). The big panel takes the color of whoever spoke and
+     points at their side. Words always say the same thing as the colors: the speaker's name above the
+     message, and "Your turn" beside the person who answers next. */
   :root {
-    --bg: #f7f4ee;
-    --card: #fdfbf7;
-    --raised: #efe9df;
-    --ink: #1f1b16;
-    --ink-2: #5e554a;
-    --ink-3: #6f665b;
-    --line: rgba(31, 27, 22, 0.09);
-    --line-strong: rgba(31, 27, 22, 0.18);
-    --accent: #1f6b57;
+    --bg: #f4f6f5;
+    --card: #ffffff;
+    --raised: #e9eeeb;
+    --ink: #17211d;
+    --ink-2: #3d4a44;
+    --ink-3: #51605a;
+    --line: #d9e0dc;
+    --line-strong: #aebbb4;
+    --field-line: #73827b;    /* typing-box edges: 3:1 or more against card and page (WCAG 1.4.11) */
+    --accent: #00694b;
     --accent-ink: #ffffff;
-    --accent-soft: rgba(31, 107, 87, 0.10);
-    --owner: #9a5b13;
-    --customer: #1f6b57;
-    --danger: #b42d29;
-    --danger-fill: #b42d29;   /* behind white text: 4.5:1 or more (WCAG 1.4.3) */
-    --field-line: #8f877c;    /* typing-box edges: 3:1 or more against card and page (WCAG 1.4.11) */
-    --shadow: 0 1px 2px rgba(31, 27, 22, 0.05);
-    --shadow-float: 0 8px 24px rgba(31, 27, 22, 0.06);
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --owner: #00694b;         /* staff, as text */
+    --customer: #5c4700;      /* customer, as text */
+    --danger: #a3242f;
+    --danger-fill: #b3262f;   /* behind white text: 4.5:1 or more (WCAG 1.4.3) */
+    --staff-wash: #e9f4ef; --staff-edge: #8fb8a7; --staff-hover: #d3e9df;
+    --cust-wash: #fff6d6; --cust-edge: #bfa550; --cust-hover: #ffeaa3;
+    --go: #17211d; --go-ink: #ffd23f;       /* the customer's filled buttons */
+    --focus: #154ab9;
+    --green: #00694b; --yellow: #ffd23f; --board: #17211d;   /* the panel: the same by day and night */
     --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --msg-size: 3.5rem;
     --tap: 44px;
+    --gutter: clamp(20px, 3vw, 48px);
+    --panel: clamp(232px, 45vh, 520px);
+    color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #161513; --card: #1c1a18; --raised: #292623;
-      --ink: #efe9de; --ink-2: #b3ab9f; --ink-3: #958e83;
-      --line: rgba(239, 233, 222, 0.08); --line-strong: rgba(239, 233, 222, 0.16);
-      --accent: #5fbf9f; --accent-ink: #10201a; --accent-soft: rgba(95, 191, 159, 0.14);
-      --owner: #e0a458; --customer: #5fbf9f; --danger: #ea5558; --danger-fill: #c93a3e; --field-line: #736c62;
-      --shadow: none; --shadow-float: none;
+    :root:not(:has(body.office)) {
+      --bg: #101613; --card: #18201c; --raised: #26302b;
+      --ink: #eef4f0; --ink-2: #bccac2; --ink-3: #9dafa5;
+      --line: #2b3630; --line-strong: #4b5a52; --field-line: #7f9087;
+      --accent: #6fd3ae; --accent-ink: #0c1a14;
+      --owner: #7fd9b8; --customer: #ffd23f; --danger: #ff9ca2; --danger-fill: #b3262f;
+      --staff-wash: #13241d; --staff-edge: #3f7a63; --staff-hover: #1d362c;
+      --cust-wash: #262111; --cust-edge: #8a7530; --cust-hover: #3d3418;
+      --go: #ffd23f; --go-ink: #17211d; --focus: #9dbcff;
+      color-scheme: dark;
     }
   }
 
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; font-family: var(--sans); font-size: 16px; line-height: 1.5; background: var(--bg); color: var(--ink); }
-  svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-  [hidden] { display: none !important; }
   html { scroll-padding-top: 88px; }   /* the sticky top bar never covers a focused button */
+  body { margin: 0; font-family: var(--sans); font-size: 16px; line-height: 1.5; background: var(--card); color: var(--ink); }
+  [hidden] { display: none !important; }
+  svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  a { color: var(--accent); text-underline-offset: 3px; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .short { display: none; }
+  .second { display: block; font-weight: 400; }   /* the Spanish or Chinese under the English */
 
-  /* ---------- buttons ---------- */
-  button { font: inherit; font-size: 15px; font-weight: 500; min-height: var(--tap); padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease); }
+  /* ---------- buttons and boxes ---------- */
+  button { font: inherit; font-size: 16px; font-weight: 500; line-height: 1.3; min-height: var(--tap); min-width: var(--tap); padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease); }
   button:hover { background: var(--raised); }
   button:active { transform: scale(0.98); }
-  button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  button:disabled:hover { background: var(--card); }
-  button.primary, button.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  button.primary:hover, button.go:hover { background: var(--accent); filter: brightness(0.94); }
-  button.icon { width: var(--tap); padding: 0; }
+  button:disabled { background: var(--raised); color: var(--ink-3); border-color: var(--line); cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--card); }
+  button.primary:not(:disabled) { background: var(--green); border-color: var(--green); color: #fff; }
+  button.go:not(:disabled) { background: var(--go); border-color: var(--go); color: var(--go-ink); }
+  button.primary:not(:disabled):hover, button.go:not(:disabled):hover { filter: brightness(1.15); }
   button.quiet { border-color: transparent; background: transparent; color: var(--ink-2); }
   button.quiet:hover { background: var(--raised); color: var(--ink); }
-  button[aria-pressed="true"]:not(.seg button) { background: var(--raised); border-color: var(--line-strong); }
+  .note { font-size: 15px; color: var(--ink-2); margin: 12px 0 0; }
+  .note:empty { display: none; }
+  .row { display: flex; gap: 8px; }
+  .row input { flex: 1; min-width: 0; height: 56px; font: inherit; font-size: 18px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--field-line); background: var(--card); color: var(--ink); }
+  .row input::placeholder, textarea::placeholder { color: var(--ink-3); }
+  .row button { min-height: 56px; font-weight: 600; }
+  label.check { display: flex; align-items: center; gap: 12px; min-height: var(--tap); cursor: pointer; }
+  label.check input { width: 22px; height: 22px; accent-color: var(--accent); margin: 0; flex: none; }
 
   /* icons in front of text the scripts rewrite */
   #listenBtn::before, #camBtn::before { content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; flex: none; }
-  #listenBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z'/%3E%3Cpath d='M19 10v2a7 7 0 0 1-14 0v-2'/%3E%3Cpath d='M12 19v3'/%3E%3C/svg%3E"); }
-  #camBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E"); }
+  #listenBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z'/%3E%3Cpath d='M19 10v2a7 7 0 0 1-14 0v-2'/%3E%3Cpath d='M12 19v3'/%3E%3C/svg%3E"); }
+  #camBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E"); }
   #listenBtn.on, #camBtn.on { background: var(--danger-fill); border-color: var(--danger-fill); color: #fff; }
+  #listenBtn.on:not(:disabled), #camBtn.on:not(:disabled) { background: var(--danger-fill); border-color: var(--danger-fill); color: #fff; }
   #listenBtn.on::before, #camBtn.on::before { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='2' fill='black'/%3E%3C/svg%3E"); }
 
-  /* segmented switches */
-  .seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 14px; background: var(--raised); border: 1px solid var(--line); }
-  .seg button { min-height: var(--tap); min-width: var(--tap); padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); }
+  /* one of several: the picked one is bold and underlined */
+  .seg { display: inline-flex; flex-wrap: wrap; }
+  .seg button { border: 0; border-radius: 0; padding: 0 12px; background: transparent; color: var(--ink-2); font-size: 15px; }
   .seg button:hover { background: transparent; color: var(--ink); }
-  .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow), 0 0 0 2px var(--accent); }
-  .seg.wide { display: flex; }
-  .seg.wide button { flex: 1; }
-  .short { display: none; }
-  .seg.list { flex-direction: column; }
-  .seg.list button { justify-content: flex-start; padding: 0 16px; }
+  .seg button[aria-pressed="true"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -3px 0 var(--ink); }
+  .seg button:focus-visible { box-shadow: 0 0 0 2px var(--card); }
 
   /* ---------- top bar ---------- */
   header.bar {
-    position: sticky; top: 0; z-index: 5; display: grid; align-items: center; column-gap: 12px;
+    display: grid; align-items: center; column-gap: 12px;
     grid-template: "mark name demo lang" auto "mark tag demo lang" auto / auto minmax(0, 1fr) auto auto;
-    padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--line);
+    padding: 8px var(--gutter); background: var(--card);
   }
   .mark { grid-area: mark; width: 40px; height: 40px; flex: none; }
   .mark svg { width: 100%; height: 100%; display: block; }
   .name { grid-area: name; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
   .prototype { font-size: 14px; color: var(--ink-2); }
-  h1 { font-size: 18px; font-weight: 600; margin: 0; line-height: 1.2; }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: -.02em; margin: 0; line-height: 1.2; }
   /* Says who this is for, so it shows at every width (the Dec 24 readers never saw "Deaf" on a phone). */
   .tagline { grid-area: tag; margin: 0; font-size: 15px; line-height: 1.3; color: var(--ink-2); }
-  #tryBtn { grid-area: demo; }
+  header.bar #tryBtn { grid-area: demo; background: var(--ink); border-color: var(--ink); color: var(--card); font-weight: 600; }
   .lang { grid-area: lang; }
 
-  /* ---------- layout ---------- */
-  .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "stage stage" "staff customer" "more customer"; grid-template-rows: auto auto 1fr; gap: 20px; padding: 20px 24px 32px; max-width: 1440px; margin: 0 auto; align-items: start; }
-  .stage { grid-area: stage; min-width: 0; }
-  .staff { grid-area: staff; }
-  .customer { grid-area: customer; }
-  .more { grid-area: more; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); min-width: 0; }
-  .card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
-  .card-h h2, .card h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; margin: 0; }
-  h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
-  .meta { font-family: var(--mono); font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-  .dot.owner { background: var(--owner); }
-  .dot.customer { background: var(--customer); }
-  .note { font-size: 14px; color: var(--ink-2); margin: 12px 0 0; }
-  .note:empty { display: none; }
-  .row { display: flex; gap: 8px; }
-  .row input { flex: 1; min-width: 0; height: 48px; font: inherit; font-size: 17px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--field-line); background: var(--bg); color: var(--ink); }
-  .row input::placeholder, textarea::placeholder { color: var(--ink-3); }
-  .row button { min-height: 48px; }
-  .stack > * + * { margin-top: 16px; }
+  /* ---------- the counter ---------- */
+  .app { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); --say: var(--board); --on-say: #fff; }
+  .app:has(#who.owner) { --say: var(--green); --on-say: #fff; }
+  .app:has(#who.customer) { --say: var(--yellow); --on-say: #17211d; }
+  .stage { display: contents; }
+  .app > *, .stage > * { grid-column: 1 / -1; min-width: 0; }
+  .app > .staff { grid-column: 1; }
+  .app > .customer { grid-column: 2; }
 
-  /* ---------- the caption: the one bright moment ---------- */
-  #display { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 32px 40px; min-height: clamp(200px, 34vh, 400px); display: flex; flex-direction: column; justify-content: center; box-shadow: var(--shadow-float); transition: transform 420ms var(--ease); overflow: hidden; }
-  #display::before { content: ""; position: absolute; left: 0; top: 24px; bottom: 24px; width: 6px; border-radius: 0 4px 4px 0; background: var(--line-strong); transition: background-color 200ms var(--ease); }
-  #display:has(#who.owner)::before { background: var(--owner); }
-  #display:has(#who.customer)::before { background: var(--customer); }
+  /* The words between two people. */
+  #display {
+    --ink: #fff; --ink-2: #d5e4dd; --ink-3: #c2d3cb; --owner: #a5e3c9; --customer: #ffd23f; --danger: #ffb8bd;
+    grid-row: 1; position: relative; height: var(--panel); padding: 24px var(--gutter) 56px; overflow: auto;
+    display: flex; flex-direction: column; justify-content: safe center;
+    background: var(--say); color: var(--on-say); transition: background-color 160ms var(--ease);
+  }
+  #display:has(#who.owner) { --ink-2: #dff2ea; --ink-3: #dff2ea; --owner: #fff; --danger: #ffe1e3; }
+  #display:has(#who.customer) { --ink: #17211d; --ink-2: #3a3208; --ink-3: #4d430f; --customer: #17211d; --danger: #8c1722; }
+  #display > * { flex-shrink: 0; }
+  #display:focus-visible { outline-color: var(--ink); outline-offset: -5px; box-shadow: none; }
   /* New caption cue: one steady edge for 2 seconds (a Deaf customer can't hear that a caption came in). */
-  #display.new-caption { outline: 4px solid var(--ink); outline-offset: -4px; }
+  #display.new-caption { outline: 4px solid var(--ink); outline-offset: -12px; }
   #display.flipped { transform: rotate(180deg); }
-  #who { font-size: 17px; font-weight: 500; color: var(--ink-3); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  #who { font-size: 20px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; }
   #who.owner { color: var(--owner); }
   #who.customer { color: var(--customer); }
-  #message { white-space: pre-line; font-size: var(--msg-size); line-height: 1.08; font-weight: 500; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
-  /* "Captions first" layout (src/ui/captions-first.js): the hearing person does the work. */
-  .pref { margin-top: 16px; }
-  .pref-h { margin: 0 0 8px; font-size: 17px; font-weight: 600; color: var(--ink); }
-  .pref-h span { display: block; font-size: 14px; font-weight: 400; color: var(--ink-3); }
-  .pref .phrases button { font-size: 17px; min-height: 52px; }
-  #signToggle { display: none; width: 100%; margin-bottom: 12px; }
-  body.captions-first .app { grid-template-areas: "stage stage" "staff customer" "phone customer" "more customer"; grid-template-rows: auto auto auto 1fr; }
-  body.captions-first #phoneCard { grid-area: phone; }
-  body.signing-hidden .sign-extra { display: none; }
-  body.captions-first #signToggle { display: flex; }
-  .card.customer.signing-hidden #camBox, .card.customer.signing-hidden .cam-under, .card.customer.signing-hidden .cam-actions,
-  .card.customer.signing-hidden #sentenceTools, .card.customer.signing-hidden #wholeSignAsk, .card.customer.signing-hidden #wordsBox, .card.customer.signing-hidden #camStatus,
-  .card.customer.signing-hidden #signSentence, .card.customer.signing-hidden .honest, .card.customer.signing-hidden hr.split { display: none; }
-  body.captions-first #message:empty::before { content: "Captions show here, big."; font-size: 24px; }
-  #message:empty::before { content: "Tap a phrase, type, or start captions"; color: var(--ink-3); }
-  /* sentence mode: the signed sentence while it is still being signed */
-  #display.building #message { color: var(--ink-2); }
-  #zh { font-size: calc(var(--msg-size) * 0.6); line-height: 1.2; color: var(--ink-2); margin-top: 16px; font-weight: 500; }
-  #zh:empty { display: none; }
-  /* Under the caption box: who made the translation, or how to get one. Not inside the box, where it
-     would make the caption smaller. Hidden while there is no translation line. */
-  #zhHelp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; color: var(--ink-2); }
+  #message { white-space: pre-line; font-size: calc(var(--msg-size) * var(--fit, 1)); line-height: 1.04; font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
+  #display.building #message { color: var(--ink-2); }   /* a signed sentence, still being signed */
+  #zh, #interim { font-size: max(16px, calc(var(--msg-size) * .6 * var(--fit, 1))); line-height: 1.2; font-weight: 500; color: var(--ink-2); margin-top: 12px; overflow-wrap: anywhere; }
+  #zh:empty, #interim:empty, #earlier:empty { display: none; }
+  /* The two messages before the newest one, each with its speaker's name. */
+  #earlier { font-size: max(15px, calc(var(--msg-size) * .34 * var(--fit, 1))); line-height: 1.3; color: var(--ink-2); margin-bottom: 12px; overflow-wrap: anywhere; }
+  #earlier p { margin: 0 0 4px; }
+  #earlier b { font-weight: 600; color: var(--ink); margin-right: 4px; }
+  #display.fit-noearlier #earlier { display: none; }
+  #capStopped { margin-top: 8px; font-size: 17px; font-weight: 600; color: var(--danger); }
+
+  /* The panel's own tools lie on its bottom edge, and its pointer sticks out below. */
+  .caption-tools {
+    grid-row: 1; z-index: 5; position: relative; align-self: end; margin: 0; padding: 0 calc(var(--gutter) - 12px) 6px;
+    display: flex; justify-content: flex-end; pointer-events: none; color: var(--on-say);
+  }
+  .caption-tools button { pointer-events: auto; color: inherit; font-size: 15px; padding: 0 12px; }
+  .caption-tools button:hover { background: rgb(0 0 0 / .16); color: inherit; }
+  .caption-tools::after {
+    content: ""; position: absolute; top: calc(100% - 1px); left: var(--gutter); width: 34px; height: 19px;
+    background: var(--say); clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+  .app:has(#who.customer) .caption-tools::after { left: auto; right: var(--gutter); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  .app:not(:has(#who.owner, #who.customer)) .caption-tools::after { display: none; }
+  .stage:has(#message:empty):has(#interim:empty) .caption-tools { display: none; }   /* nothing to adjust yet */
+
+  /* Before anyone speaks, the panel shows whose side is whose. */
+  #sides, #display:has(#message:empty) #who { display: none; }
+  #display:has(#message:empty):has(#interim:empty) { overflow: visible; }
+  #display:has(#message:empty):has(#interim:empty) #sides { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; }
+  #sides > div { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 20px var(--gutter); background: var(--green); color: #fff; }
+  #sides > div + div { background: var(--yellow); color: #17211d; }
+  #sides > div::after { content: ""; position: absolute; z-index: 1; top: calc(100% - 1px); left: var(--gutter); width: 34px; height: 19px; background: inherit; clip-path: polygon(0 0, 100% 0, 0 100%); }
+  #sides > div + div::after { left: auto; right: var(--gutter); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  #sides span { font-size: 20px; font-weight: 600; }
+  #sides strong { font-size: clamp(34px, 5vw, 76px); font-weight: 600; line-height: 1.02; letter-spacing: -.03em; margin: 8px 0 16px; text-wrap: balance; }
+  #sides p { margin: 0; max-width: 30em; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.4; }
+  #display:has(#message:empty):has(#interim:empty) #capStopped { position: absolute; z-index: 2; left: var(--gutter); bottom: 20px; width: calc(50% - 2 * var(--gutter)); margin: 0; color: #fff; }
+
+  /* What Clear did, on the panel itself. */
+  #clearedNote { grid-row: 1; align-self: end; z-index: 3; margin: 0; padding: 12px var(--gutter); font-size: 17px; font-weight: 500; background: var(--board); color: #fff; }
+
+  /* Under the panel: who made a translation, or how to get one. Not inside the panel, where it would
+     make the words smaller. Hidden while there is no translation line. */
+  #zhHelp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 24px var(--gutter) 12px; color: var(--ink-2); }
   #zhHelp[hidden], .stage:has(#zh:empty) #zhHelp { display: none; }
-  #zhNote { margin: 0; font-size: 16px; line-height: 1.4; outline: none; }
+  #zhNote { margin: 0; font-size: 16px; line-height: 1.4; outline: none; box-shadow: none; }
   #zhGet { display: inline-block; max-width: 100%; white-space: normal; }
   #display.flipped ~ #zhHelp { transform: rotate(180deg); }   /* turns with the caption */
-  #interim { font-size: calc(var(--msg-size) * 0.45); color: var(--ink-3); margin-top: 12px; overflow-wrap: anywhere; }
-  #interim:empty { display: none; }
-  /* Captions first only: the two captions before the newest stay on screen, and a stopped note. */
-  #earlier { display: none; }
-  body.captions-first #earlier:not(:empty) { display: block; font-size: calc(var(--msg-size) * 0.45); line-height: 1.25; color: var(--ink-2); margin-bottom: 16px; overflow-wrap: anywhere; }
-  #earlier p { margin: 0 0 6px; padding-left: 10px; }
-  #earlier p.by-owner { border-left: 3px solid var(--owner); }
-  #earlier p.by-customer { border-left: 3px solid var(--customer); }
-  #earlier p.by-other { border-left: 3px solid var(--ink-3); }
-  body.captions-first #interim { font-size: calc(var(--msg-size) * 0.7); color: var(--ink-2); }
-  #capStopped { display: none; }
-  body.captions-first #capStopped:not([hidden]) { display: block; margin-top: 16px; font-size: 20px; font-weight: 500; color: var(--danger); }
-  .caption-tools { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .unchecked { margin: 0; font-size: 15px; color: var(--ink-2); }
+  .stage > .unchecked { padding: 24px var(--gutter) 12px; }
+  .stage:has(#zh:not(:empty)) #zhHelp:not([hidden]) ~ .unchecked { display: none; }   /* that line says it already */
 
-  /* ---------- staff and customer ---------- */
+  /* ---------- the two sides ---------- */
+  .app > .staff { --role: var(--owner); --wash: var(--staff-wash); --edge: var(--staff-edge); --hover: var(--staff-hover); }
+  .app > .customer, .signs, #phoneApp { --role: var(--customer); --wash: var(--cust-wash); --edge: var(--cust-edge); --hover: var(--cust-hover); }
+  .app > :is(.staff, .customer, .signs) { background: var(--wash); padding: 32px var(--gutter) 24px; }
+  .app > :is(.staff, .customer) { display: flex; flex-direction: column; }
+  .side-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 16px; min-height: 48px; }
+  h2 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; margin: 0; }
+  .side-h h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 26px; letter-spacing: -.02em; }
+  .side-h > button { margin-left: auto; min-height: 48px; font-weight: 600; }
+  /* Who answers next. Yellow and green swap with the side it is on. */
+  .your-turn, .try-turn { padding: 4px 12px; border-radius: 8px; background: var(--green); color: #fff; font-size: 16px; font-weight: 600; letter-spacing: 0; line-height: 1.4; }
+  .your-turn[data-turn="customer"], .try-phone .try-turn { background: var(--yellow); color: #17211d; }
+  .stack { display: flex; flex-direction: column; gap: 16px; flex: 1 0 auto; }
+  .stack > .row { margin-top: auto; }   /* both typing boxes line up */
+  .fill-hint { margin: 0; font-size: 16px; color: var(--ink); font-weight: 600; }
   .phrases { display: flex; flex-wrap: wrap; gap: 8px; }
-  .phrases button { background: var(--bg); border-color: var(--line-strong); font-weight: 400; font-size: 16px; padding: 0 14px; }
-  .phrases button:hover { background: var(--raised); }
-  #listenBtn { width: 100%; min-height: 52px; font-size: 16px; }
-  label.check { display: flex; align-items: center; gap: 12px; min-height: var(--tap); font-size: 15px; color: var(--ink); cursor: pointer; }
-  label.check input { width: 22px; height: 22px; accent-color: var(--accent); margin: 0; flex: none; }
+  .phrases button { max-width: 100%; min-height: 48px; flex-direction: column; gap: 0; padding: 8px 16px; font-size: 17px; background: var(--card); border-color: var(--edge, var(--line-strong)); }
+  .phrases button:hover { background: var(--hover, var(--raised)); border-color: var(--role, var(--accent)); }
+  .phrases:not(.open) > .extra { display: none; }
+  .phrases button.unfold { background: transparent; border-color: transparent; padding-inline: 8px; font-size: 16px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; }
+  .phrases .second { font-size: 16px; }
+  .staff > .seg, #signToggle { align-self: flex-start; margin: 12px 0 0 -12px; }
+  #signToggle { padding: 0 12px; font-size: 16px; }
+  #signToggle:hover { background: var(--hover); }
+  #signToggle::after, #pMore::after { content: ""; width: 7px; height: 7px; margin-left: 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+  #signToggle[aria-expanded="true"]::after, #pMore[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
 
-  #captionHelp { margin: 12px 0 16px; }
+  /* Right under "Start live captions": why captions can't run, and the way on. */
+  #captionHelp { margin: 0 0 16px; }
   #captionHelp:has(#speechStatus:empty):has(#typeInstead[hidden]) { display: none; }
   #speechStatus { margin: 0; font-size: 16px; color: var(--ink); }
   #captionHelp:has(#typeInstead:not([hidden])) {
     display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px;
-    border: 2px solid var(--danger); border-radius: 12px; background: var(--card);
+    border: 2px solid var(--danger); border-radius: 10px; background: var(--card);
   }
   #captionHelp:has(#typeInstead:not([hidden])) #speechStatus { flex: 1 1 220px; }
+  /* A blank only the office can fill in. */
+  #interpreterStep { margin: 0 0 16px; padding: 12px 16px; border: 2px dashed var(--role); border-radius: 10px; background: var(--card); }
+  #interpreterStep p { margin: 0; }
+  #interpreterStep strong { font-weight: 600; }
 
-  /* ---------- camera ---------- */
-  #camBox { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 340px; background: #12110f; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
+  /* ---------- how would you like to talk, phone, more ---------- */
+  .pref { padding: 32px var(--gutter) 0; }
+  .pref-h { margin: 0 0 12px; font-size: 20px; font-weight: 600; line-height: 1.3; }
+  .pref-h span { display: block; font-size: 16px; font-weight: 400; color: var(--ink-2); }
+  .card { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 0 12px; }
+  h3 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+  .meta { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  #phoneCard { margin: 32px var(--gutter) 0; }
+  #phoneCard .note { margin: 0 0 12px; font-size: 16px; max-width: 70ch; }
+  #phoneCard .row { margin-bottom: 12px; }
+  #phoneState { font-weight: 600; }
+  #phoneState, #pState { text-transform: capitalize; }
+  #qrBox { display: grid; justify-items: center; gap: 8px; margin-bottom: 12px; }
+  #qr { background: #fff; padding: 12px; border-radius: 10px; border: 1px solid var(--line); line-height: 0; }
+  #qr svg { width: 200px; height: 200px; display: block; }
+  #joinLink { margin: 0; max-width: 100%; overflow-wrap: anywhere; text-align: center; font-family: var(--mono); font-size: 13px; }
+  .more { margin: 32px var(--gutter); border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  .more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 20px; border-radius: 14px; }
+  .more > summary::-webkit-details-marker { display: none; }
+  .more > summary:hover { background: var(--raised); }
+  .more > summary strong { font-size: 20px; font-weight: 600; }
+  .more > summary span { color: var(--ink-2); min-width: 0; }
+  .more > summary svg { margin-left: auto; transition: transform 180ms var(--ease); }
+  .more[open] > summary svg { transform: rotate(180deg); }
+  .more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 4px 20px 20px; align-items: start; }
+  .more-col { display: grid; gap: 16px; min-width: 0; }
+  body.signing-hidden .more-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  body.signing-hidden .more-col:first-child { display: contents; }   /* nothing in the second column */
+  body.signing-hidden .more-col + .more-col { display: none; }
+  .more-grid .card { background: var(--bg); }
+  .more-grid .card h2 { font-size: 18px; }
+  textarea#notes { display: block; width: 100%; min-height: 140px; resize: vertical; font: inherit; font-size: 17px; line-height: 1.5; padding: 12px; border-radius: 10px; border: 1px solid var(--field-line); background: var(--card); color: var(--ink); }
+  .notes-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .notes-actions button:first-child { flex: 1; }
+  #history { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
+  #history li { display: grid; grid-template-columns: 48px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  #history li:first-child { border-top: 0; }
+  #history time { font-size: 15px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  #history b { font-weight: 600; margin-right: 6px; }
+  #history b.owner { color: var(--owner); }
+  #history b.customer { color: var(--customer); }
+  #history b.note { color: var(--ink-2); }
+  #history:empty::before { content: "Messages appear here"; color: var(--ink-3); }
+  #alphabet p { margin: 0 0 12px; color: var(--ink-2); }
+  #alphabet a { display: flex; min-height: var(--tap); align-items: center; overflow-wrap: anywhere; }
+  footer.foot { padding: 0 var(--gutter) 32px; display: flex; flex-wrap: wrap; gap: 4px 28px; font-size: 15px; color: var(--ink-2); }
+
+  /* ---------- sign reading: an experiment, in its own band under the conversation ---------- */
+  body.signing-hidden .sign-extra { display: none; }
+  body.signing-hidden .signs { display: none; }
+  .signs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 calc(2 * var(--gutter)); align-items: start; border-top: 1px solid var(--edge); }
+  .signs h2 { grid-column: 1 / -1; font-size: 26px; letter-spacing: -.02em; margin-bottom: 16px; }
+  #camBox { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 420px; background: #12110f; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
   #camBox video, #camBox canvas, #camBox img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #camBox.file video, #camBox.file canvas, #camBox.file img { object-fit: contain; }
   #camBox video, #camBox img { z-index: 1; visibility: hidden; }
   #camBox.live:not(.still) video, #camBox.live.still img { visibility: visible; }
   #camBox canvas { z-index: 2; pointer-events: none; }
   #camBox .mirror { transform: scaleX(-1); }
-  #camBox .placeholder { position: relative; z-index: 0; color: #b5aea3; font-size: 15px; text-align: center; padding: 16px 24px; display: grid; justify-items: center; gap: 12px; max-width: 320px; }
-  #camBox .placeholder svg { width: 32px; height: 32px; stroke: #8a8378; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #camBox .placeholder { position: relative; z-index: 0; color: #d6d0c5; font-size: 16px; text-align: center; padding: 16px 24px; display: grid; justify-items: center; gap: 12px; max-width: 320px; }
+  #camBox .placeholder svg { width: 32px; height: 32px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
   #camBox.live .placeholder { display: none; }
-  .live-tag { position: absolute; z-index: 3; top: 12px; left: 12px; display: none; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; background: rgba(18, 17, 15, 0.72); color: #fff; font-family: var(--mono); font-size: 12px; }
+  .live-tag { position: absolute; z-index: 3; top: 12px; left: 12px; display: none; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; background: rgba(18, 17, 15, 0.72); color: #fff; font-size: 14px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .dot.owner { background: var(--green); }
+  .dot.customer { background: var(--yellow); }
   .live-tag .dot { width: 8px; height: 8px; background: #e5484d; }
   #camBox.live .live-tag { display: inline-flex; }
   #camBox.file .live-tag .dot { background: #b5aea3; }
@@ -217,466 +317,223 @@
   /* Framing hint: floats over the video (no layout jump), below the live tag, never over the captions. No motion. */
   #framingHint { position: absolute; z-index: 3; top: 48px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 4px 12px; border-radius: 8px; background: rgba(18, 17, 15, 0.82); color: #fff; font-size: 16px; text-align: center; overflow-wrap: anywhere; }
   #framingHint:empty { display: none; }
-  .cam-under { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
-  #readerLine { font-size: 14px; color: var(--ink-2); min-width: 0; }
-  #flipCamBtn { flex: none; font-size: 14px; padding: 0 12px; }
-  .cam-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .cam-actions #camBtn { grid-column: 1 / -1; min-height: 48px; font-size: 16px; }
+  .cam-under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+  #readerLine { font-size: 15px; color: var(--ink-2); min-width: 0; }
+  #flipCamBtn { flex: none; font-size: 15px; padding: 0 12px; }
+  .cam-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cam-actions #camBtn { grid-column: 1 / -1; min-height: 56px; font-weight: 600; }
   .sentence-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .whole-ask { margin: 8px 0 12px; }
-  #wordsBox { margin: 4px 0 12px; }
+  .whole-ask .note { margin: 0 0 8px; }
+  #wordsBox { margin: 12px 0; }
   #wordsBox .note { margin: 0 0 4px; }
   #wordHeard:not(:empty) { margin: 0 0 4px; font-size: 16px; color: var(--ink); }
   #wordHeard b { color: var(--customer); font-weight: 600; }
   #signLogBtn { margin-top: 8px; }
-  .whole-ask .note { margin: 0 0 8px; }
   #signSentence { font-weight: 500; margin-top: 12px; }
   #signSentence:empty { display: none; }
-  .honest { font-size: 14px; color: var(--ink-3); margin: 12px 0 0; }
-  .split { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
-
-  /* ---------- More ---------- */
-  .more { border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
-  .more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 20px; border-radius: 16px; }
-  .more > summary::-webkit-details-marker { display: none; }
-  .more > summary:hover { background: var(--raised); }
-  .more > summary strong { font-size: 17px; font-weight: 600; }
-  .more > summary span { color: var(--ink-3); font-size: 14px; min-width: 0; }
-  .more > summary svg { margin-left: auto; color: var(--ink-3); transition: transform 180ms var(--ease); }
-  .more[open] > summary { border-bottom: 1px solid var(--line); border-radius: 16px 16px 0 0; }
-  .more[open] > summary svg { transform: rotate(180deg); }
-  .more-grid { display: flex; flex-direction: column; gap: 20px; padding: 20px; }
-  .more-grid .card { background: var(--bg); box-shadow: none; }
-  .more-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-
-  .chip { min-height: var(--tap); padding: 0 12px; font-size: 14px; font-weight: 400; border-radius: 10px; }
-  #taughtList { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--ink-3); }
-  #taughtList .chip svg { width: 16px; height: 16px; }
+  .honest { font-size: 15px; color: var(--ink-2); margin: 12px 0 0; }
+  .chip { min-height: var(--tap); padding: 0 12px; font-size: 15px; font-weight: 400; }
+  #taughtList { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 15px; color: var(--ink-3); }
   .layers { display: flex; flex-wrap: wrap; gap: 8px; }
-  .layers .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--ink); }
+  .layers .chip[aria-pressed="true"] { border: 2px solid var(--accent); color: var(--ink); font-weight: 500; }
   .layers .chip[aria-pressed="false"] { color: var(--ink-3); text-decoration: line-through; }
-  .readout { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; padding: 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
+  .readout { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; padding: 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 15px; }
   .readout dt { color: var(--ink-3); }
-  .readout dd { margin: 0; font-family: var(--mono); font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+  .readout dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
 
-  textarea#notes { display: block; width: 100%; min-height: 140px; resize: vertical; font: inherit; font-size: 17px; line-height: 1.5; padding: 12px; border-radius: 10px; border: 1px solid var(--field-line); background: var(--card); color: var(--ink); }
-  .notes-actions { display: flex; gap: 8px; margin-top: 12px; }
-  .notes-actions button:first-child { flex: 1; }
-
-  #history { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
-  #history li { display: grid; grid-template-columns: 48px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; overflow-wrap: anywhere; }
-  #history li:first-child { border-top: 0; }
-  #history time { font-family: var(--mono); font-size: 13px; color: var(--ink-3); padding-top: 2px; font-variant-numeric: tabular-nums; }
-  #history b { font-weight: 500; margin-right: 4px; }
-  #history b.owner { color: var(--owner); }
-  #history b.customer { color: var(--customer); }
-  #history b.note { color: var(--ink-2); }
-  #history:empty::before { content: "Messages appear here"; color: var(--ink-3); font-size: 14px; }
-
-  #alphabet p { margin: 0 0 12px; color: var(--ink-2); font-size: 15px; }
-  a { color: var(--accent); text-underline-offset: 2px; }
-
-  #qrBox { display: grid; justify-items: center; gap: 8px; margin-bottom: 12px; }
-  #qr { background: #fff; padding: 12px; border-radius: 12px; border: 1px solid var(--line); line-height: 0; }
-  #qr svg { width: 188px; height: 188px; display: block; }
-  #joinLink { word-break: break-all; text-align: center; }
-
-  footer.foot { max-width: 1440px; margin: 0 auto; padding: 0 24px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--ink-3); }
-
-  /* ---------- phone mode (the customer's own phone) ---------- */
+  /* ---------- phone page (the customer's own phone) ---------- */
   body.phone-mode header.bar, body.phone-mode .app, body.phone-mode footer.foot { display: none; }
-  #phoneApp { display: flex; flex-direction: column; height: 100dvh; }
-  .p-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--card); }
-  .p-bar > div:last-child { display: flex; flex-direction: column; }
-  .p-bar strong { font-size: 16px; font-weight: 600; }
-  #pMsgs { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
-  #pMsgs li { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-line; }
-  #pMsgs li.them { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
-  #pMsgs li.me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; }
-  #pMsgs li.sys { align-self: center; max-width: 100%; background: none; color: var(--ink-3); font-size: 13px; padding: 4px; }
-  #pMsgs li small { display: block; font-family: var(--mono); font-size: 11px; opacity: .7; margin-bottom: 2px; }
-  #pMsgs li small.undelivered, body.office #pMsgs li small.undelivered { font: 600 13px/1.4 var(--sans); color: inherit; opacity: 1; margin: 4px 0 0; }
-  .p-compose { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--card); }
-  .p-compose .phrases { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
-  .p-compose .phrases button { flex: none; }
+  body.phone-mode { background: var(--bg); }
+  #phoneApp { display: flex; flex-direction: column; height: min(100dvh, var(--vvh, 100dvh)); max-width: 720px; margin: 0 auto; background: var(--card); }
+  .p-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .p-bar .mark { grid-area: auto; grid-row: 1 / 3; }
+  .p-bar strong { font-size: 18px; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; }
+  .p-place { grid-column: 2; font-size: 15px; line-height: 1.3; color: var(--ink-2); }
+  #pState { grid-column: 3; grid-row: 1 / 3; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  #pState::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  #pState[data-state="connected"] { color: var(--owner); }
+  #pState[data-state]:not([data-state="connected"]) { color: var(--danger); }
+  #pMsgs, .try-msgs { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  #pMsgs > :first-child { margin-top: auto; }   /* the newest words sit by the buttons, near the thumb */
+  #pMsgs li, .try-msgs li { flex-shrink: 0; max-width: 88%; padding: 12px 16px; border-radius: 16px; font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-line; }
+  #pMsgs li.them, .try-msgs li.them { align-self: flex-start; background: var(--green); color: #fff; border-bottom-left-radius: 4px; }
+  #pMsgs li.me, .try-msgs li.me { align-self: flex-end; background: var(--yellow); color: #17211d; border-bottom-right-radius: 4px; }
+  #pMsgs li.them:not(:has(~ .them)) { font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }   /* what staff said last, big */
+  #pMsgs li .second { margin-top: 6px; font-size: .8em; font-weight: 500; line-height: 1.3; letter-spacing: 0; }
+  #pMsgs li small, .try-msgs li small { display: block; font-size: 15px; font-weight: 600; line-height: 1.4; letter-spacing: 0; margin-bottom: 2px; }
+  #pMsgs li.sys { align-self: center; max-width: 34em; padding: 4px; background: none; color: var(--ink-2); font-size: 16px; text-align: center; }
+  #pMsgs li small.undelivered { margin: 4px 0 0; }
+  .p-compose { padding: 4px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--wash); }
+  .reply-tools { display: flex; align-items: center; justify-content: space-between; font-size: 16px; }
+  .reply-tools strong { font-weight: 600; }
+  #pMore { padding: 0 4px; color: var(--ink-2); }
+  #pPhrases { max-height: clamp(120px, calc(var(--vvh, 100dvh) - 368px), 414px); overflow: auto; padding: 5px; margin: -1px -5px 7px; }
+  #pPhrases:not(.expanded) button:nth-child(n+5) { display: none; }
+  #pPhrases button { padding-inline: 12px; }
+  .p-compose .unchecked { margin: 0 0 8px; }
+  #pForm + .fill-hint:not(:empty) { padding-top: 8px; }
 
-  /* ---------- responsive ---------- */
+  /* ---------- "Try the demo": one prompt and one button for each of the four turns ---------- */
+  body:has(#tryIt[open]) { overflow: hidden; }
+  dialog.try {
+    width: min(956px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 24px);
+    overflow: auto; overscroll-behavior: contain; padding: 28px; border: 0; border-radius: 20px; background: var(--card); color: var(--ink);
+  }
+  dialog.try::backdrop { background: #0b1410b8; }
+  .try-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  .try-head h2 { font-size: 26px; letter-spacing: -.02em; }
+  .try-head button { border-color: var(--line-strong); }
+  .try-label, .try-limits { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); }
+  .try-progress { display: flex; gap: 6px; margin-top: 20px; }
+  .try-progress span { flex: 1; height: 6px; border-radius: 6px; background: var(--raised); transition: background-color 160ms var(--ease); }
+  .try-progress .complete { background: var(--ink-3); }
+  .try-progress .current { background: var(--ink); }
+  .try-ask { margin: 20px 0; font-size: 18px; font-weight: 500; line-height: 1.45; }
+  .try-ask strong { margin-right: 6px; font-weight: 600; }
+  .try-panes { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr); gap: 16px; }
+  .try-pane { min-width: 0; padding: 16px; border: 2px solid var(--line); border-radius: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .try-office { --role: var(--green); --wash: #e9f4ef; }
+  .try-phone { --role: #17211d; --wash: #fff6d6; }
+  .try-pane.turn { background: var(--wash); border-color: var(--role); }
+  .try-pane h3 { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 30px; }
+  .try-turn { display: none; margin-left: auto; }
+  .try-pane.turn .try-turn { display: inline; }
+  .try-caption { flex: 1; min-height: 182px; display: flex; flex-direction: column; justify-content: center; padding: 20px; border-radius: 10px; background: var(--board); color: #fff; }
+  .try-caption:has(.owner) { background: var(--green); }
+  .try-caption:has(.customer) { background: var(--yellow); color: #17211d; }
+  .try-who { font-weight: 600; margin-bottom: 8px; }
+  .try-msg { font-size: clamp(30px, 3vw, 39px); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+  .try-other:not(:empty) { font-size: 20px; margin-top: 8px; }
+  .try-act:not(:empty) { display: flex; flex-direction: column; gap: 8px; }
+  .try-act button { font-size: 18px; font-weight: 600; min-height: 56px; }
+  .try-act button.primary:disabled { background: var(--green); color: #fff; }
+  .try-phone .try-act button.primary { background: var(--go); border-color: var(--go); color: var(--go-ink); }
+  .try-draft { padding: 12px; border: 1px solid var(--field-line); border-radius: 10px; background: var(--card); font-size: 17px; }
+  .try-msgs { padding: 0; min-height: 170px; }
+  .try-msgs li { font-size: 17px; }
+  .try-end { margin-top: 16px; }
+  .try-end-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  /* ---------- sizes ---------- */
+  @media (min-width: 901px) {
+    html:not(:has(body.phone-mode)) { scrollbar-gutter: stable; }
+  }
+  @media (min-width: 901px) and (max-height: 760px) {
+    :root { --panel: 40vh; }
+    .app > :is(.staff, .customer) { padding-top: 24px; }
+    .side-h { margin-bottom: 8px; }
+    .stack { gap: 12px; }
+  }
+  /* Narrow: one side at a time, picked right under the words, so the answer is always on screen. */
+  .side-tabs { display: none; }
   @media (max-width: 900px) {
-    :root { --msg-size: 3rem; }
-    .app { padding: 16px; gap: 16px; }
-    header.bar { padding: 12px 16px; }
-    #display { padding: 28px 32px; }
-    .more-grid { gap: 16px; padding: 16px; }
-    .more-col { gap: 16px; }
+    :root { --gutter: 24px; --panel: clamp(168px, calc(var(--vvh, 100vh) * .32), 320px); }
+    html { scroll-padding-top: calc(var(--panel) + 24px); }
+    .app, .more-grid, body.signing-hidden .more-grid { grid-template-columns: minmax(0, 1fr); }
+    .app > .staff, .app > .customer { grid-column: 1; }
+    .app[data-side="staff"] > :is(.customer, .signs), .app[data-side="customer"] > .staff { display: none; }
+    .side-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+    .side-tabs button { min-height: 60px; flex-wrap: wrap; gap: 0 8px; border: 0; border-radius: 0; font-size: 18px; font-weight: 600; background: var(--staff-wash); }
+    .side-tabs button + button { background: var(--cust-wash); }
+    .side-tabs button[aria-pressed="false"] { background: var(--card); color: var(--ink-2); }
+    .side-tabs button[aria-pressed="false"] .side { text-decoration: underline; text-underline-offset: 4px; }
+    .side-h h2 { display: none; }
+    .side-h > button { flex: 1; margin: 0; }
+    .app > :is(.staff, .customer) { padding-top: 24px; }
+    /* The typing box is always there, by the thumb, however many phrases there are. */
+    .stack > .row { position: sticky; bottom: 0; z-index: 3; margin: 0 calc(-1 * var(--gutter)); padding: 8px var(--gutter); background: var(--wash); }
+    #display, .caption-tools, #clearedNote { position: sticky; z-index: 4; }
+    #display { top: 0; padding-top: 16px; }
+    .caption-tools { top: calc(var(--panel) - 50px); z-index: 5; }
+    #clearedNote { top: calc(var(--panel) - 72px); }
+    .caption-tools .long { display: none; }
+    .caption-tools .short { display: inline; }
+    .caption-tools .i { display: none; }
+    #sides p { font-size: 16px; }
+    .signs { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   }
   @media (max-width: 720px) {
-    :root { --msg-size: 2.25rem; }
-    .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "staff" "customer" "more"; grid-template-rows: none; }
-    body.captions-first .app { grid-template-areas: "stage" "staff" "phone" "customer" "more"; grid-template-rows: none; }
-    #display { padding: 24px; min-height: 32vh; }
-    .card { padding: 16px; }
-    header.bar { grid-template: "mark name lang" auto "tag tag demo" auto / auto minmax(0, 1fr) auto; gap: 6px 8px; }
+    :root { --gutter: 16px; }
+    header.bar { grid-template: "mark name lang" auto "tag tag demo" auto / auto minmax(0, 1fr) auto; gap: 4px 8px; padding-block: 4px 8px; }
     header.bar .mark { width: 28px; height: 28px; }
     .name { column-gap: 6px; }
     .prototype { font-size: 13px; }
-    footer.foot { padding: 0 16px 24px; }
-  }
-  @media (max-width: 480px) {
-    .seg.lang button { padding: 0 10px; }
-    .seg.lang .long { display: none; }
-    .seg.lang .short { display: inline; }
-    .more > summary span { display: none; }
+    .tagline { font-size: 14px; }
+    header.bar #tryBtn { padding: 0 12px; }
+    h1 { font-size: 18px; }
+    .lang .long { display: none; }
+    .lang .short { display: inline; }
+    #display { padding-bottom: 46px; }
+    #who { font-size: 17px; margin-bottom: 4px; }
+    #display.new-caption { outline-width: 3px; outline-offset: -6px; }
+    .caption-tools { padding: 0 4px 2px; }
+    #sides > div { padding: 12px var(--gutter); }
+    #sides span { font-size: 17px; }
+    #sides strong { font-size: clamp(25px, 7.6vw, 34px); margin: 6px 0 0; }
+    #sides p { display: none; }
+    .app > :is(.staff, .customer, .signs) { padding-block: 16px; }
+    .side-tabs button { min-height: 52px; padding: 4px 8px; }
+    .your-turn, .try-turn { padding: 2px 10px; font-size: 15px; }
+    .side-h { margin-bottom: 12px; }
+    .stack { gap: 12px; }
+    .phrases button { padding-inline: 13px; font-size: 16px; }
+    .card { padding: 16px; }
+    .more-grid { padding: 0 8px 8px; }
+    .more > summary { padding: 12px 16px; }
+    dialog.try { width: calc(100% - 16px); max-height: calc(100dvh - 16px); padding: 16px; border-radius: 16px; }
+    .try-head h2 { font-size: 21px; }
+    .try-progress { margin-top: 12px; }
+    .try-ask { margin: 12px 0; font-size: 17px; line-height: 1.35; }
+    .try-panes { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .try-pane { gap: 8px; padding: 12px; border-radius: 14px; }
+    .try-caption { min-height: 104px; padding: 12px; }
+    .try-who { margin-bottom: 4px; }
+    .try-msg { font-size: 25px; }
+    .try-other:not(:empty) { font-size: 17px; }
+    .try-msgs { gap: 6px; min-height: 0; flex: auto; }
+    .try-msgs:empty { display: none; }
+    .try-msgs li { font-size: 16px; padding: 8px 12px; }
+    .try-end-buttons button { flex: auto; }
+    /* Keep the answer and the return button together at the end of the demo. */
+    .try:has(.try-end:not([hidden])) .try-pane { padding: 8px; }
+    .try:has(.try-end:not([hidden])) .try-caption { min-height: 0; padding: 8px 12px; }
+    .try:has(.try-end:not([hidden])) .try-msgs li { padding: 4px 10px; }
+    .try:has(.try-end:not([hidden])) .try-msgs small { display: inline; margin-right: 6px; }
+    .try-end { margin-top: 10px; }
+    .try-limits { line-height: 1.35; }
   }
   /* Only a phone zoomed to about 200% is this narrow: let rows wrap so nothing runs off the side. */
   @media (max-width: 300px) {
     header.bar { grid-template: "mark name" auto "lang lang" auto "tag tag" auto "demo demo" auto / auto 1fr; }
-    .card-h, .notes-actions { flex-wrap: wrap; }
-    .cam-actions, .more-grid { grid-template-columns: minmax(0, 1fr); }
-    .more-col { min-width: 0; }
-    .seg.lang button { white-space: nowrap; }
-    .seg.wide { flex-wrap: wrap; }
-    .seg.wide button { flex: 1 1 100%; }
     button { max-width: 100%; white-space: normal; padding-inline: 8px; }
-    #listenBtn { gap: 6px; }
+    .seg button { padding: 0 6px; }
+    #sides strong { font-size: 18px; }
+    #sides > div { padding-inline: 8px; }
+    .caption-tools button { font-size: 13px; padding: 0 4px; }
+    .notes-actions, .cam-under { flex-wrap: wrap; }
+    .cam-actions { grid-template-columns: minmax(0, 1fr); }
+    .p-bar { grid-template-columns: auto minmax(0, 1fr); }
+    #pState { grid-column: 2; grid-row: auto; }
+  }
+  @media (max-height: 500px) {
+    .p-bar { padding-block: 6px; }
+    .p-place { display: none; }
+    #pPhrases { max-height: 58px; }
+    #pPhrases.expanded { max-height: 104px; }
+    .p-compose { padding-bottom: 6px; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   @media (prefers-reduced-motion: reduce) { *::before, *::after { transition: none !important; } }
-
-  /* ---------- town office layout (?place=office). The shop never matches these. ----------
-     One idea: the screen is the counter. Staff have the left side (sign green), the resident has the
-     right (sign yellow). The big panel takes the color of whoever spoke and points at their side.
-     The name above the words says it too, so color is never the only sign. */
-  html:has(body.office) {
-    --office-cap: clamp(232px, 45vh, 520px);
-    scroll-padding-top: calc(var(--office-top, 60px) + 12px);
-  }
-  body.office {
-    --bg: #f4f6f5; --card: #fff; --raised: #e9eeeb;
-    --ink: #17211d; --ink-2: #3d4a44; --ink-3: #51605a;
-    --line: #d9e0dc; --line-strong: #aebbb4; --field-line: #73827b;
-    --accent: #00694b; --accent-ink: white; --accent-soft: #e3f1eb;
-    --owner: #00694b; --customer: #5c4700;
-    --danger: #a3242f; --danger-fill: #b3262f;
-    --board: #17211d; --sky: #a5e3c9; --mint: #ffd23f;
-    --shadow: none;
-    --gutter: clamp(20px, 3vw, 48px);
-    background: var(--card);
-    color-scheme: light;
-  }
-  body.office button { min-width: var(--tap); font-weight: 500; line-height: 1.3; }
-  body.office button:disabled { opacity: 1; background: var(--raised); color: var(--ink-3); border-color: var(--line); }
-  body.office :focus-visible { outline: 3px solid #154ab9; outline-offset: 2px; box-shadow: 0 0 0 2px white; }
-  body.office .seg { padding: 0; gap: 0; border: 0; border-radius: 0; background: transparent; }
-  body.office .seg button { border-radius: 0; padding: 0 10px; font-size: 15px; color: var(--ink-2); }
-  body.office .seg button[aria-pressed="true"] { background: transparent; color: var(--ink); font-weight: 600; box-shadow: inset 0 -3px 0 var(--ink); }
-
-  body.office header.bar { padding: 8px var(--gutter); background: white; border: 0; }
-  body.office .mark rect { fill: var(--board); }
-  body.office .mark path:nth-child(2) { fill: var(--sky); }
-  body.office .mark path:nth-child(3) { fill: var(--mint); }
-  body.office h1, body.office .p-bar strong { font-weight: 600; letter-spacing: -.02em; font-size: 20px; }
-  body.office #tryBtn { background: var(--ink); border-color: var(--ink); color: white; font-size: 15px; }
-  body.office #tryBtn:hover { background: #2c3a34; filter: none; }
-
-  body.office .app {
-    max-width: none; padding: 0; gap: 0;
-    grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: none; grid-template-rows: none;
-    align-items: stretch; --say: var(--board); --on-say: white;
-  }
-  body.office .app:has(#who.owner) { --say: var(--owner); --on-say: white; }
-  body.office .app:has(#who.customer) { --say: var(--mint); --on-say: var(--ink); }
-  body.office .stage { display: contents; }
-  body.office .app > *, body.office .stage > * { grid-area: auto; grid-column: 1 / -1; min-width: 0; }
-  body.office #zhHelp { order: 25; margin: 0; padding: 26px var(--gutter) 14px; }
-  body.office #zhNote:focus-visible { outline: none; box-shadow: none; }   /* plain text, not a control */
-  body.office #clearedNote { order: 30; margin: 0; padding: 12px var(--gutter); font-size: 16px; }
-  body.office .app > .staff { order: 50; grid-column: 1; }
-  body.office .app > .customer { order: 60; grid-column: 2; }
-  body.office #prefCard { order: 70; margin: 0; padding: 32px var(--gutter) 0; }
-  body.office .app > #phoneCard { grid-area: auto; grid-column: 1 / -1; order: 80; margin: 32px var(--gutter) 0; }
-  body.office .app > .more { order: 90; margin: 32px var(--gutter); }
-
-  /* The words between two people. */
-  body.office #display {
-    --ink: #fff; --ink-2: #d5e4dd; --ink-3: #c2d3cb; --owner: var(--sky); --customer: var(--mint); --danger: #ffb8bd;
-    grid-row: 1; height: var(--office-cap); min-height: 0; padding: 28px var(--gutter);
-    background: var(--say); color: var(--on-say); border: 0; border-radius: 0; box-shadow: none;
-    justify-content: safe center; overflow: auto; transition: background-color 160ms var(--ease);
-  }
-  body.office #display:has(#who.owner) { --ink-2: #dff2ea; --ink-3: #dff2ea; --owner: #fff; --danger: #ffe1e3; }
-  body.office #display:has(#who.customer) { --ink: #17211d; --ink-2: #3a3208; --ink-3: #4d430f; --customer: #17211d; --danger: #8c1722; }
-  body.office #display::before { display: none; }
-  body.office #display > * { flex-shrink: 0; }
-  body.office #display:focus-visible { outline-color: white; outline-offset: -5px; }
-  body.office #display.new-caption { outline: 4px solid var(--ink); outline-offset: -12px; }
-  body.office #who { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
-  body.office #message { font-weight: 600; line-height: 1.04; font-size: calc(var(--msg-size) * var(--fit, 1)); }
-  body.office #message:empty::before { content: none; }
-  body.office #zh, body.office #display #interim { font-size: max(16px, calc(var(--msg-size) * .6 * var(--fit, 1))); line-height: 1.2; margin-top: 12px; overflow-wrap: anywhere; }
-  body.office #display #earlier { font-size: max(14px, calc(var(--msg-size) * .36 * var(--fit, 1))); margin-bottom: 8px; }
-  body.office #display #earlier p { border-color: currentColor; }
-  body.office #display.fit-noearlier #earlier { display: none; }
-  body.office #display #capStopped { font-size: 16px; margin-top: 6px; }
-
-  /* The panel's tools lie over it, and its pointer sticks out below. Nothing to adjust until there are words. */
-  body.office .caption-tools {
-    grid-row: 1; z-index: 5; position: relative; height: var(--office-cap); margin: 0; padding: 12px calc(var(--gutter) - 12px);
-    display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-end; gap: 0; pointer-events: none; color: var(--on-say);
-  }
-  body.office .caption-tools button { pointer-events: auto; color: inherit; font-size: 15px; padding-inline: 12px; }
-  body.office .caption-tools button:hover { background: rgb(0 0 0 / .16); color: inherit; }
-  body.office .caption-tools .i { stroke-width: 2; }
-  body.office .caption-tools::after {
-    content: ""; position: absolute; top: calc(100% - 1px); left: var(--gutter); width: 34px; height: 19px;
-    background: var(--say); clip-path: polygon(0 0, 100% 0, 0 100%);
-  }
-  body.office .app:has(#who.customer) .caption-tools::after { left: auto; right: var(--gutter); clip-path: polygon(0 0, 100% 0, 100% 100%); }
-  body.office .app:not(:has(#who.owner, #who.customer)) .caption-tools::after { display: none; }
-  body.office .stage:has(#message:empty):has(#interim:empty) .caption-tools { display: none; }
-
-  /* Before anyone speaks, the panel shows whose side is whose. */
-  body.office #tryBar, body.office #display:has(#message:empty) #who { display: none; }
-  body.office #display:has(#message:empty):has(#interim:empty) { overflow: visible; }
-  body.office #display:has(#message:empty):has(#interim:empty) #tryBar { display: block; position: absolute; inset: 0; }
-  body.office .sides { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
-  body.office .sides > div { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 20px var(--gutter); background: #00694b; color: #fff; }
-  body.office .sides > div + div { background: #ffd23f; color: #17211d; }
-  body.office .sides > div::after { content: ""; position: absolute; z-index: 1; top: calc(100% - 1px); left: var(--gutter); width: 34px; height: 19px; background: inherit; clip-path: polygon(0 0, 100% 0, 0 100%); }
-  body.office .sides > div + div::after { left: auto; right: var(--gutter); clip-path: polygon(0 0, 100% 0, 100% 100%); }
-  body.office .sides span { font-size: 20px; font-weight: 600; }
-  body.office .sides strong { font-size: clamp(34px, 5vw, 76px); font-weight: 600; line-height: 1.02; letter-spacing: -.03em; margin: 8px 0 14px; text-wrap: balance; }
-  body.office .sides p { margin: 0; max-width: 30em; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.4; }
-
-  /* The same role colors label both sides of the window and both sides of the demo. */
-  body.office .staff, body.office .try-office {
-    --role: var(--owner); --wash: #e9f4ef; --edge: #8fb8a7; --hover: #d3e9df;
-  }
-  body.office .card.customer, body.office .try-phone, body.office #phoneApp {
-    --role: var(--customer); --wash: #fff6d6; --edge: #bfa550; --hover: #ffeaa3;
-  }
-  body.office .app > :is(.staff, .customer) { background: var(--wash); border: 0; border-radius: 0; padding: 32px var(--gutter) 24px; }
-  body.office .card-h { margin-bottom: 16px; min-height: 48px; flex-wrap: wrap; gap: 8px; }
-  body.office .app > :is(.staff, .customer) h2 { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
-  body.office .app > :is(.staff, .customer) .dot { display: none; }
-  body.office :is(#listenBtn:not(.on), #phoneShortcut, .staff .row .primary) { background: var(--owner); border-color: var(--owner); color: white; }
-  body.office :is(#phoneShortcut, .customer .row .go, #phoneCard .row button, #pSend) { background: var(--ink); border-color: var(--ink); color: var(--mint); }
-  body.office .card-h :is(#listenBtn, #phoneShortcut) { width: auto; min-height: 48px; font-size: 16px; font-weight: 600; }
-  body.office :is(#listenBtn, #phoneShortcut, .row button):hover { filter: brightness(1.18); }
-  body.office #listenBtn:disabled:not(.on) { color: var(--ink-3); background: white; border-color: var(--line-strong); filter: none; }
-  body.office :is(.staff, .customer) .stack { display: flex; flex-direction: column; gap: 16px; }
-  body.office :is(.staff, .customer) .stack > * { margin-top: 0; }
-  body.office .staff .seg { order: 1; align-self: flex-start; margin-left: -10px; }
-  body.office .staff .seg button { flex: auto; }
-  body.office .app > :is(.staff, .customer) { display: flex; flex-direction: column; }
-  body.office .app > :is(.staff, .customer) > .stack { flex: 1 0 auto; }
-  body.office .app > :is(.staff, .customer) .stack > .row { margin-top: auto; }   /* both typing boxes line up */
-  body.office .customer.signing-hidden #signToggle { margin-top: 16px; }
-  body.office .customer.signing-hidden #layoutBtn { display: none; }   /* comes with sign reading */
-  body.office .customer .card-h { order: -3; }
-  body.office .customer .stack { order: -2; }
-  body.office .customer hr.split { order: -1; margin: 8px 0; border: 0; }
-  body.office .customer :is(#signToggle, #layoutBtn) { align-self: flex-start; width: auto; min-height: var(--tap); margin: 0 0 0 -10px; padding: 0 10px; border-color: transparent; background: transparent; font-size: 15px; color: var(--ink-2); }
-  body.office .customer :is(#signToggle, #layoutBtn):hover { background: var(--hover); }
-  body.office #signToggle::after, body.office #pMore::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
-  body.office #signToggle[aria-expanded="true"]::after, body.office #pMore[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
-  body.office .fill-hint { margin: 0; color: var(--ink); font-weight: 500; }
-  body.office .phrases button { flex: 0 1 auto; max-width: 100%; min-height: 48px; padding: 6px 16px; font-size: 17px; font-weight: 500; background: white; border-color: var(--edge, var(--line-strong)); }
-  body.office .phrases button:hover { background: var(--hover, var(--raised)); border-color: var(--role, var(--accent)); }
-  body.office .phrases button:active { background: var(--role, var(--accent)); color: white; }
-  body.office .phrases:not(.open) > .extra { display: none; }
-  body.office .phrases button.unfold { background: transparent; border-color: transparent; padding-inline: 10px; font-size: 15px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; }
-  body.office .row input { background: white; height: 56px; padding: 0 16px; font-size: 18px; }
-  body.office .row button { min-height: 56px; font-weight: 600; }
-  body.office #prefChoices button { font-size: 16px; }
-  body.office .more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.office #alphabet a { display: flex; min-height: var(--tap); align-items: center; overflow-wrap: anywhere; }
-  body.office .readout dd { overflow-wrap: anywhere; }
-  body.office #phoneState, body.office #pState { font: 500 15px/1.4 var(--sans); text-transform: capitalize; }
-  body.office #qrBox { grid-template-columns: minmax(0, 1fr); }
-  body.office #joinLink { margin: 4px 0; }
-  body.office footer.foot { max-width: none; padding: 0 var(--gutter) 32px; gap: 6px 28px; color: var(--ink-2); font-size: 15px; }
-
-  @media (min-width: 901px) and (max-height: 760px) {
-    html:has(body.office) { --office-cap: 40vh; }
-    body.office .app > :is(.staff, .customer) { padding-top: 24px; }
-    body.office .card-h { margin-bottom: 10px; }
-    body.office :is(.staff, .customer) .stack { gap: 12px; }
-  }
-  /* Narrow: one side at a time, picked right under the words, so the answer is always on screen. */
-  body.office .side-tabs { display: none; }
-  @media (max-width: 900px) {
-    html:has(body.office) { --office-cap: clamp(150px, calc(var(--vvh, 100vh) * .3), 300px); scroll-padding-top: calc(var(--office-cap) + 24px); }
-    body.office { --gutter: 24px; }
-    body.office header.bar { position: static; }
-    body.office .app, body.office .more-grid { grid-template-columns: minmax(0, 1fr); }
-    body.office .app > .staff, body.office .app > .customer { grid-column: 1; }
-    body.office .app[data-side="staff"] > .customer, body.office .app[data-side="resident"] > .staff { display: none; }
-    body.office .side-tabs { order: 45; display: grid; grid-template-columns: 1fr 1fr; }
-    body.office .side-tabs button { min-height: 60px; border: 0; border-radius: 0; font-size: 18px; font-weight: 600; background: #e9f4ef; color: var(--ink-2); }
-    body.office .side-tabs button + button { background: #fff6d6; }
-    body.office .side-tabs button[aria-pressed="false"] { background: white; text-decoration: underline; text-underline-offset: 4px; }
-    body.office .app > :is(.staff, .customer) h2 { display: none; }
-    body.office .card-h :is(#listenBtn, #phoneShortcut) { flex: 1; }
-    body.office #display, body.office .caption-tools { position: sticky; top: 0; z-index: 4; }
-    body.office .caption-tools { z-index: 5; }
-    body.office #display { padding-block: 16px; }
-    body.office .stage > .caption-tools button { font-size: 0; gap: 0; padding: 0; }
-    body.office .stage > .caption-tools .i { width: 22px; height: 22px; }
-    body.office .sides p { font-size: 15px; }
-  }
-  @media (max-width: 720px) {
-    body.office { --gutter: 16px; }
-    body.office header.bar { padding-block: 6px 10px; }
-    body.office h1 { font-size: 18px; }
-    body.office .seg.lang .long { display: none; }
-    body.office .seg.lang .short { display: inline; }
-    body.office .caption-tools { padding: 4px 4px; }
-    body.office #display { padding-top: 14px; }
-    body.office #who { font-size: 17px; margin-bottom: 6px; }
-    body.office .sides > div { padding: 12px var(--gutter); }
-    body.office .sides span { font-size: 16px; }
-    body.office .sides strong { font-size: clamp(25px, 7.6vw, 34px); margin: 6px 0 0; }
-    body.office .sides p { display: none; }
-    body.office .app > :is(.staff, .customer) { padding-block: 12px; }
-    body.office .side-tabs button { min-height: 52px; }
-    body.office #display.new-caption { outline-width: 3px; outline-offset: -6px; }
-    body.office .card-h { margin-bottom: 12px; }
-    body.office .phrases button { padding-inline: 13px; font-size: 16px; }
-    body.office :is(.staff, .customer) .stack { gap: 12px; }
-    body.office .more-grid { padding: 10px; }
-  }
-  @media (max-width: 300px) {
-    body.office #tryBtn { white-space: normal; flex-shrink: 1; }
-    body.office .sides strong { font-size: 18px; }
-    body.office .sides > div { padding-inline: 8px; }
-    body.office .seg.lang button { padding: 0 4px; }
-  }
-
-  /* A single prompt and one available action for each of the four turns. */
-  @media (min-width: 901px) {
-    html:has(body.office:not(.phone-mode)) { scrollbar-gutter: stable; }
-  }
-  body.office:has(#tryIt[open]) { overflow: hidden; }
-  body.office dialog.try {
-    width: min(956px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 24px);
-    overflow: auto; overscroll-behavior: contain; padding: 26px; border: none; border-radius: 22px;
-    background: white; color: var(--ink); box-shadow: none;
-  }
-  body.office dialog.try::backdrop { background: #0b1410b8; }
-  body.office .try-head, body.office .try-end-buttons { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
-  body.office .try-head h2 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
-  body.office .try-head button { border-color: var(--line); }
-  body.office .try-label, body.office .try-limits { margin: 4px 0 0; font-size: 14px; color: var(--ink-3); }
-  body.office .try-progress { display: flex; gap: 6px; margin-top: 20px; }
-  body.office .try-progress span { flex: 1; height: 5px; border-radius: 6px; background: var(--raised); transition: background 160ms var(--ease); }
-  body.office .try-progress .complete { background: var(--customer); }
-  body.office .try-progress .current { background: var(--owner); }
-  body.office .try-ask { margin: 20px 0; display: flex; gap: 12px; align-items: center; font-size: 17px; font-weight: 540; line-height: 1.45; }
-  body.office .try-ask strong { flex: none; color: var(--owner); font-size: 15px; font-weight: 650; }
-  body.office .try-panes { display: grid; grid-template-columns: minmax(0,1.38fr) minmax(0,1fr); gap: 18px; }
-  body.office .try-pane {
-    min-width: 0; padding: 16px; background: var(--bg); border: 1px solid var(--line);
-    border-radius: 16px; display: flex; flex-direction: column; gap: 12px;
-    transition: background 180ms var(--ease), box-shadow 180ms var(--ease);
-  }
-  body.office .try-pane.turn { background: var(--wash); border-color: var(--role); box-shadow: 0 0 0 2px var(--role); }
-  body.office .try-pane h3 { display: flex; align-items: center; gap: 9px; margin: 0; min-height: 28px; font-size: 16px; }
-  body.office .try-turn { display: none; margin-left: auto; font-size: 13px; color: var(--role); }
-  body.office .turn .try-turn { display: inline; }
-  body.office .try-phone { border-radius: 25px; }
-  body.office .try-caption {
-    flex: 1; min-height: 182px; display: flex; flex-direction: column; justify-content: center;
-    padding: 22px; border-radius: 12px; background: var(--board); color: white;
-  }
-  body.office .try-who { font-size: 15px; font-weight: 600; color: var(--mint); margin-bottom: 8px; }
-  body.office .try-who.owner { color: var(--sky); }
-  body.office .try-msg { font-size: clamp(30px, 3vw, 39px); font-weight: 580; line-height: 1.12; letter-spacing: -.022em; text-wrap: balance; }
-  body.office .try-other:not(:empty) { font-size: 20px; margin-top: 8px; color: #d5e4dd; }
-  body.office .try-act:not(:empty) { display: flex; flex-direction: column; gap: 8px; }
-  body.office .try-act button { font-size: 17px; min-height: 50px; background: var(--role); border-color: var(--role); }
-  body.office .try-act button:disabled { color: white; }
-  body.office .try-phone .try-act button { background: var(--ink); border-color: var(--ink); color: var(--mint); }
-  body.office .try-draft { padding: 10px 12px; border: 1px solid var(--field-line); border-radius: 10px; background: white; }
-  body.office .try-end { margin-top: 16px; }
-  body.office .try-end-buttons { justify-content: flex-start; flex-wrap: wrap; margin-top: 14px; }
-
-  /* The demo uses the phone's real message styles. */
-  body.office #phoneApp { height: min(100dvh, var(--vvh, 100dvh)); max-width: 720px; margin: auto; }
-  body.office .p-bar { gap: 10px; padding: 14px 16px; }
-  body.office .p-bar > div:last-child { flex: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; font-size: 13px; color: var(--ink-3); }
-  body.office .p-bar strong { color: var(--ink); font-size: 18px; line-height: 1.3; }
-  body.office .p-bar .office-only { grid-column: 1; }
-  body.office #pState { grid-column: 2; grid-row: 1 / 3; font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
-  body.office #pState::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-  body.office #pState[data-state="connected"] { color: var(--customer); }
-  body.office #pState[data-state]:not([data-state="connected"]) { color: var(--danger); }
-  body.office .try-msgs, body.office #pMsgs {
-    flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px;
-    margin: 0; padding: 16px; list-style: none; overflow-y: auto;
-  }
-  body.office .try-msgs { padding: 0; min-height: 170px; }
-  body.office .try-msgs li, body.office #pMsgs li {
-    flex-shrink: 0; max-width: 90%; padding: 11px 15px; line-height: 1.4;
-    font-size: 17px; border-radius: 17px; overflow-wrap: anywhere; white-space: pre-line;
-  }
-  body.office .try-msgs li.me, body.office #pMsgs li.me { align-self: flex-end; background: var(--mint); color: var(--ink); border-bottom-right-radius: 4px; }
-  body.office .try-msgs li.them, body.office #pMsgs li.them { align-self: flex-start; background: white; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
-  body.office .try-msgs li small, body.office #pMsgs li small { display: block; margin-bottom: 3px; font: 650 13px/1.4 var(--sans); color: var(--owner); opacity: 1; }
-  body.office #pMsgs li.sys { font-size: 14px; text-align: center; color: var(--ink-2); padding: 4px; }
-  body.office .p-compose { padding-top: 3px; box-shadow: none; }
-  body.office .reply-tools { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
-  body.office #pMore { color: var(--customer); font-size: 14px; padding: 0 4px; gap: 9px; }
-  body.office #pPhrases {
-    flex-wrap: wrap; max-height: clamp(120px, calc(var(--vvh, 100dvh) - 368px), 414px); overflow: auto;
-    padding: 5px; margin: -5px -5px 7px; gap: 6px;
-  }
-  body.office #pPhrases:not(.expanded) button:nth-child(n+5) { display: none; }
-  body.office #pPhrases button { padding-inline: 8px; }
-  body.office #pSend { min-width: 78px; }
-  body.office #pInput-hint:not(:empty) { padding-top: 8px; }
-  @media (max-width: 720px) {
-    body.office dialog.try { width: calc(100% - 16px); max-height: calc(100dvh - 16px); padding: 16px; border-radius: 16px; }
-    body.office .try-head h2 { font-size: 21px; }
-    body.office .try-head button { padding: 0 10px; }
-    body.office .try-progress { margin-top: 12px; }
-    body.office .try-ask { margin: 10px 0 14px; display: block; font-size: 16px; }
-    body.office .try-ask strong { margin-right: 4px; }
-    body.office .try-panes { grid-template-columns: minmax(0,1fr); gap: 12px; }
-    body.office .try-pane { gap: 8px; padding: 11px; border-radius: 14px; }
-    body.office .try-pane h3 { font-size: 14px; min-height: 22px; flex-wrap: wrap; }
-    body.office .try-caption { min-height: 104px; padding: 12px; }
-    body.office .try-who { margin-bottom: 4px; font-size: 14px; }
-    body.office .try-msg { font-size: 25px; }
-    body.office .try-other:not(:empty) { font-size: 17px; }
-    body.office .try-msgs { gap: 6px; min-height: 0; flex: auto; }
-    body.office .try-msgs:empty { display: none; }
-    body.office .try-msgs li { font-size: 15px; padding: 8px 10px; }
-    body.office .try-act button { min-height: 46px; font-size: 16px; }
-    body.office .try-end-buttons button { flex: auto; padding-inline: 10px; }
-    /* Keep the answer and the return button together at the end of the demo. */
-    body.office .try:has(.try-end:not([hidden])) .try-pane { gap: 5px; padding: 9px; }
-    body.office .try:has(.try-end:not([hidden])) .try-caption { min-height: 0; padding: 8px 10px; }
-    body.office .try:has(.try-end:not([hidden])) .try-msgs li { padding: 5px 10px; }
-    body.office .try:has(.try-end:not([hidden])) .try-msgs small { display: inline; margin-right: 6px; }
-    body.office .try-end, body.office .try-end-buttons { margin-top: 10px; }
-    body.office .try-limits { line-height: 1.35; }
-  }
-  @media (max-height: 500px) {
-    body.office .p-bar { padding-block: 6px; }
-    body.office .p-bar .office-only { display: none; }
-    body.office #pPhrases { max-height: 58px; }
-    body.office #pPhrases.expanded { max-height: 104px; }
-    body.office .p-compose { padding-bottom: 6px; }
-  }
 </style>
 </head>
 <body>
 
 <header class="bar">
   <div class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#1f1b16"/>
-  <path fill="#efe9de" d="M16 10h17a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-6v5l-8-5h-3a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6Z"/>
-  <path fill="#5fbf9f" d="M48 51H31a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6h6v-5l8 5h3a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6Z"/>
+  <rect width="64" height="64" rx="14" fill="#17211d"/>
+  <path fill="#a5e3c9" d="M16 10h17a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-6v5l-8-5h-3a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6Z"/>
+  <path fill="#ffd23f" d="M48 51H31a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6h6v-5l8 5h3a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6Z"/>
   <path d="M13 56h38" stroke="#efe9de" stroke-width="4" stroke-linecap="round"/>
 </svg></div>
   <div class="name"><h1>Countersign</h1><span class="prototype">Prototype</span></div>
@@ -689,66 +546,80 @@
   </div>
 </header>
 
-<main class="app">
+<main class="app" data-side="staff">
   <div class="stage">
     <div id="display">
       <div id="earlier" aria-hidden="true"></div>
       <div id="who">Ready</div>
       <div id="message"></div>
-      <div id="tryBar" class="office-only" hidden>
-        <div class="sides">
-          <div><span>Staff</span><strong>Talk, tap or type</strong><p>Your words show here, large enough to read across the window.</p></div>
-          <div><span>Deaf resident</span><strong>Read, then answer</strong><p>Share this screen, or the resident uses their own phone.</p></div>
-        </div>
+      <div id="sides">
+        <div><span>Staff</span><strong>Talk, tap or type</strong><p>Your words show here, large enough to read across the counter.</p></div>
+        <div><span>Deaf customer</span><strong>Read, then answer</strong><p>Share this screen, or the customer uses their own phone.</p></div>
       </div>
       <div id="zh"></div>
       <div id="interim"></div>
       <div id="capStopped" hidden></div>
     </div>
     <div id="zhHelp" hidden><p id="zhNote" tabindex="-1"></p><button id="zhGet" hidden></button></div>
+    <p class="unchecked" hidden></p>
     <!-- Screen readers: each finished caption, once (the box above also holds half-formed words). -->
     <div id="srLog" class="sr-only" role="log" aria-live="polite"></div>
-      <p id="clearedNote" class="note" role="status" hidden>Cleared for privacy after 5 quiet minutes. Nothing was saved.</p>
+    <p id="clearedNote" class="note" role="status" hidden>Cleared for privacy after 5 quiet minutes. Nothing was saved.</p>
     <div class="caption-tools" role="group" aria-label="Caption display">
-      <button id="smallerBtn" class="icon quiet" aria-label="Smaller text" title="Smaller text"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-      <button id="biggerBtn" class="icon quiet" aria-label="Bigger text" title="Bigger text"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
-      <button id="flipBtn" class="quiet" aria-pressed="false" title="Turn the caption upside down for the person across the counter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Flip</button>
-      <button id="layoutBtn" class="quiet" aria-pressed="false" title="Staff captions, typing and the phone link first; sign reading behind a button. Tap again for the usual layout.">Captions first</button>
-      <button id="clearBtn" class="quiet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Clear</button>
-    </div>
-    <div id="prefCard" class="pref" role="group" aria-labelledby="prefTitle" hidden>
-      <p id="prefTitle" class="pref-h">How would you like to talk?<span>Customer: tap one. Staff will follow.</span></p>
-      <div class="phrases" id="prefChoices"></div>
+      <button id="smallerBtn" class="quiet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span class="long">Smaller text</span><span class="short">Smaller</span></button>
+      <button id="biggerBtn" class="quiet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span class="long">Bigger text</span><span class="short">Bigger</span></button>
+      <button id="flipBtn" class="quiet" aria-pressed="false" title="Turn the caption upside down for the person across the counter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span class="long">Flip caption</span><span class="short">Flip</span></button>
+      <button id="clearBtn" class="quiet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span id="clearWord">Clear</span></button>
     </div>
   </div>
 
-  <div class="side-tabs office-only" role="group" aria-label="Whose turn to answer" hidden>
-    <button data-side="staff" aria-pressed="true">Staff</button><button data-side="resident" aria-pressed="false">Resident</button>
+  <div class="side-tabs" role="group" aria-label="Whose side is showing">
+    <button data-side="staff" aria-pressed="true"><span class="side">Staff</span><span class="your-turn" data-turn="staff" hidden>Your turn</span></button>
+    <button data-side="customer" aria-pressed="false"><span class="side">Customer</span><span class="your-turn" data-turn="customer" hidden>Your turn</span></button>
   </div>
-  <section class="card staff" aria-labelledby="staffTitle">
-    <div class="card-h"><h2 id="staffTitle"><span class="dot owner"></span>Staff</h2></div>
-    <button id="listenBtn" class="primary">Start live captions</button>
+  <section class="staff" aria-labelledby="staffTitle">
+    <div class="side-h">
+      <h2 id="staffTitle">Staff<span class="your-turn" data-turn="staff" hidden>Your turn</span></h2>
+      <button id="listenBtn" class="primary">Start live captions</button>
+    </div>
     <!-- Right under the button that was tapped: why captions can't run, and the way on. -->
     <div id="captionHelp">
       <p id="speechStatus" class="note" role="status"></p>
       <button id="typeInstead" class="primary" hidden>Type instead</button>
     </div>
+    <!-- Shows after "I need a sign language interpreter". What a clerk does next is the office's to
+         write, with a real clerk. Until then it is a marked blank: never fill it with a guess. -->
+    <div id="interpreterStep" role="status" hidden>
+      <p><strong>Interpreter requested.</strong> What staff do next:</p>
+      <p>[Blank. This office has not written its step here yet.]</p>
+    </div>
     <div class="stack">
-      <div class="seg wide" role="group" aria-label="Language staff speak"><button id="srEn" aria-pressed="true">Speaks English</button><button id="srZh" aria-pressed="false" lang="zh-Hans">说中文</button></div>
       <div class="phrases" id="ownerPhrases"></div>
       <div class="row">
         <input id="ownerInput" placeholder="Type a reply" aria-label="Staff types a reply" enterkeyhint="send">
         <button id="ownerSend" class="primary">Show</button>
       </div>
     </div>
+    <div class="seg" role="group" aria-label="Language staff speak"><button id="srEn" aria-pressed="true">Speaks English</button><button id="srZh" aria-pressed="false" lang="zh-Hans">说中文</button></div>
   </section>
 
-  <section class="card customer camcard" aria-labelledby="customerTitle">
-    <div class="card-h">
-      <h2 id="customerTitle"><span class="dot customer"></span>Customer</h2>
-      <button id="phoneShortcut" class="office-only quiet" aria-controls="phoneCard" hidden>Text from a phone</button>
+  <section class="customer" aria-labelledby="customerTitle">
+    <div class="side-h">
+      <h2 id="customerTitle">Customer<span class="your-turn" data-turn="customer" hidden>Your turn</span></h2>
+      <button id="phoneShortcut" class="go" aria-controls="phoneCard"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Text from a phone</button>
     </div>
-    <button id="signToggle" class="quiet" aria-expanded="true" aria-controls="camBox">Sign reading (experimental)</button>
+    <div class="stack">
+      <div class="phrases" id="customerPhrases"></div>
+      <div class="row">
+        <input id="customerInput" placeholder="Type a message" aria-label="Customer types a message" enterkeyhint="send">
+        <button id="customerSend" class="go">Show</button>
+      </div>
+    </div>
+    <button id="signToggle" class="quiet" aria-expanded="true" aria-controls="signs">Sign reading (experimental)</button>
+  </section>
+
+  <section class="signs" id="signs" aria-labelledby="signsTitle">
+    <h2 id="signsTitle">Sign reading (experimental)</h2>
     <div id="camBox">
       <div class="placeholder" id="camPlaceholder">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
@@ -761,62 +632,62 @@
       <div id="signGuess" aria-live="polite"></div>
       <div id="framingHint" aria-live="polite"></div>
     </div>
-    <div class="cam-under">
-      <span id="readerLine">Sign reader: Built-in rules</span>
-      <button id="flipCamBtn" class="quiet">Use back camera</button>
-    </div>
-    <div id="wordsBox">
-      <label class="check"><input type="checkbox" id="wholeSignSwitch" checked> Read whole words too (experimental)</label>
-      <p id="wordHeard" class="note" aria-live="polite"></p>
-      <div class="whole-ask" id="wholeSignAsk" role="group" aria-labelledby="wholeSignAskTitle" hidden>
-        <p class="note" id="wholeSignAskTitle" aria-live="polite">Did they sign:</p>
-        <div class="phrases" id="wholeSignChoices"></div>
+    <div class="cam-controls">
+      <div class="cam-under">
+        <span id="readerLine">Sign reader: Built-in rules</span>
+        <button id="flipCamBtn" class="quiet">Use back camera</button>
       </div>
-      <p id="wholeSignStatus" class="note" role="status"></p>
-      <p id="wordsTry" class="note" hidden></p>
-      <button id="signLogBtn" class="quiet" hidden>Save log</button>
-    </div>
-    <div class="cam-actions">
-      <button id="camBtn" class="go">Start camera</button>
-      <button id="videoBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>Use a video</button>
-      <button id="photoBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Use a photo</button>
-      <input type="file" id="videoFile" accept="video/*" aria-label="Choose a video of signing" hidden>
-      <input type="file" id="photoFile" accept="image/*" aria-label="Choose a photo of a sign" hidden>
-    </div>
-    <div class="sentence-tools" id="sentenceTools" role="group" aria-label="Signed sentence" hidden>
-      <button id="sentenceDone" disabled>Done</button>
-      <button id="sentenceUndo" disabled>Undo word</button>
-    </div>
-    <p id="camStatus" class="note" role="status"></p>
-    <div id="signSentence" aria-label="Signs recognized so far"></div>
-    <p class="honest">Sign reading is an early version and can misread. <span id="privacyNote">Video and photos stay on this device.</span></p>
-    <hr class="split">
-    <div class="stack">
-      <div class="phrases" id="customerPhrases"></div>
-      <div class="row">
-        <input id="customerInput" placeholder="Type a message" aria-label="Customer types a message" enterkeyhint="send">
-        <button id="customerSend" class="go">Show</button>
+      <div id="wordsBox">
+        <label class="check"><input type="checkbox" id="wholeSignSwitch" checked> Read whole words too (experimental)</label>
+        <p id="wordHeard" class="note" aria-live="polite"></p>
+        <div class="whole-ask" id="wholeSignAsk" role="group" aria-labelledby="wholeSignAskTitle" hidden>
+          <p class="note" id="wholeSignAskTitle" aria-live="polite">Did they sign:</p>
+          <div class="phrases" id="wholeSignChoices"></div>
+        </div>
+        <p id="wholeSignStatus" class="note" role="status"></p>
+        <p id="wordsTry" class="note" hidden></p>
+        <button id="signLogBtn" class="quiet" hidden>Save log</button>
       </div>
+      <div class="cam-actions">
+        <button id="camBtn" class="go">Start camera</button>
+        <button id="videoBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>Use a video</button>
+        <button id="photoBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Use a photo</button>
+        <input type="file" id="videoFile" accept="video/*" aria-label="Choose a video of signing" hidden>
+        <input type="file" id="photoFile" accept="image/*" aria-label="Choose a photo of a sign" hidden>
+      </div>
+      <div class="sentence-tools" id="sentenceTools" role="group" aria-label="Signed sentence" hidden>
+        <button id="sentenceDone" disabled>Done</button>
+        <button id="sentenceUndo" disabled>Undo word</button>
+      </div>
+      <p id="camStatus" class="note" role="status"></p>
+      <div id="signSentence" aria-label="Signs recognized so far"></div>
+      <p class="honest">Sign reading is an early version and can misread. <span id="privacyNote">Video and photos stay on this device.</span></p>
     </div>
   </section>
 
+  <div id="prefCard" class="pref" role="group" aria-labelledby="prefTitle">
+    <p id="prefTitle" class="pref-h">How would you like to talk?<span>Optional. Customer: tap one and staff will follow.</span></p>
+    <div class="phrases" id="prefChoices"></div>
+  </div>
+
+  <section class="card" id="phoneCard" tabindex="-1" aria-labelledby="phoneTitle">
+    <div class="card-h"><h2 id="phoneTitle">Text from a phone</h2><span class="meta" id="phoneState">off</span></div>
+    <p class="note">The customer scans the code and types on their own phone. Their messages appear here, and what staff say appears on their phone.</p>
+    <div id="qrBox" hidden>
+      <div id="qr" role="img" aria-label="QR code to connect a phone"></div>
+      <p class="meta" id="joinLink"></p>
+    </div>
+    <div class="row">
+      <button id="phoneBtn" class="go" style="flex:1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Connect a phone</button>
+    </div>
+    <p id="phoneStatus" class="note" role="status"></p>
+    <p class="note">Messages go straight between the two devices, encrypted. A free public service, PeerJS, only helps them find each other. Clear ends the phone chat, so the next customer never sees it.</p>
+  </section>
+
   <details class="more" id="more">
-    <summary><strong>More</strong><span>Phone, notes, conversation, sign reader</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <summary><strong>More</strong><span>Conversation, notes, sound</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="more-grid">
       <div class="more-col">
-        <section class="card" id="phoneCard" tabindex="-1" aria-labelledby="phoneTitle">
-          <div class="card-h"><h2 id="phoneTitle">Text from a phone</h2><span class="meta" id="phoneState">off</span></div>
-          <p class="note" style="margin:0 0 12px">The customer scans the code and types on their own phone. Their messages appear here, and what staff say appears on their phone.</p>
-          <div id="qrBox" hidden>
-            <div id="qr" role="img" aria-label="QR code to connect a phone"></div>
-            <p class="meta" id="joinLink"></p>
-          </div>
-          <div class="row">
-            <button id="phoneBtn" class="go" style="flex:1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Connect a phone</button>
-          </div>
-          <p id="phoneStatus" class="note" role="status"></p>
-        </section>
-
         <section class="card">
           <div class="card-h"><h2>Conversation</h2><span class="meta" id="histCount">0 messages</span></div>
           <ul id="history"></ul>
@@ -907,19 +778,20 @@
 <div id="phoneApp" hidden>
   <header class="p-bar">
     <div class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#1f1b16"/>
-  <path fill="#efe9de" d="M16 10h17a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-6v5l-8-5h-3a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6Z"/>
-  <path fill="#5fbf9f" d="M48 51H31a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6h6v-5l8 5h3a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6Z"/>
+  <rect width="64" height="64" rx="14" fill="#17211d"/>
+  <path fill="#a5e3c9" d="M16 10h17a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-6v5l-8-5h-3a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6Z"/>
+  <path fill="#ffd23f" d="M48 51H31a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6h6v-5l8 5h3a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6Z"/>
   <path d="M13 56h38" stroke="#efe9de" stroke-width="4" stroke-linecap="round"/>
 </svg></div>
-    <div><strong>Countersign</strong><span class="office-only" hidden>Town office window</span><span class="meta" id="pState">connecting</span></div>
+    <strong>Countersign</strong><span class="p-place">Texting with staff at the counter</span><span class="meta" id="pState">connecting</span>
   </header>
   <ol id="pMsgs" aria-live="polite"></ol>
   <div class="p-compose">
-    <div class="office-only reply-tools" hidden>
+    <div class="reply-tools">
       <strong>Quick replies</strong>
       <button id="pMore" class="quiet" aria-expanded="false" aria-controls="pPhrases">More phrases</button>
     </div>
+    <p class="unchecked" hidden></p>
     <div class="phrases" id="pPhrases"></div>
     <form class="row" id="pForm">
       <input id="pInput" placeholder="Type to the counter" aria-label="Message to the counter" autocomplete="off" enterkeyhint="send">
@@ -933,8 +805,8 @@
   <span>Early prototype, not tested with Deaf users yet</span>
   <span>Not a replacement for an interpreter</span>
   <span>Live captions use the browser's speech service</span>
-  <span class="office-only" hidden>Spanish and Chinese wording has not been checked by anyone</span>
-  <span class="office-only" hidden>Claude, an AI, wrote most of the code</span>
+  <span>Spanish and Chinese wording has not been checked by anyone</span>
+  <span>Claude, an AI, wrote most of the code</span>
 </footer>
 
 <script src="src/ui/translator.js"></script>
@@ -988,6 +860,7 @@
       "one moment, please": "请稍等", "over there": "在那边", "sold out, sorry": "抱歉，卖完了",
       "coming in next week": "下周到货", "cash or card?": "现金还是刷卡？",
       "please": "请", "sorry": "对不起", "help": "帮忙", "water": "水", "bathroom": "洗手间",
+      "where is…": "……在哪里？", "do you have…": "有没有……？", "i'm looking for…": "我在找……",
       "where": "哪里", "how much": "多少钱", "milk": "牛奶", "rice": "米", "good": "好"
     },
     es: {
@@ -997,6 +870,7 @@
       "one moment, please": "Un momento, por favor", "over there": "Por allá", "sold out, sorry": "Lo siento, se agotó",
       "coming in next week": "Llega la próxima semana", "cash or card?": "¿Efectivo o tarjeta?",
       "please": "Por favor", "sorry": "Lo siento", "help": "Ayuda", "water": "Agua", "bathroom": "Baño",
+      "where is…": "¿Dónde está…?", "do you have…": "¿Tiene…?", "i'm looking for…": "Busco…",
       "where": "Dónde", "how much": "Cuánto", "milk": "Leche", "rice": "Arroz", "good": "Bien"
     }
   };
@@ -1008,6 +882,9 @@
   function translate(text, to, late) {
     var d = DICT[to], key = text.toLowerCase().trim().replace(/[!.]+$/, "");
     if (d[key]) return Promise.resolve(d[key]);
+    // "The fee is $12", "Please come back on Monday": the set line with what was added put in the gap.
+    var places = window.CounterPlaces, filled = places && places.fillGap(text, to, d);
+    if (filled) return Promise.resolve(filled);
     // Word by word for signed words that are all in the list.
     var parts = key.split(/\s+/), out = [], i = 0;
     while (i < parts.length) {
@@ -1089,6 +966,7 @@
       if (lang !== want || message.textContent !== text) return;
       zhEl.textContent = t || NONE[want];
       showHelp();
+      if (t && window.CounterTalk.relaySecond) window.CounterTalk.relaySecond(text, t, HTML_LANG[want]);   // the phone shows both too
       if (!say || !t) return;
       if (say !== "settled") { announce("", t, HTML_LANG[want]); return; }
       zhSayTimer = setTimeout(function () {
@@ -1112,6 +990,13 @@
     Object.keys(LANG_BTNS).forEach(function (k) { LANG_BTNS[k].setAttribute("aria-pressed", k === l ? "true" : "false"); });
     if (lastKind) { who.textContent = LABELS[lastKind][l]; tagLabel(); }
     updateZh(message.textContent);
+    phraseWords(l);
+    if (window.CounterTalk.relayLang) window.CounterTalk.relayLang(l);
+  }
+  // The customer's own buttons carry the picked language too, with the English staff read.
+  function phraseWords(l) {
+    ["customerPhrases", "prefChoices", "pPhrases"].forEach(function (id) { places.secondWords($(id), HTML_LANG[l], DICT[l]); });
+    places.uncheckedNote(document, HTML_LANG[l]);
   }
   Object.keys(LANG_BTNS).forEach(function (k) { LANG_BTNS[k].addEventListener("click", function () { setLang(k); }); });
 
@@ -1132,6 +1017,9 @@
     who.className = from;
     display.classList.remove("building");
     clearedNote.hidden = true;
+    $("capStopped").hidden = true;   // an old problem never sits under a new message
+    places.setTurn(document, from === "owner" ? "customer" : from === "customer" ? "staff" : "");
+    if (OFFICE && from === "customer" && /interpreter/i.test(text)) $("interpreterStep").hidden = false;
     if (!growing) cueNewCaption();
     armAutoClear();
     message.textContent = text;
@@ -1143,8 +1031,8 @@
     if (from === "customer") speak(newWord || text);
     // A signer is looking at the camera, so a signed word never moves the page.
     if (label !== "signed") revealCaption(text);
-    // Town office: after a message the staff phrases are on screen too.
-    if (OFFICE && label !== "signed") places.showStaff(document, window, text);
+    // After a message the staff phrases are on screen too.
+    if (label !== "signed") places.showStaff(document, window, text);
   }
 
   // Scrolled down to the buttons or the typing box, the big caption is off the screen (worst on a
@@ -1181,13 +1069,14 @@
     who.textContent = LABELS.signing[lang];
     tagLabel();
     who.className = "customer";
+    places.setTurn(document, "");   // nobody's turn while someone is part-way through a sentence
     display.classList.add("building");
     message.textContent = text;
     tagLang(message, text);
     interim.textContent = "";
     updateZh(text);
   }
-  window.CounterTalk = { show: show, showSigning: showSigning, onClear: null, relay: null, customerPhrases: CUSTOMER_PHRASES };
+  window.CounterTalk = { show: show, showSigning: showSigning, onClear: null, relay: null, customerPhrases: CUSTOMER_PHRASES, phraseWords: phraseWords };
   window.CounterTalk.lang = function () { return lang; };   // caption language, for the camera's framing hint
   window.CounterTalk.translate = translate;   // for the "Try it" walkthrough
   window.CounterTalk.labels = LABELS;
@@ -1200,7 +1089,10 @@
   }
   function keepEarlier(text, kind) {
     var p = document.createElement("p");
-    p.textContent = text;
+    var name = document.createElement("b");
+    name.textContent = kind === "owner" ? "Staff" : kind === "note" ? "Note" : say("Customer");
+    p.appendChild(name);
+    p.appendChild(document.createTextNode(" " + text));
     p.className = kind === "owner" ? "by-owner" : kind === "note" ? "by-other" : "by-customer";
     earlier.appendChild(p);
     while (earlier.children.length > 2) earlier.removeChild(earlier.firstChild);
@@ -1264,15 +1156,17 @@
   $("notesClear").addEventListener("click", function () { $("notes").value = ""; $("notes").focus(); });
 
   // A phrase ending in "…" goes into the box to finish; others show right away.
+  var UNFINISHED = {};   // typing box id -> the phrases that need something added
   function makePhrases(list, containerId, inputId, from) {
     var box = $(containerId), input = $(inputId);
+    UNFINISHED[inputId] = list;
     list.forEach(function (p) {
       var btn = document.createElement("button");
       btn.textContent = p;
       btn.addEventListener("click", function () {
         if (/…$/.test(p) || /\$$/.test(p)) {
           input.value = p.replace(/…$/, " ");
-          if (OFFICE) places.fillHint(document, inputId, p);
+          places.fillHint(document, inputId, p);
           input.focus();
         } else {
           show(p, from);
@@ -1283,12 +1177,18 @@
   }
   makePhrases(CUSTOMER_PHRASES, "customerPhrases", "customerInput", "customer");
   makePhrases(OWNER_PHRASES, "ownerPhrases", "ownerInput", "owner");
-  if (OFFICE) places.foldPhrases(document);
-  if (OFFICE) places.watchCaption(document, window);   // keeps long captions inside the box
+  places.foldPhrases(document);
+  places.watchCaption(document, window);   // keeps long captions inside the box
 
   function wireInput(inputId, btnId, from) {
     var input = $(inputId);
-    function send() { show(input.value, from); input.value = ""; if (OFFICE) places.fillHint(document, inputId, ""); }
+    function send() {
+      // "The fee is $" with no amount says nothing: keep it in the box and say what is missing.
+      var half = places.unfinished(input.value, UNFINISHED[inputId]);
+      if (half) { places.fillHint(document, inputId, half); input.focus(); return; }
+      show(input.value, from); input.value = "";
+      places.fillHint(document, inputId, "");
+    }
     $(btnId).addEventListener("click", send);
     input.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) send();
@@ -1309,7 +1209,7 @@
     document.documentElement.style.setProperty("--msg-size", size + "rem");
   }
   $("biggerBtn").addEventListener("click", function () { setSize(size + 0.5); });
-  // For the "Captions first" layout (src/ui/captions-first.js). Until + or - is used, the size
+  // For the caption size (src/ui/captions-first.js). Until + or - is used, the size
   // follows the screen width (CSS), so it is measured fresh each time.
   function hasFixedSize() { return !!document.documentElement.style.getPropertyValue("--msg-size"); }
   window.CounterTalk.setSize = setSize;
@@ -1323,6 +1223,8 @@
 
   function clearScreen() {
     clearedNote.hidden = true;
+    $("capStopped").hidden = true;
+    if (SR) { $("typeInstead").hidden = true; if (!listening) status.textContent = ""; }   // no SR: still true after Clear
     clearTimeout(cueTimer); display.classList.remove("new-caption");
     who.textContent = "Ready"; who.removeAttribute("lang"); who.className = ""; lastKind = null;
     display.classList.remove("building");
@@ -1333,10 +1235,18 @@
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     if (window.CounterTalk.onClear) window.CounterTalk.onClear();   // drops a sentence still being signed
     if (window.CounterTalk.endPhone) window.CounterTalk.endPhone();
-    if (typeof OFFICE !== "undefined" && OFFICE) ["ownerInput", "customerInput"].forEach(function (id) { places.fillHint(document, id, ""); });
+    setLang("en");   // the next person starts fresh
+    places.setTurn(document, "");
+    $("interpreterStep").hidden = true;
+    ["ownerInput", "customerInput"].forEach(function (id) { places.fillHint(document, id, ""); });
   }
   $("clearBtn").addEventListener("click", function () {
+    var hadPhone = !!(window.CounterTalk.hasPhone && window.CounterTalk.hasPhone());
     clearScreen();
+    clearedNote.textContent = say(hadPhone
+      ? "Cleared. The phone chat ended too, so the next customer can't see these words. To text again, connect a phone."
+      : "Cleared. Ready for the next customer.");
+    clearedNote.hidden = false;
   });
 
   // Between customers (Dec 11). 1: a steady edge on the caption box for 2 seconds when a new caption
@@ -1363,6 +1273,7 @@
     // Typed text belongs to the last customer too. Programmatic changes don't fire "input", so
     // this doesn't restart the timer.
     $("notes").value = ""; $("customerInput").value = ""; $("ownerInput").value = "";
+    clearedNote.textContent = "Cleared for privacy after 5 quiet minutes. Nothing was saved.";
     clearedNote.hidden = false;
   }
   function armAutoClear() {
@@ -2344,7 +2255,7 @@ document.querySelectorAll("[data-layer]").forEach((btn) => btn.addEventListener(
   btn.setAttribute("aria-pressed", layers[k] ? "true" : "false");
 }));
 camBtn.addEventListener("click", () => (source || opening ? stopSource() : startCamera()));
-// For the "Captions first" layout: hiding sign reading stops the camera (src/ui/captions-first.js).
+// Hiding sign reading stops the camera (src/ui/captions-first.js).
 window.CounterSignCamera = { get on() { return !!source || opening; }, stop: () => stopSource() };
 $("flipCamBtn").addEventListener("click", () => {
   facing = facing === "user" ? "environment" : "user";
@@ -2446,16 +2357,28 @@ renderTaught();
   // ===== on the iPad at the counter =====
   function counterMode() {
     var btn = $("phoneBtn"), status = $("phoneStatus"), state = $("phoneState");
-    var peer = null, conns = [], slow = null, tries = 0, starting = false;
+    var peer = null, conns = [], slow = null, tries = 0, starting = false, sent = "";   // sent: the last words sent to this phone
 
-    function setState(t) { state.textContent = t; }
+    function setState(t) {
+      state.textContent = t;
+      // Said before the tap, not only after it: Clear ends the phone chat too.
+      var clear = $("clearWord");
+      if (clear) clear.textContent = conns.length ? "Clear and end phone chat" : "Clear";
+    }
     function send(msg) {
       conns.forEach(function (c) { if (c.open) c.send(msg); });
     }
     window.CounterTalk.relay = function (text, from) {
       if (from === "customer") return;      // the customer already sees what they sent
+      sent = conns.length ? text : "";
       send({ t: "msg", from: from, text: text });
     };
+    // The Spanish or Chinese line, once it is ready. Only for a message this phone was sent: one from
+    // before it joined stays off it.
+    window.CounterTalk.relaySecond = function (text, second, tag) {
+      if (sent && sent === text) send({ t: "second", text: text, second: second, lang: tag });
+    };
+    window.CounterTalk.relayLang = function (l) { send({ t: "lang", lang: l }); };
     window.CounterTalk.hasPhone = function () { return !!(peer || starting); };
     // Clear or the 5-minute privacy clear: the last customer's phone must not get the next customer's captions.
     window.CounterTalk.endPhone = function (reason) {
@@ -2516,11 +2439,13 @@ renderTaught();
             // Cap to 1 active phone so a prior customer cannot stay connected alongside a new one.
             var prev = conns;
             conns = [c];
+            sent = "";
             prev.forEach(function (x) { if (x !== c) { try { x.close(); } catch (e) {} } });
             setState("1 phone");
             status.textContent = "Phone connected. Their messages show on the caption.";
             $("qrBox").hidden = true;
             c.send({ t: "hello", ack: true });   // ack: this page answers each message with "got"
+            if (window.CounterTalk.lang) c.send({ t: "lang", lang: window.CounterTalk.lang() });
             c.pulse = pulse(c, function () {
               if (conns.indexOf(c) === -1) return;
               setState("no answer");
@@ -2602,6 +2527,20 @@ renderTaught();
       list.scrollTop = list.scrollHeight;
       return li;
     }
+    // The same words in the language picked at the counter, under the English.
+    var lastFromStaff = null;
+    function addSecond(text, second, tag) {
+      if (!lastFromStaff || lastFromStaff.text !== text || !second) return;
+      var line = lastFromStaff.second;
+      if (!line) {
+        line = lastFromStaff.second = document.createElement("span");
+        line.className = "second";
+        lastFromStaff.li.appendChild(line);
+      }
+      line.lang = tag === "zh-Hans" ? "zh-Hans" : "es";
+      line.textContent = second;
+      list.scrollTop = list.scrollHeight;
+    }
     // Under a message the counter has not confirmed.
     function mark(id, note) {
       var w = waiting[id];
@@ -2618,18 +2557,18 @@ renderTaught();
     }
     function setState(t) {
       stateEl.textContent = t;
-      if (office) {
+      if (places) {
         stateEl.dataset.state = t;
         if (pending) { pending.remove(); pending = null; }
       }
     }
-    if (office) places.phoneReplies(document);
+    if (places) places.phoneReplies(document);
 
     (window.CounterTalk.customerPhrases || []).forEach(function (p) {
       var b = document.createElement("button");
       b.type = "button"; b.textContent = p;
       b.addEventListener("click", function () {
-        if (/…$/.test(p)) { input.value = p.replace(/…$/, " "); if (office) places.fillHint(document, "pInput", p); input.focus(); }
+        if (/…$/.test(p)) { input.value = p.replace(/…$/, " "); if (places) places.fillHint(document, "pInput", p); input.focus(); }
         else sendText(p);
       });
       $("pPhrases").appendChild(b);
@@ -2648,10 +2587,12 @@ renderTaught();
     }
     $("pForm").addEventListener("submit", function (e) {
       e.preventDefault();
+      var half = places && places.unfinished(input.value, window.CounterTalk.customerPhrases);
+      if (half) { places.fillHint(document, "pInput", half); input.focus(); return; }
       var sent = sendText(input.value);
       if (sent) input.value = "";
       input.focus();
-      if (sent && office) places.fillHint(document, "pInput", "");
+      if (sent && places) places.fillHint(document, "pInput", "");
     });
 
     if (!hostId) {
@@ -2660,7 +2601,7 @@ renderTaught();
       return;
     }
     add(say("Connecting to the counter…"), "sys");
-    var pending = office ? list.lastElementChild : null;
+    var pending = list.lastElementChild;
     loadScript(PEERJS).then(function () {
       var peer = new window.Peer();
       peer.on("open", function () {
@@ -2687,7 +2628,11 @@ renderTaught();
           if (line) line.heard(m);
           if (m && m.t === "hello") answers = !!m.ack;
           if (m && m.t === "got") confirmed(m.id);
-          if (m && m.t === "msg") add(clean(m.text), "them", m.from === "note" ? "Note" : "Staff");
+          if (m && m.t === "msg") {
+            lastFromStaff = { text: clean(m.text), li: add(clean(m.text), "them", m.from === "note" ? "Note" : "Staff") };
+          }
+          if (m && m.t === "second") addSecond(clean(m.text), clean(m.second), m.lang);
+          if (m && m.t === "lang" && window.CounterTalk.phraseWords) window.CounterTalk.phraseWords(m.lang);
         });
         conn.on("close", function () {
           clearTimeout(slow);
@@ -2695,7 +2640,7 @@ renderTaught();
           if (line) line.stop();
           Object.keys(waiting).forEach(function (id) { clearTimeout(waiting[id].timer); mark(id, "Not delivered"); });
           setState("disconnected");
-          add(lost ? say("Lost the connection. Ask for a new code at the counter.") : say("The counter ended the chat."), "sys");
+          add(lost ? say("Lost the connection. Ask for a new code at the counter.") : say("The counter ended this chat, so the next customer can't read it. To keep talking, ask for a new code."), "sys");
         });
         conn.on("error", function () {
           if (opened) return;   // a chat that was working ends through "close"
@@ -2716,14 +2661,14 @@ renderTaught();
 })();
 </script>
 <script type="module">
-// "Captions first" layout: the hearing person does the work. Logic and reasons: src/ui/captions-first.js.
-import { LAYOUT_KEY, readLayout, nextLayout, PREFERENCES, preferenceMessage, applyLayout, refitCaption, showSigning } from "./src/ui/captions-first.js";
+// The hearing person does the work; sign reading is a labeled experiment. Logic and reasons: src/ui/captions-first.js.
+import { LAYOUT_KEY, readLayout, nextLayout, PREFERENCES, preferenceMessage, bigCaptions, refitCaption, showSigning } from "./src/ui/captions-first.js";
 import { mountTryIt } from "./src/ui/try-it.js";
 {
   const $ = (id) => document.getElementById(id);
   const captionWidth = () => $("message").clientWidth || innerWidth - 80;
   const hooks = () => ({ talk: window.CounterTalk, camera: window.CounterSignCamera, captionWidth: captionWidth() });
-  // The office link leads with captions, typing and the phone, with sign reading behind a button.
+  // "classic" opens with sign reading showing (the shop), "captions" with it behind its button (the office).
   // It never reads or changes the shop's saved choice.
   const office = document.body.classList.contains("office");
   let stored = office ? "captions" : null;
@@ -2741,31 +2686,25 @@ import { mountTryIt } from "./src/ui/try-it.js";
     } catch (e) { /* the address stays as it is; the layout still works */ }
   }
   const state = {};
-  function renderLayout() {
-    applyLayout(document, layout, { ...hooks(), state });
-    if (office) window.CounterPlaces.arrangeLayout(document, layout);
+  bigCaptions(state, hooks());
+  function renderSigns() {
+    showSigning(document, layout === "classic", hooks());
+    window.CounterPlaces.moreLabel(document);
   }
-  renderLayout();
-  if (office) {
-    window.CounterPlaces.pickSide(document);
-    $("phoneShortcut").addEventListener("click", () => window.CounterPlaces.openPhone(document, window));
-  }
+  renderSigns();
+  window.CounterPlaces.pickSide(document);
+  $("phoneShortcut").addEventListener("click", () => window.CounterPlaces.openPhone(document, window));
   let refit = null;   // a turned tablet or resized window: fit the big caption again
   addEventListener("resize", () => {
     clearTimeout(refit);
     refit = setTimeout(() => refitCaption(window.CounterTalk, state, captionWidth()), 200);
   });
 
-  $("layoutBtn").addEventListener("click", () => {
-    layout = nextLayout(layout);
-    renderLayout();
-    if (office && layout === "classic") window.CounterPlaces.revealCamera(document, window);
-    remember(layout);
-  });
   $("signToggle").addEventListener("click", () => {
-    const hidden = document.querySelector(".card.customer").classList.contains("signing-hidden");
-    showSigning(document, hidden, hooks());
-    if (office && hidden) window.CounterPlaces.revealCamera(document, window);
+    layout = nextLayout(layout);
+    renderSigns();
+    remember(layout);
+    if (layout === "classic") window.CounterPlaces.revealCamera(document, window);
   });
 
   // The customer's pick shows as their message (staff read it, and hear it if read-aloud is on),
@@ -2774,6 +2713,7 @@ import { mountTryIt } from "./src/ui/try-it.js";
   for (const p of PREFERENCES) {
     const btn = document.createElement("button");
     btn.textContent = p.label;
+    btn.dataset.say = preferenceMessage(p.key);   // the words its Spanish or Chinese line is for
     btn.addEventListener("click", () => {
       window.CounterTalk.show(preferenceMessage(p.key), "customer");
       if (p.key === "phone") {

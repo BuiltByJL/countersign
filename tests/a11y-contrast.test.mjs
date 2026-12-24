@@ -40,27 +40,35 @@ export function ratio(fg, bg, theme) {
 const cssRule = (sel) => { const i = page.indexOf(sel + " {"); assert.ok(i >= 0, sel); return page.slice(i, page.indexOf("}", i)); };
 const prop = (rule, name) => rule.match(new RegExp(`(?:^|[;{\\s])${name}:\\s*([^;]+);`))?.[1].trim();
 
-test("office captions, speaker labels, quick replies and phone bubbles have 4.5:1 contrast", () => {
-  const office = vars(cssRule("body.office"));
-  const display = { ...office, ...vars(cssRule("body.office #display")) };
-  const check = (fg, bg, theme) => {
-    const r = ratio(fg, bg, theme);
-    assert.ok(r >= 4.5, `${fg} on ${bg}: ${r.toFixed(2)}`);
-  };
-  for (const fg of ["ink", "ink-2", "ink-3", "danger"]) {
-    for (const bg of ["card", "bg", "raised"]) check(office[fg], office[bg], office);
-    check(display[fg], office["board"], display);
+// The big panel keeps its own colors by day and by night.
+test("the panel, the phone's bubbles and Your turn are readable (4.5:1) on green, yellow and black", () => {
+  const start = vars(cssRule("#display")), staff = { ...start, ...vars(cssRule("#display:has(#who.owner)")) };
+  const customer = { ...start, ...vars(cssRule("#display:has(#who.customer)")) };
+  for (const [colors, bg] of [[start, light.board], [staff, light.green], [customer, light.yellow]]) {
+    for (const name of ["ink", "ink-2", "ink-3", "danger"]) assert.ok(ratio(colors[name], bg, light) >= 4.5, `${name} ${colors[name]} on ${bg}`);
   }
-  for (const [role, selector] of [["owner", "body.office .try-office"], ["customer", "body.office #phoneApp"]]) {
-    const colors = vars(cssRule(selector));
-    check("#fff", office[role], office);
-    check(display[role], office["board"], display);
-    check(office[role], colors["wash"], office);
-    check(office["ink"], colors["hover"], office);
+  assert.ok(ratio(staff.owner, light.green, light) >= 4.5);
+  assert.ok(ratio(customer.customer, light.yellow, light) >= 4.5);
+  for (const sel of ["#pMsgs li.them, .try-msgs li.them", "#pMsgs li.me, .try-msgs li.me", ".your-turn, .try-turn", '.your-turn[data-turn="customer"], .try-phone .try-turn']) {
+    const r = cssRule(sel);
+    assert.ok(ratio(prop(r, "color"), prop(r, "background"), light) >= 4.5, sel);
   }
 });
 
 for (const [name, theme] of [["light", light], ["dark", dark]]) {
+  test(`${name}: words and buttons on both sides' backgrounds are readable (4.5:1)`, () => {
+    for (const bg of ["staff-wash", "cust-wash", "card", "bg", "raised"]) {
+      for (const fg of ["ink", "ink-2", "danger"]) assert.ok(ratio(theme[fg], theme[bg], theme) >= 4.5, `${fg} on ${bg}`);
+    }
+    for (const [fg, bg] of [["owner", "staff-wash"], ["customer", "cust-wash"], ["ink", "staff-hover"], ["ink", "cust-hover"], ["go-ink", "go"]]) {
+      assert.ok(ratio(theme[fg], theme[bg], theme) >= 4.5, `${fg} on ${bg}`);
+    }
+    for (const bg of ["card", "bg", "staff-wash", "cust-wash"]) {
+      assert.ok(ratio(theme["field-line"], theme[bg], theme) >= 3, `box edge on ${bg}`);
+      assert.ok(ratio(theme.focus, theme[bg], theme) >= 3, `focus ring on ${bg}`);
+    }
+  });
+
   test(`${name}: the red Stop button's text is readable (4.5:1)`, () => {
     const r = cssRule("#listenBtn.on, #camBtn.on");
     const r1 = ratio(prop(r, "color"), prop(r, "background"), theme);
@@ -77,17 +85,10 @@ for (const [name, theme] of [["light", light], ["dark", dark]]) {
 
   test(`${name}: a pressed switch (EN, ES, 中文 and the others) stands out from the unpressed ones (3:1)`, () => {
     const pressed = cssRule('.seg button[aria-pressed="true"]');
-    const ring = prop(pressed, "box-shadow").match(/0 0 0 \d+px (var\(--[\w-]+\)|#\w+)/)?.[1];
-    assert.ok(ring, "a ring colour");
-    const r1 = ratio(ring, "var(--raised)", theme);
-    assert.ok(r1 >= 3, r1.toFixed(2));
-  });
-
-  // Found by a headless-Chrome measure, Dec 11, 3:12 AM: dark mode drew it at 4.43:1.
-  test(`${name}: the red "captions stopped" note is readable (4.5:1, it is 20px, not large text)`, () => {
-    const r = cssRule("body.captions-first #capStopped:not([hidden])");
-    const r1 = ratio(prop(r, "color"), "var(--card)", theme);
-    assert.ok(r1 >= 4.5, r1.toFixed(2));
+    const bar = prop(pressed, "box-shadow").match(/inset 0 -\d+px 0 (var\(--[\w-]+\)|#\w+)/)?.[1];
+    assert.ok(bar, "a bar under it");
+    for (const bg of ["var(--card)", "var(--staff-wash)"]) assert.ok(ratio(bar, bg, theme) >= 3, bg);
+    assert.match(pressed, /font-weight: 600/, "and bolder, so color is not the only sign");
   });
 
   test(`${name}: plain and quiet text stays readable (4.5:1)`, () => {

@@ -29,7 +29,7 @@ function boot(api) {
   const from = page.indexOf("  var NONE = {"), to = page.indexOf("  var LABELS = {");
   assert.ok(from > 0 && to > from);
   const els = {}, said = [], timers = []; let now = 0;
-  const win = {};
+  const win = { CounterTalk: {} };
   if (api) win.Translator = api;
   const box = { window: win, els, said, $: (id) => (els[id] ||= new El()), message: new El(), AbortController,
     document: { createElement: () => new El() }, announce: (who, t) => said.push(t),

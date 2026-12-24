@@ -1,8 +1,8 @@
-// "Captions first" layout (added Dec 11, 2026). The hearing person does the work: staff captions, staff
-// typing and the phone link come first, the customer picks how they want to talk, and sign reading is a
-// labeled experiment behind a button. Why: Deaf critics of sign-language tech say it usually puts the
-// work on the Deaf person (docs/NEXT-BUILD-PICK-2026-12-11.md has the sources).
-// It is an addition. The old layout stays the default; one tap, or ?layout=classic, switches back.
+// Captions first (Dec 11, 2026; the only layout since Dec 24). The hearing person does the work: staff
+// captions, staff typing and the phone link come first, the customer picks how they want to talk, and
+// sign reading is a labeled experiment behind a button. Why: Deaf critics of sign-language tech say it
+// usually puts the work on the Deaf person (docs/NEXT-BUILD-PICK-2026-12-11.md has the sources).
+// ?layout=classic opens with sign reading showing, ?layout=captions with it closed.
 // The wording of the pick card is a draft until a Deaf adviser has seen it.
 
 export const LAYOUT_KEY = "countersign.layout";
@@ -18,8 +18,8 @@ export function bigCaptionRem(captionWidthPx) {
   return Math.max(2, Math.min(BIG_CAPTION_REM, captionWidthPx / (WORD_EM * REM_PX)));
 }
 
-// After a resize or a turn of the tablet: fit the big caption to the new width, but only while this
-// layout is on and staff haven't picked their own size with + or -.
+// After a resize or a turn of the tablet: fit the big caption to the new width, but only while staff
+// haven't picked their own size with + or -.
 export function refitCaption(talk, state, captionWidthPx) {
   if (!talk?.getSize || !talk?.setSize || state.oldSize == null || state.bigSet == null) return;
   if (talk.getSize() !== state.bigSet) return;
@@ -27,7 +27,7 @@ export function refitCaption(talk, state, captionWidthPx) {
   if (next !== state.bigSet) { talk.setSize(next); state.bigSet = next; }
 }
 
-// Which layout to show. A link (?layout=...) wins, then the saved choice, then the old layout.
+// Is sign reading open at the start? A link (?layout=...) wins, then the saved choice, then open.
 export function readLayout({ search = "", stored = null } = {}) {
   let fromLink = null;
   try { fromLink = new URLSearchParams(typeof search === "string" ? search : "").get("layout"); } catch { /* bad link */ }
@@ -53,60 +53,20 @@ const MESSAGES = {
 };
 export const preferenceMessage = (key) => (Object.hasOwn(MESSAGES, key) ? MESSAGES[key] : null);
 
-// Puts the page in one layout. doc: the page's document. Safe to call again with the same layout.
-// talk: window.CounterTalk (caption size); camera: window.CounterSignCamera (to stop it when hidden).
-// captionWidth: the caption box's width in pixels, for the caption size.
-export function applyLayout(doc, layout, { talk = null, camera = null, state = {}, captionWidth = NaN } = {}) {
-  const on = layout === "captions";
-  const body = doc.body, $ = (id) => doc.getElementById(id);
-  const phoneCard = $("phoneCard"), customer = doc.querySelector(".card.customer"), staff = doc.querySelector(".card.staff");
-  body.classList.toggle("captions-first", on);
-  $("layoutBtn")?.setAttribute("aria-pressed", on ? "true" : "false");
-  const pref = $("prefCard");
-  if (pref) pref.hidden = !on;
-
-  // The phone link moves out of "More" to sit right after the staff card, and back again.
-  if (phoneCard && customer && staff) {
-    if (on && !state.phoneHome) {
-      state.phoneHome = doc.createComment("phone card's place in More");
-      phoneCard.parentNode.insertBefore(state.phoneHome, phoneCard);
-      customer.parentNode.insertBefore(phoneCard, customer);
-    } else if (!on && state.phoneHome) {
-      state.phoneHome.parentNode.insertBefore(phoneCard, state.phoneHome);
-      state.phoneHome.remove();
-      state.phoneHome = null;
-    }
-  }
-
-  // Sign reading starts hidden in this layout; it comes back as it was in the old layout.
-  showSigning(doc, !on, { camera });
-
-  // Bigger captions in this layout. Switching back: a size staff chose with + or - comes back
-  // exactly; otherwise the size goes back to following the screen width (resetSize).
-  if (talk?.getSize && talk?.setSize) {
-    if (on && state.oldSize == null) {
-      state.oldSize = talk.getSize();
-      state.hadFixedSize = talk.hasFixedSize ? talk.hasFixedSize() : true;
-      const big = bigCaptionRem(captionWidth);
-      if (state.oldSize < big) { talk.setSize(big); state.bigSet = big; }
-      else state.bigSet = null;
-    } else if (!on && state.oldSize != null) {
-      if (!state.hadFixedSize && talk.resetSize) talk.resetSize();
-      else talk.setSize(state.oldSize);
-      state.oldSize = null;
-      state.bigSet = null;
-    }
-  }
-  return state;
+// Starts with big captions. A size bigger than that, if the screen already has one, stays.
+// state.bigSet remembers the size this picked, so refitCaption knows when staff chose their own.
+export function bigCaptions(state, { talk = null, captionWidth = NaN } = {}) {
+  if (!talk?.getSize || !talk?.setSize || state.oldSize != null) return;
+  state.oldSize = talk.getSize();
+  const big = bigCaptionRem(captionWidth);
+  state.bigSet = state.oldSize < big ? big : null;
+  if (state.bigSet) talk.setSize(big);
 }
 
-// Shows or hides the sign-reading part of the customer card. Hiding it also stops the camera,
-// so the camera never runs out of sight.
+// Shows or hides sign reading: the camera band, and its settings under More. Hiding it also stops
+// the camera, so the camera never runs out of sight.
 export function showSigning(doc, visible, { camera = null } = {}) {
-  const customer = doc.querySelector(".card.customer");
-  if (!customer) return;
-  customer.classList.toggle("signing-hidden", !visible);
-  doc.body?.classList.toggle("signing-hidden", !visible);   // also hides the sign cards in More
+  doc.body.classList.toggle("signing-hidden", !visible);
   doc.getElementById("signToggle")?.setAttribute("aria-expanded", visible ? "true" : "false");
   if (!visible && camera?.on) camera.stop();
 }

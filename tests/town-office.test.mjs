@@ -223,7 +223,7 @@ test("an unfinished phrase says what to do next", () => {
 
 test("the office's words say who Show is for, that the pick is optional, and that the demo is a demo", () => {
   assert.match(page, /<button id="tryBtn"[^>]*>Try the demo<\/button>/);
-  assert.match(page, /Share this screen, or the resident uses their own phone\./);
+  assert.equal(officeWords(page.match(/Share this screen[^<]*/)[0]), "Share this screen, or the resident uses their own phone.");
   const set = {};
   const el = (sel) => ({ set textContent(v) { set[sel] = v; }, setAttribute() {}, classList: { remove() {} }, appendChild() {} });
   applyOfficePage({
@@ -232,18 +232,14 @@ test("the office's words say who Show is for, that the pick is optional, and tha
   });
   assert.equal(set["#ownerSend"], "Show to resident");
   assert.equal(set["#customerSend"], "Show to staff");
-  assert.match(set["#prefTitle span"], /^Optional\./);
-  assert.deepEqual([set["#smallerBtn"], set["#biggerBtn"], set["#flipBtn"], set["#layoutBtn"]],
-    ["Smaller text", "Bigger text", "Flip caption", "Show camera view"]);
+  assert.match(page, /id="prefTitle"[^>]*>[^<]*<span>Optional\./);
+  for (const words of ["Smaller text", "Bigger text", "Flip caption"]) assert.ok(page.includes(`<span class="long">${words}</span>`), words);
 });
 
-test("the office layout rules never apply to the shop", () => {
-  const css = between("/* ---------- town office layout", "</style>");
-  const selectors = css.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]+(?=\{)/g).map((s) => s.trim()).filter((s) => !s.startsWith("@media"));
-  assert.ok(selectors.length > 20);
-  for (const group of selectors) {
-    for (const one of group.split(/,(?![^(]*\))/)) assert.match(one.trim(), /body\.office/, one);
-  }
+test("one look for every page: no style is only for the shop or only for the office", () => {
+  const css = page.slice(page.indexOf("<style>"), page.indexOf("</style>"));
+  const own = css.match(/[^{}]*body\.office[^{}]*\{/g) || [];
+  assert.deepEqual(own.map((s) => s.trim()), [":root:not(:has(body.office)) {"], "only the dark colors: the office stays light");
 });
 
 // ---------- "Try it" ----------
@@ -343,27 +339,8 @@ test("the office starts with tap or type instructions, and reading messages alou
   assert.equal(speak.checked, true);
   assert.match(page, /id="speakToggle" checked/);
   assert.match(page, /<span>Staff<\/span><strong>Talk, tap or type<\/strong>/);
-  assert.match(page, /<span>Deaf resident<\/span><strong>Read, then answer<\/strong>/);
-  assert.match(page, /body\.office #display:has\(#message:empty\):has\(#interim:empty\) #tryBar \{ display: block;/);
-});
-
-test("the office layout switch names the next view and places the phone after resident replies", () => {
-  const doc = fakeDoc();
-  const button = doc.createElement("button");
-  const beforeMore = [];
-  Object.assign(doc.byId, { layoutBtn: button, more: { before: (el) => beforeMore.push(el) },
-    phoneCard: "phone", prefCard: "preferences" });
-  doc.querySelector = () => ({ after() {}, appendChild() {} });
-  const { arrangeLayout } = globalThis.CounterPlaces;
-  button.setAttribute("aria-pressed", "true");
-  arrangeLayout(doc, "captions");
-  assert.equal(button.textContent, "Show camera view");
-  assert.equal(button.attrs["aria-pressed"], undefined);
-  assert.deepEqual(beforeMore, ["preferences", "phone"]);
-  beforeMore.length = 0;
-  arrangeLayout(doc, "classic");
-  assert.equal(button.textContent, "Back to simple view");
-  assert.deepEqual(beforeMore, ["preferences"]);
+  assert.match(officeWords(page), /<span>Deaf resident<\/span><strong>Read, then answer<\/strong>/);
+  assert.match(page, /#display:has\(#message:empty\):has\(#interim:empty\) #sides \{[^}]*display: grid;/);
 });
 
 test("a few phrases show first, the interpreter one always, and one tap opens the rest", () => {
@@ -373,7 +350,7 @@ test("a few phrases show first, the interpreter one always, and one tap opens th
   const El = () => { const c = new Set(), on = []; return { children: [], attrs: {}, textContent: "", c, appendChild(k) { this.children.push(k); }, setAttribute(k, v) { this.attrs[k] = v; },
     addEventListener: (t, f) => on.push(f), click: () => on.forEach((f) => f()), classList: { add: (x) => c.add(x), contains: (x) => c.has(x), toggle: (x, y) => y ? c.add(x) : c.delete(x) } }; };
   const lists = {}; for (const [id, words] of [["ownerPhrases", o.ownerPhrases], ["customerPhrases", o.customerPhrases]]) { lists[id] = El(); for (const w of words) { const b = El(); b.textContent = w; lists[id].children.push(b); } }
-  foldPhrases({ getElementById: (id) => lists[id], createElement: El });
+  foldPhrases({ getElementById: (id) => lists[id], createElement: El, body: { classList: { contains: (c) => c === "office" } } });
   for (const l of Object.values(lists)) {
     const more = l.children.at(-1);
     assert.equal(l.children.filter((b) => !b.c.has("extra")).length, 7, "six phrases and the button");
@@ -386,7 +363,7 @@ test("the panel's words are readable on both speakers' colors (4.5:1), and the n
   const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4).reduce((t, x, i) => t + x * [0.2126, 0.7152, 0.0722][i], 0);
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   for (const [fg, bg] of [["#ffffff", "#00694b"], ["#dff2ea", "#00694b"], ["#ffe1e3", "#00694b"], ["#17211d", "#ffd23f"], ["#3a3208", "#ffd23f"], ["#4d430f", "#ffd23f"], ["#8c1722", "#ffd23f"]]) assert.ok(ratio(fg, bg) >= 4.5, fg + " on " + bg);
-  assert.match(page, /\.app:has\(#who\.owner\) \{ --say: var\(--owner\)/); assert.match(page, /--owner: #00694b;/); assert.match(page, /--mint: #ffd23f;/);
+  assert.match(page, /\.app:has\(#who\.owner\) \{ --say: var\(--green\)/); assert.match(page, /\.app:has\(#who\.customer\) \{ --say: var\(--yellow\)/); assert.match(page, /--green: #00694b; --yellow: #ffd23f;/);
 });
 
 test("showing the camera moves focus into view without starting a camera", () => {
@@ -459,4 +436,27 @@ test("the demo marks exactly one turn, describes its action, and resets progress
   doc.byId.tryIt.find((el) => el.textContent === "Play again").click();
   assert.ok(bars[0].classes.has("current"));
   assert.ok(!bars.some((el) => el.classes.has("complete")));
+});
+
+test("an unfinished phrase is caught however it is left, and a finished one goes through (fault 5)", () => {
+  const { unfinished } = globalThis.CounterPlaces, list = OFFICE.ownerPhrases.concat(OFFICE.customerPhrases);
+  for (const half of ["The fee is $", "the fee is ", "Please come back on ", "Please come back on.", "Where do I go for ", "Where do I go for?"]) assert.ok(unfinished(half, list), half);
+  for (const whole of ["The fee is $5", "Please come back on Monday", "Where do I go for a form?", "Yes", "The fee is waived", ""]) assert.equal(unfinished(whole, list), null, whole);
+});
+
+test("the set lines with a gap: money and days are put in, anything else stays quoted as typed", () => {
+  const { fillGap } = globalThis.CounterPlaces;
+  assert.equal(fillGap("The fee is $1,250.00", "es", {}), "La tarifa es de $1,250.00");
+  assert.equal(fillGap("The fee is $12", "zh", {}), "费用是 $12");
+  assert.equal(fillGap("The fee is $12 or free with a card", "es", {}), null, "more than an amount: no half translation");
+  assert.equal(fillGap("Please come back on friday.", "es", {}), "Por favor, vuelva el viernes");
+  assert.equal(fillGap("Please come back on Friday", "zh", {}), "请在星期五再来");
+  assert.equal(fillGap("Please come back on 1/5", "es", {}), null, "a date that reads two ways is left to the English");
+  assert.equal(fillGap("Please come back on January 5", "es", {}), "Por favor, vuelva el «January 5»");
+  assert.equal(fillGap("Where do I go for a dog licence?", "zh", {}), "“a dog licence”在哪里办？");
+  assert.equal(fillGap("Do you have milk?", "es", { milk: "Leche" }), "¿Tiene leche?");
+  assert.equal(fillGap("Where do I go for ", "es", {}), null);
+  assert.equal(fillGap("The fee is waived", "es", {}), null);
+  const gaps = [...OFFICE.ownerPhrases, ...OFFICE.customerPhrases, "Total is $", "Where is…", "Do you have…", "I'm looking for…"].filter((p) => /[…$]$/.test(p));
+  for (const p of gaps) for (const lang of ["es", "zh"]) assert.ok(fillGap(p.replace("…", " ") + "5", lang, {}), `${lang}: ${p}`);
 });
