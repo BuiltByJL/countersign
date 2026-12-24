@@ -1040,6 +1040,7 @@
     message.textContent = text;
     tagLang(message, text);
     interim.textContent = "";
+    if (!growing) display.scrollTop = 0;   // however far the last one was scrolled, a new one opens at its first line
     announce(who.textContent, grows && newWord ? newWord : text, message.lang);
     updateZh(text, grows ? "settled" : true);
     addHistory(newWord ? "(signed) " + newWord : text, from);

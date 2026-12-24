@@ -39,3 +39,16 @@ screen("on a short window the Staff and Resident tabs never cover the message", 
     await tab.close();
   }
 });
+
+screen("a new long message opens at its first line, wherever the last one was scrolled to", async () => {
+  for (const [address, width, height] of [[OFFICE, 375, 667], [OFFICE, 1024, 768], ["", 667, 375]]) {
+    const tab = await browser.open(address, width, height);
+    const scrolled = () => tab.evaluate(() => Math.round(document.getElementById("display").scrollTop));
+    await says(tab, "owner", LONG.repeat(6));
+    await tab.evaluate(() => { const panel = document.getElementById("display"); panel.scrollTop = panel.scrollHeight; });
+    assert.ok(await scrolled() > 0, "long enough to scroll");
+    await says(tab, "owner", "The next answer. " + LONG.repeat(5));
+    assert.equal(await scrolled(), 0, `${address || "shop"} at ${width}x${height}`);
+    await tab.close();
+  }
+});
