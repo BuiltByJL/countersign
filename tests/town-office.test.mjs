@@ -222,7 +222,7 @@ test("an unfinished phrase says what to do next", () => {
 });
 
 test("the office's words say who Show is for, that the pick is optional, and that the demo is a demo", () => {
-  assert.match(page, /<button id="tryBtn" class="primary">Try a 30-second demo<\/button>/);
+  assert.match(page, /<button id="tryBtn"[^>]*>Try the demo<\/button>/);
   assert.match(page, /Share this screen, or the resident uses their own phone\./);
   const set = {};
   const el = (sel) => ({ set textContent(v) { set[sel] = v; }, setAttribute() {}, classList: { remove() {} }, appendChild() {} });

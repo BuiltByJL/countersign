@@ -91,12 +91,20 @@
   .seg.list button { justify-content: flex-start; padding: 0 16px; }
 
   /* ---------- top bar ---------- */
-  header.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
-  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .mark { width: 36px; height: 36px; flex: none; }
+  header.bar {
+    position: sticky; top: 0; z-index: 5; display: grid; align-items: center; column-gap: 12px;
+    grid-template: "mark name demo lang" auto "mark tag demo lang" auto / auto minmax(0, 1fr) auto auto;
+    padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .mark { grid-area: mark; width: 40px; height: 40px; flex: none; }
   .mark svg { width: 100%; height: 100%; display: block; }
+  .name { grid-area: name; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
+  .prototype { font-size: 14px; color: var(--ink-2); }
   h1 { font-size: 18px; font-weight: 600; margin: 0; line-height: 1.2; }
-  .tagline { margin: 0; font-size: 14px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Says who this is for, so it shows at every width (the Dec 24 readers never saw "Deaf" on a phone). */
+  .tagline { grid-area: tag; margin: 0; font-size: 15px; line-height: 1.3; color: var(--ink-2); }
+  #tryBtn { grid-area: demo; }
+  .lang { grid-area: lang; }
 
   /* ---------- layout ---------- */
   .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "stage stage" "staff customer" "more customer"; grid-template-rows: auto auto 1fr; gap: 20px; padding: 20px 24px 32px; max-width: 1440px; margin: 0 auto; align-items: start; }
@@ -179,6 +187,15 @@
   #listenBtn { width: 100%; min-height: 52px; font-size: 16px; }
   label.check { display: flex; align-items: center; gap: 12px; min-height: var(--tap); font-size: 15px; color: var(--ink); cursor: pointer; }
   label.check input { width: 22px; height: 22px; accent-color: var(--accent); margin: 0; flex: none; }
+
+  #captionHelp { margin: 12px 0 16px; }
+  #captionHelp:has(#speechStatus:empty):has(#typeInstead[hidden]) { display: none; }
+  #speechStatus { margin: 0; font-size: 16px; color: var(--ink); }
+  #captionHelp:has(#typeInstead:not([hidden])) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px;
+    border: 2px solid var(--danger); border-radius: 12px; background: var(--card);
+  }
+  #captionHelp:has(#typeInstead:not([hidden])) #speechStatus { flex: 1 1 220px; }
 
   /* ---------- camera ---------- */
   #camBox { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 340px; background: #12110f; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
@@ -298,11 +315,13 @@
     body.captions-first .app { grid-template-areas: "stage" "staff" "phone" "customer" "more"; grid-template-rows: none; }
     #display { padding: 24px; min-height: 32vh; }
     .card { padding: 16px; }
-    .tagline { display: none; }
+    header.bar { grid-template: "mark name lang" auto "tag tag demo" auto / auto minmax(0, 1fr) auto; gap: 6px 8px; }
+    header.bar .mark { width: 28px; height: 28px; }
+    .name { column-gap: 6px; }
+    .prototype { font-size: 13px; }
     footer.foot { padding: 0 16px 24px; }
   }
   @media (max-width: 480px) {
-    header.bar { gap: 8px; }
     .seg.lang button { padding: 0 10px; }
     .seg.lang .long { display: none; }
     .seg.lang .short { display: inline; }
@@ -310,7 +329,8 @@
   }
   /* Only a phone zoomed to about 200% is this narrow: let rows wrap so nothing runs off the side. */
   @media (max-width: 300px) {
-    header.bar, .card-h, .notes-actions { flex-wrap: wrap; }
+    header.bar { grid-template: "mark name" auto "lang lang" auto "tag tag" auto "demo demo" auto / auto 1fr; }
+    .card-h, .notes-actions { flex-wrap: wrap; }
     .cam-actions, .more-grid { grid-template-columns: minmax(0, 1fr); }
     .more-col { min-width: 0; }
     .seg.lang button { white-space: nowrap; }
@@ -350,15 +370,11 @@
   body.office .seg button { border-radius: 0; padding: 0 10px; font-size: 15px; color: var(--ink-2); }
   body.office .seg button[aria-pressed="true"] { background: transparent; color: var(--ink); font-weight: 600; box-shadow: inset 0 -3px 0 var(--ink); }
 
-  body.office header.bar { min-height: 60px; padding: 8px var(--gutter); gap: 20px; background: white; border: 0; }
-  body.office .demo-link { display: contents; }
-  body.office .mark { width: 34px; height: 34px; }
+  body.office header.bar { padding: 8px var(--gutter); background: white; border: 0; }
   body.office .mark rect { fill: var(--board); }
   body.office .mark path:nth-child(2) { fill: var(--sky); }
   body.office .mark path:nth-child(3) { fill: var(--mint); }
   body.office h1, body.office .p-bar strong { font-weight: 600; letter-spacing: -.02em; font-size: 20px; }
-  body.office .prototype { margin: 0 auto 0 -8px; color: var(--ink-2); font-size: 15px; }
-  body.office .tagline { display: none; }
   body.office #tryBtn { background: var(--ink); border-color: var(--ink); color: white; font-size: 15px; }
   body.office #tryBtn:hover { background: #2c3a34; filter: none; }
 
@@ -510,14 +526,10 @@
   }
   @media (max-width: 720px) {
     body.office { --gutter: 16px; }
-    body.office header.bar { flex-wrap: wrap; gap: 0 8px; padding-block: 6px 8px; }
-    body.office .brand { gap: 8px; margin-right: auto; }
-    body.office .prototype { margin: 0; }
-    body.office .mark { width: 28px; height: 28px; }
+    body.office header.bar { padding-block: 6px 10px; }
     body.office h1 { font-size: 18px; }
     body.office .seg.lang .long { display: none; }
     body.office .seg.lang .short { display: inline; }
-    body.office .demo-link { order: 1; display: flex; align-items: center; flex: 1 0 100%; justify-content: space-between; }
     body.office .caption-tools { padding: 4px 4px; }
     body.office #display { padding-top: 14px; }
     body.office #who { font-size: 17px; margin-bottom: 6px; }
@@ -534,7 +546,6 @@
     body.office .more-grid { padding: 10px; }
   }
   @media (max-width: 300px) {
-    body.office .demo-link { flex-wrap: wrap; }
     body.office #tryBtn { white-space: normal; flex-shrink: 1; }
     body.office .sides strong { font-size: 18px; }
     body.office .sides > div { padding-inline: 8px; }
@@ -662,22 +673,15 @@
 <body>
 
 <header class="bar">
-  <div class="brand">
-    <div class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <div class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="14" fill="#1f1b16"/>
   <path fill="#efe9de" d="M16 10h17a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-6v5l-8-5h-3a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6Z"/>
   <path fill="#5fbf9f" d="M48 51H31a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6h6v-5l8 5h3a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6Z"/>
   <path d="M13 56h38" stroke="#efe9de" stroke-width="4" stroke-linecap="round"/>
 </svg></div>
-    <div style="min-width:0">
-      <h1>Countersign</h1>
-      <p class="tagline">Live captions and counter texting for Deaf customers</p>
-    </div>
-  </div>
-  <div class="office-only demo-link" hidden>
-    <span class="prototype">Prototype</span>
-    <button id="tryBtn" class="primary">Try a 30-second demo</button>
-  </div>
+  <div class="name"><h1>Countersign</h1><span class="prototype">Prototype</span></div>
+  <p class="tagline">Live captions and counter texting for Deaf customers</p>
+  <button id="tryBtn" class="office-only primary" hidden>Try the demo</button>
   <div class="seg lang" role="group" aria-label="Caption language">
     <button id="langEn" aria-pressed="true" aria-label="English"><span class="long">English</span><span class="short">EN</span></button>
     <button id="langEs" aria-pressed="false" lang="es" aria-label="Español"><span class="long">Español</span><span class="short">ES</span></button>
@@ -723,8 +727,13 @@
   </div>
   <section class="card staff" aria-labelledby="staffTitle">
     <div class="card-h"><h2 id="staffTitle"><span class="dot owner"></span>Staff</h2></div>
+    <button id="listenBtn" class="primary">Start live captions</button>
+    <!-- Right under the button that was tapped: why captions can't run, and the way on. -->
+    <div id="captionHelp">
+      <p id="speechStatus" class="note" role="status"></p>
+      <button id="typeInstead" class="primary" hidden>Type instead</button>
+    </div>
     <div class="stack">
-      <button id="listenBtn" class="primary">Start live captions</button>
       <div class="seg wide" role="group" aria-label="Language staff speak"><button id="srEn" aria-pressed="true">Speaks English</button><button id="srZh" aria-pressed="false" lang="zh-Hans">说中文</button></div>
       <div class="phrases" id="ownerPhrases"></div>
       <div class="row">
@@ -732,8 +741,6 @@
         <button id="ownerSend" class="primary">Show</button>
       </div>
     </div>
-    <p id="speechStatus" class="note" role="status"></p>
-    <button id="typeInstead" class="quiet" hidden>Type instead</button>
   </section>
 
   <section class="card customer camcard" aria-labelledby="customerTitle">
