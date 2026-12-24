@@ -344,3 +344,18 @@ screen("the demo on a phone held sideways: what to do next, the button and the t
     await tab.close();
   }
 });
+
+screen("asking for an interpreter in the page's own Spanish or Chinese words brings staff the same note", async () => {
+  const tab = await browser.open(OFFICE, 1024, 768);
+  for (const words of ["I need a sign language interpreter", "Necesito un intérprete de lengua de señas", "necesito un interprete", "我需要一位手语翻译"]) {
+    await says(tab, "customer", words);
+    assert.ok(await tab.isVisible("#interpreterStep"), words);
+    await tab.click("#clearBtn");
+    assert.equal(await tab.isVisible("#interpreterStep"), false, "gone after Clear");
+  }
+  for (const words of ["Necesito un formulario", "我需要一张表格"]) {
+    await says(tab, "customer", words);
+    assert.equal(await tab.isVisible("#interpreterStep"), false, words);
+  }
+  await tab.close();
+});

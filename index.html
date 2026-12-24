@@ -1083,7 +1083,8 @@
     clearedNote.hidden = true;
     $("capStopped").hidden = true;   // an old problem never sits under a new message
     places.setTurn(document, from === "owner" ? "customer" : from === "customer" ? "staff" : "");
-    if (OFFICE && from === "customer" && /interpreter/i.test(text)) $("interpreterStep").hidden = false;
+    // Asked in English, or in the words the page itself uses for it in Spanish and Chinese.
+    if (OFFICE && from === "customer" && /interpreter|int[eé]rprete|手语翻译/i.test(text)) $("interpreterStep").hidden = false;
     if (!growing) cueNewCaption();
     armAutoClear();
     message.textContent = text;
