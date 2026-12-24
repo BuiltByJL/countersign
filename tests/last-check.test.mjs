@@ -232,3 +232,17 @@ screen("keyboard only, with Spanish picked: the note never covers what has the f
     await tab.close();
   }
 });
+
+screen("someone who types Spanish is not told there is no Spanish: the line says it was not translated", async () => {
+  const tab = await browser.open(OFFICE, 375);
+  await tab.click("#langEs");
+  for (const [who, words] of [["customer", "¿Dónde está el baño?"], ["customer", "Gracias"], ["owner", "Ask at the front desk"]]) {
+    await says(tab, who, words);
+    await tab.waitForFunction(() => /^Esta frase no tiene traducción/.test(document.getElementById("zh").textContent));
+    assert.equal(await tab.textContent("#zh"), "Esta frase no tiene traducción · Not translated", words);
+  }
+  await tab.click("#langZh");
+  await tab.waitForFunction(() => /^这句话没有中文翻译/.test(document.getElementById("zh").textContent));
+  assert.equal(await tab.textContent("#zh"), "这句话没有中文翻译 · Not translated");
+  await tab.close();
+});
