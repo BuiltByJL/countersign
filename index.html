@@ -528,6 +528,7 @@
   }
   @media (max-height: 500px) {
     .side-tabs, .side-h, .stack > .row { position: static; }   /* a phone on its side: leave room for the phrases */
+    .side-tabs { z-index: auto; }   /* they scroll away under the panel, never over its words */
     .p-bar { padding-block: 6px; }
     .p-place { display: none; }
     #pPhrases { max-height: 58px; }
