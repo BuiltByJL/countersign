@@ -137,9 +137,10 @@
   /* The words between two people. */
   #display {
     --ink: #fff; --ink-2: #d5e4dd; --ink-3: #c2d3cb; --owner: #a5e3c9; --customer: #ffd23f; --danger: #ffb8bd;
-    grid-row: 1; position: sticky; top: 0; z-index: 4; height: var(--panel); padding: 24px var(--gutter) 56px; overflow: auto;
+    grid-row: 1; position: sticky; top: 0; z-index: 4; height: var(--panel); padding: 24px var(--gutter) 0; overflow: auto;
+    border: 0 solid var(--say); border-bottom-width: 56px;   /* room for the tools that scrolled words can never run into */
     display: flex; flex-direction: column; justify-content: safe center;
-    background: var(--say); color: var(--on-say); transition: background-color 160ms var(--ease);
+    background: var(--say); color: var(--on-say); transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
   }
   #display:has(#who.owner) { --ink-2: #dff2ea; --ink-3: #dff2ea; --owner: #fff; --danger: #ffe1e3; }
   #display:has(#who.customer) { --ink: #17211d; --ink-2: #3a3208; --ink-3: #4d430f; --customer: #17211d; --danger: #8c1722; }
@@ -147,7 +148,7 @@
   #display:focus-visible { outline-color: var(--ink); outline-offset: -5px; box-shadow: none; }
   /* New caption cue: one steady edge for 2 seconds (a Deaf customer can't hear that a caption came in). */
   #display.new-caption { outline: 4px solid var(--ink); outline-offset: -12px; }
-  #display.flipped { transform: rotate(180deg); padding-block: 56px 24px; }   /* the tools stay put, so their room moves */
+  #display.flipped { transform: rotate(180deg); padding-block: 0; border-width: 56px 0 24px; }   /* the tools stay put, so their room moves */
   #who { font-size: 20px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; }
   #who.owner { color: var(--owner); }
   #who.customer { color: var(--customer); }
@@ -179,7 +180,7 @@
 
   /* Before anyone speaks, the panel shows whose side is whose. */
   #sides, #display:has(#message:empty) #who { display: none; }
-  #display:has(#message:empty):has(#interim:empty) { overflow: visible; }
+  #display:has(#message:empty):has(#interim:empty) { overflow: visible; border-width: 0; }
   #display:has(#message:empty):has(#interim:empty) #sides { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; }
   #sides > div { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 20px var(--gutter); background: var(--green); color: #fff; }
   #sides > div + div { background: var(--yellow); color: #17211d; }
@@ -202,7 +203,7 @@
   #display.flipped ~ #zhHelp { transform: rotate(180deg); }   /* turns with the caption */
   .unchecked { margin: 0; font-size: 15px; color: var(--ink-2); }
   .customer > .unchecked, .pref .unchecked { margin: 0 0 12px; }
-  #zhMark { margin-top: 4px; font-size: 14px; line-height: 1.3; }
+  #zhMark { position: sticky; bottom: 0; background: var(--say); margin-top: 4px; font-size: 14px; line-height: 1.3; }
   #zh:empty + #zhMark, #zh.none + #zhMark { display: none; }   /* no Spanish or Chinese to mark */
 
   /* ---------- the two sides ---------- */
@@ -469,8 +470,8 @@
     h1 { font-size: 18px; }
     .lang .long { display: none; }
     .lang .short { display: inline; }
-    #display { padding-bottom: 46px; }
-    #display.flipped { padding-block: 46px 16px; }
+    #display { border-bottom-width: 46px; }
+    #display.flipped { padding-block: 0; border-width: 46px 0 16px; }
     .stack > .row button { flex: 0 0 auto; max-width: 7.4em; padding: 0 12px; }   /* "Show to resident" on two lines: more room to type */
     #who { font-size: 17px; margin-bottom: 4px; }
     #display.new-caption { outline-width: 3px; outline-offset: -6px; }

@@ -479,6 +479,25 @@ screen("Spanish and Chinese on the big panel are always marked as not checked, a
   }
 });
 
+screen("a message too long for the panel, made bigger or flipped, keeps its not-checked mark and stays off the buttons", async () => {
+  for (const [width, height] of [[375, 812], [375, 667], [1024, 768]]) {
+    const tab = await browser.open(OFFICE, width, height);
+    await tab.click("#langEs");
+    await tab.fill("#ownerInput", "Please come back on the first day after the holiday when the parking office on the second floor opens again for new permits");
+    await tab.press("#ownerInput", "Enter");
+    for (const id of ["#biggerBtn", "#biggerBtn", "#biggerBtn", "#biggerBtn", "#flipBtn"]) {
+      await tab.click(id);
+      for (const end of [0, 9999]) {
+        await tab.locator("#display").evaluate((el, y) => { el.scrollTop = y; }, end);
+        assert.ok(await inView(tab, "#zhMark"), `${id} at ${width}x${height}, scrolled ${end}`);
+        const [mark, tools] = [await tab.locator("#zhMark").boundingBox(), await tab.locator("#clearBtn").boundingBox()];
+        assert.ok(mark.y + mark.height <= tools.y + 8, `clear of the buttons, ${id} at ${width}x${height}`);
+      }
+    }
+    await tab.close();
+  }
+});
+
 screen("the typing box in use stays on the screen after Enter, with every phrase open", async () => {
   for (const [address, width, height] of [[OFFICE, 1024, 768], ["", 1024, 768], [OFFICE, 1280, 800], [OFFICE, 1280, 640], [OFFICE, 375, 667]]) {
     const tab = await browser.open(address, width, height);
