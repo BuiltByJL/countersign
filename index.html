@@ -945,7 +945,7 @@
       "where": "Dónde", "how much": "Cuánto", "milk": "Leche", "rice": "Arroz", "good": "Bien"
     }
   };
-  if (OFFICE) { Object.assign(DICT.zh, OFFICE.dict.zh); Object.assign(DICT.es, OFFICE.dict.es); }
+  if (OFFICE) { Object.assign(DICT.zh, OFFICE.dict.zh); Object.assign(DICT.es, OFFICE.dict.es); } else if (places) places.talkWords(DICT);
   var NONE = { zh: "这句话没有中文翻译 · Not translated", es: "Esta frase no tiene traducción · Not translated" };
   var HTML_LANG = { zh: "zh-Hans", es: "es" };
   var lang = "en", zhEl = $("zh"), translators = {};

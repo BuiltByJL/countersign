@@ -70,6 +70,14 @@
     }
   };
 
+  // "How would you like to talk?" is asked in the shop too, so the shop gets the words the office has for it.
+  function talkWords(dict) {
+    ["i'd like to type on my phone", "i'd like to type here", "can we write on paper, please?", "please talk. i'll read the captions"].forEach(function (said) {
+      dict.zh[said] = OFFICE.dict.zh[said];
+      dict.es[said] = OFFICE.dict.es[said];
+    });
+  }
+
   // The set lines with a gap, for phrases someone finishes by typing. "~" is where the added words go.
   // Money stays as typed. Days of the week, and words the page has, are put into the language; anything
   // else stays in quotation marks exactly as typed, so nobody takes it for a translation.
@@ -478,7 +486,7 @@
     measure();
   }
 
-  root.CounterPlaces = { readPlace: readPlace, OFFICE: OFFICE, officeWords: officeWords, applyOfficePage: applyOfficePage,
+  root.CounterPlaces = { readPlace: readPlace, OFFICE: OFFICE, talkWords: talkWords, officeWords: officeWords, applyOfficePage: applyOfficePage,
     foldPhrases: foldPhrases, pickSide: pickSide, backToTalk: backToTalk, freshStart: freshStart, forgetTyping: forgetTyping, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, wordSize: wordSize, LARGEST: LARGEST, showStaff: showStaff,
     watchCaption: watchCaption, hintFor: hintFor, fillHint: fillHint,
     fillGap: fillGap, unfinished: unfinished, setTurn: setTurn, secondWords: secondWords, uncheckedNote: uncheckedNote, uncheckedMark: uncheckedMark, moreLabel: moreLabel };

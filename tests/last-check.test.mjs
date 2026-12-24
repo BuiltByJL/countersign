@@ -400,3 +400,17 @@ screen("a message too long for the panel shows an arrow while more of it is belo
     await tab.close();
   }
 });
+
+screen("the shop shows the Spanish and Chinese the page already has for how someone would like to talk", async () => {
+  const tab = await browser.open("", 1024, 768);
+  for (const [lang, tag] of [["#langEs", "es"], ["#langZh", "zh-Hans"]]) {
+    await tab.click(lang);
+    assert.deepEqual(await tab.locator("#prefChoices button").evaluateAll((all) => all.map((b) => b.querySelector(".second")?.lang)), [tag, tag, tag, tag]);
+    assert.ok(await tab.isVisible(".pref .unchecked"), "with the note that nobody has checked them");
+    await tab.locator("#prefChoices button", { hasText: "Write on paper" }).first().click();
+    await tab.waitForFunction((l) => document.getElementById("zh").lang === l && document.getElementById("zh").textContent, tag);
+    assert.doesNotMatch(await tab.textContent("#zh"), /Not translated/);
+    assert.ok(await inView(tab, "#zhMark"));
+  }
+  await tab.close();
+});
