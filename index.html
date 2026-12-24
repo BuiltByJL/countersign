@@ -547,6 +547,11 @@
   @media (max-height: 500px) {
     .side-tabs, .side-h, .stack > .row { position: static; }   /* a phone on its side: leave room for the phrases */
     .side-tabs { z-index: auto; }   /* they scroll away under the panel, never over its words */
+    /* The panel is at its lowest: a phone's small edges, so a translation is in sight next to its "Not checked." */
+    #display { border-bottom-width: 46px; padding-top: 12px; }
+    #display.flipped { padding-block: 0; border-width: 46px 0 12px; }
+    #who { font-size: 17px; margin-bottom: 4px; }
+    .caption-tools { top: calc(var(--panel) - 46px); padding-bottom: 2px; }
     .customer > .unchecked, .pref .unchecked { margin-top: -16px; padding-top: 20px; }   /* right under the panel: room for its pointer */
     .p-bar { padding-block: 6px; }
     .p-place { display: none; }

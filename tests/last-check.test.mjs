@@ -275,3 +275,25 @@ screen("a refused microphone gets the real reason even when the browser gives no
     await tab.close();
   }
 });
+
+screen("a sideways phone or a very low window shows the translation too, not only its not-checked mark", async () => {
+  for (const [address, width, height] of [[OFFICE, 900, 500], [OFFICE, 844, 390], ["", 844, 390], [OFFICE, 667, 375], [OFFICE, 568, 320], [OFFICE, 1280, 480]]) {
+    const tab = await browser.open(address, width, height), at = `${address || "shop"} at ${width}x${height}`;
+    for (const lang of ["#langEs", "#langZh"]) {
+      await tab.click(lang);
+      await says(tab, "owner", "Please come back on Monday");
+      assert.ok(await inView(tab, "#zhMark"), `${lang}, the mark, ${at}`);
+      for (const flip of [false, true]) {
+        const whole = await tab.evaluate(() => {
+          const box = document.getElementById("display"), b = box.getBoundingClientRect(), edge = getComputedStyle(box), words = document.createRange();
+          const [up, down] = [edge.borderTopWidth, edge.borderBottomWidth].map(parseFloat), turned = box.classList.contains("flipped");
+          const top = b.top + (turned ? down : up), bottom = b.bottom - (turned ? up : down);
+          return ["message", "zh"].every((id) => { words.selectNodeContents(document.getElementById(id)); return [...words.getClientRects()].every((r) => r.top >= top - 4 && r.bottom <= bottom + 4); });
+        });
+        assert.ok(whole, `${lang}, both lines whole, flipped ${flip}, ${at}`);
+        await tab.click("#flipBtn");
+      }
+    }
+    await tab.close();
+  }
+});
