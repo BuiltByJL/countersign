@@ -227,7 +227,7 @@
   }
 
   // A phrase that still needs something ("The fee is $", "Where do I go for…") goes into the typing
-  // box. This line under the box says what to do next. An empty phrase takes the line away.
+  // box. This line over the box says what to do next. An empty phrase takes the line away.
   var SEND_BUTTONS = { ownerInput: "ownerSend", customerInput: "customerSend", pInput: "pSend" };
   function hintFor(phrase, send) {
     var what = /\$$/.test(phrase) ? "Add the amount" : /come back on/i.test(phrase) ? "Add the day"
@@ -253,7 +253,7 @@
       line.id = inputId + "-hint";
       line.className = "note fill-hint";
       line.setAttribute("role", "status");
-      input.parentNode.parentNode.insertBefore(line, input.parentNode.nextSibling);
+      input.parentNode.insertBefore(line, input);   // in the typing row, so it is on screen whenever the box is
       input.setAttribute("aria-describedby", line.id);
       input.addEventListener("input", function () { if (!input.value) line.textContent = ""; });
     }

@@ -144,7 +144,7 @@
   #display:focus-visible { outline-color: var(--ink); outline-offset: -5px; box-shadow: none; }
   /* New caption cue: one steady edge for 2 seconds (a Deaf customer can't hear that a caption came in). */
   #display.new-caption { outline: 4px solid var(--ink); outline-offset: -12px; }
-  #display.flipped { transform: rotate(180deg); }
+  #display.flipped { transform: rotate(180deg); padding-block: 56px 24px; }   /* the tools stay put, so their room moves */
   #who { font-size: 20px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; }
   #who.owner { color: var(--owner); }
   #who.customer { color: var(--customer); }
@@ -215,7 +215,8 @@
   .your-turn[data-turn="customer"], .try-phone .try-turn { background: var(--yellow); color: #17211d; }
   .stack { display: flex; flex-direction: column; gap: 16px; flex: 1 0 auto; }
   .stack > .row { margin-top: auto; }   /* both typing boxes line up */
-  .fill-hint { margin: 0; font-size: 16px; color: var(--ink); font-weight: 600; }
+  .row:has(.fill-hint:not(:empty)) { flex-wrap: wrap; }
+  .fill-hint { flex: 1 0 100%; margin: 0; font-size: 16px; color: var(--ink); font-weight: 600; }
   .phrases { display: flex; flex-wrap: wrap; gap: 8px; }
   .phrases button { max-width: 100%; min-height: 48px; flex-direction: column; gap: 0; padding: 8px 16px; font-size: 17px; background: var(--card); border-color: var(--edge, var(--line-strong)); }
   .phrases button:hover { background: var(--hover, var(--raised)); border-color: var(--role, var(--accent)); }
@@ -372,7 +373,6 @@
   #pPhrases:not(.expanded) button:nth-child(n+5) { display: none; }
   #pPhrases button { padding-inline: 12px; }
   .p-compose .unchecked { margin: 0 0 8px; }
-  #pForm + .fill-hint:not(:empty) { padding-top: 8px; }
 
   /* ---------- "Try the demo": one prompt and one button for each of the four turns ---------- */
   body:has(#tryIt[open]) { overflow: hidden; }
@@ -465,6 +465,8 @@
     .lang .long { display: none; }
     .lang .short { display: inline; }
     #display { padding-bottom: 46px; }
+    #display.flipped { padding-block: 46px 16px; }
+    .stack > .row button { flex: 0 0 auto; max-width: 7.4em; padding: 0 12px; }   /* "Show to resident" on two lines: more room to type */
     #who { font-size: 17px; margin-bottom: 4px; }
     #display.new-caption { outline-width: 3px; outline-offset: -6px; }
     .caption-tools { padding: 0 4px 2px; }
@@ -511,7 +513,9 @@
     #sides strong { font-size: 18px; }
     #sides > div { padding-inline: 8px; }
     .caption-tools button { font-size: 13px; padding: 0 4px; }
-    .notes-actions, .cam-under { flex-wrap: wrap; }
+    .notes-actions, .cam-under, .row { flex-wrap: wrap; }
+    .row input, .stack > .row button { flex: 1 0 100%; max-width: none; }
+    .stack > .row { position: static; }
     .cam-actions { grid-template-columns: minmax(0, 1fr); }
     .p-bar { grid-template-columns: auto minmax(0, 1fr); }
     #pState { grid-column: 2; grid-row: auto; }

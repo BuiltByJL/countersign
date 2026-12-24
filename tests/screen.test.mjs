@@ -212,6 +212,26 @@ screen("on a small phone the typing box is always on the screen, on both sides",
   }
 });
 
+screen("on a small phone, what an unfinished phrase needs is on the screen with the box", async () => {
+  const tab = await browser.open(OFFICE, 375);
+  await tab.click("#ownerPhrases .unfold");
+  await phrase(tab, "owner", "The fee is $");
+  await tab.click("#ownerSend");
+  assert.ok(await inView(tab, "#ownerInput-hint"));
+  assert.ok(await inView(tab, "#ownerInput"));
+  assert.ok((await tab.locator("#ownerInput").boundingBox()).width > 180, "room to type");
+  await tab.close();
+});
+
+screen("the flipped caption keeps clear of the panel's own buttons", async () => {
+  const tab = await browser.open(OFFICE);
+  for (const words of ["I need a form", "Where do I bring it?", "Can I pay by card at this window or at another one?"]) await customerSays(tab, words);
+  await tab.click("#flipBtn");
+  const [words, tools] = await tab.evaluate(() => ["#earlier", ".caption-tools"].map((s) => document.querySelector(s).getBoundingClientRect().toJSON()));
+  assert.ok(words.bottom <= tools.top + 1, `${words.bottom} against ${tools.top}`);
+  await tab.close();
+});
+
 screen("every button is at least 44 pixels each way, and no text is under 13 pixels", async () => {
   for (const [address, width] of [[OFFICE, 375], ["", 375], [OFFICE, 1280], ["", 1280], [OFFICE + "#join=bad", 375]]) {
     const tab = await browser.open(address, width);
