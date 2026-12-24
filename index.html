@@ -486,7 +486,7 @@
     .stack > .row button { flex: 0 0 auto; max-width: 7.4em; padding: 0 12px; }   /* "Show to resident" on two lines: more room to type */
     #who { font-size: 17px; margin-bottom: 4px; }
     #display.new-caption { outline-width: 3px; outline-offset: -6px; }
-    .caption-tools { padding: 0 4px 2px; }
+    .caption-tools { top: calc(var(--panel) - 46px); padding: 0 4px 2px; }   /* as tall as the panel's lower edge, so never on its words */
     #sides > div { padding: 12px var(--gutter); }
     #sides span { font-size: 17px; }
     #sides strong { font-size: clamp(25px, 7.6vw, 34px); margin: 6px 0 0; }

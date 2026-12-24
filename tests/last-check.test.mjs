@@ -246,3 +246,19 @@ screen("someone who types Spanish is not told there is no Spanish: the line says
   assert.equal(await tab.textContent("#zh"), "这句话没有中文翻译 · Not translated");
   await tab.close();
 });
+
+screen("on a phone the panel's buttons stay out of the words' part of the panel, scrolled or not", async () => {
+  for (const [address, width, height] of [[OFFICE, 320, 568], [OFFICE, 375, 667], ["", 375, 667], [OFFICE, 667, 375], [OFFICE, 768, 1024]]) {
+    const tab = await browser.open(address, width, height);
+    await says(tab, "owner", "Please come back on Monday");
+    for (const y of [0, 60, 300]) {
+      const over = await tab.evaluate((to) => {
+        scrollTo(0, to);
+        const panel = document.getElementById("display"), end = panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).borderBottomWidth);
+        return Math.max(...[...document.querySelectorAll(".caption-tools button")].map((b) => end - b.getBoundingClientRect().top));
+      }, y);
+      assert.ok(over <= 0.5, `${over} pixels, ${address || "shop"} at ${width}x${height}, scrolled ${y}`);
+    }
+    await tab.close();
+  }
+});
