@@ -399,7 +399,7 @@
   // Refits the caption whenever its words, the text size or the window change. Also tells the
   // styles how tall the top bar is, and how much of a phone screen the keyboard leaves.
   function watchCaption(doc, win) {
-    var box = doc.getElementById("display"), root = doc.documentElement, view = win.visualViewport;
+    var box = doc.getElementById("display"), live = doc.getElementById("interim"), root = doc.documentElement, view = win.visualViewport;
     if (!box || !win.MutationObserver) return;
     function set(name, value) { if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value); }
     function measure() {
@@ -407,6 +407,7 @@
       if (bar && bar.offsetHeight) set("--office-top", bar.offsetHeight + "px");
       if (view) set("--vvh", Math.round(view.height) + "px");
       fitCaption(doc);
+      if (live && live.textContent) box.scrollTop = box.scrollHeight;   // words still being spoken: keep the newest in sight
     }
     var seen = new win.MutationObserver(measure);
     seen.observe(box, { childList: true, characterData: true, subtree: true });

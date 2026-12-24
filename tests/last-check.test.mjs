@@ -52,3 +52,32 @@ screen("a new long message opens at its first line, wherever the last one was sc
     await tab.close();
   }
 });
+
+screen("live captions: the newest spoken word is always on the panel, and the next message starts at its top", async () => {
+  const words = "so for the parking permit you need to bring your car registration and one bill that shows your street address and then you fill out the green form and take it to window two".split(" ");
+  for (const [address, width, height, flip] of [[OFFICE, 320, 568], [OFFICE, 375, 667], ["", 375, 667, true], [OFFICE, 667, 375], [OFFICE, 1024, 768]]) {
+    const tab = await browser.open(address, width, height), at = `${address || "shop"} at ${width}x${height}${flip ? ", flipped" : ""}`;
+    await tab.click("#langEs");
+    await says(tab, "customer", "How much is the fee?");
+    if (flip) await tab.click("#flipBtn");
+    await pickSide(tab, "staff");
+    await tab.click("#listenBtn");
+    await tab.evaluate(() => window.heard.onstart());
+    const heard = (text, isFinal) => tab.evaluate(([t, f]) => window.heard.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: t }], { isFinal: f })] }), [text, isFinal]);
+    for (const n of [1, 5, 12, 16, 20, 26, words.length]) {
+      await heard(words.slice(0, n).join(" "), false);
+      const seen = await tab.evaluate(() => {
+        const text = document.getElementById("interim").firstChild, last = document.createRange();
+        last.setStart(text, text.length - 2);
+        last.setEnd(text, text.length);
+        const r = last.getBoundingClientRect(), panel = document.getElementById("display"), box = panel.getBoundingClientRect(), css = getComputedStyle(panel);
+        const [low, high] = [parseFloat(css.borderBottomWidth), parseFloat(css.borderTopWidth)], turned = panel.classList.contains("flipped");
+        return r.top >= box.top + (turned ? low : high) - 2 && r.bottom <= box.bottom - (turned ? high : low) + 2;
+      });
+      assert.ok(seen, `word ${n}, ${at}`);
+    }
+    await heard(LONG.repeat(5), true);
+    assert.equal(await tab.evaluate(() => Math.round(document.getElementById("display").scrollTop)), 0, `the finished words, ${at}`);
+    await tab.close();
+  }
+});
