@@ -342,13 +342,13 @@
   // Said where those words show: nobody who speaks the language has read them.
   var UNCHECKED = { es: ["Nadie ha revisado este español.", "Nobody has checked this Spanish."],
     "zh-Hans": ["没有人检查过这些中文。", "Nobody has checked this Chinese."] };
-  // On the big panel it is two words, so the message stays big.
+  // On the big panel, and in the demo's, it is two words, so the message stays big.
   var UNCHECKED_SHORT = { es: ["Sin revisar.", "Not checked."], "zh-Hans": ["未经检查。", "Not checked."] };
   function uncheckedNote(doc, tag) {
     Array.prototype.forEach.call(doc.querySelectorAll(".unchecked"), function (el) {
       el.textContent = "";
       el.hidden = !UNCHECKED[tag];
-      if (!el.hidden) bothWays(doc, el, tag, (el.id === "zhMark" ? UNCHECKED_SHORT : UNCHECKED)[tag]);
+      if (!el.hidden) bothWays(doc, el, tag, (el.matches("#zhMark, .try-mark") ? UNCHECKED_SHORT : UNCHECKED)[tag]);
     });
   }
   // The short mark for one translated message on the resident's phone. It belongs to those words, so it

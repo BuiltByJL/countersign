@@ -74,7 +74,9 @@ export function mountTryIt(doc, talk) {
   const caption = make("div", "try-caption");
   caption.setAttribute("aria-live", "polite");
   const who = make("div", "try-who"), msg = make("div", "try-msg"), other = make("div", "try-other");
-  caption.append(who, msg, other);
+  const mark = make("div", "try-mark unchecked");   // the note at the top scrolls away on a phone; this stays with the words
+  mark.hidden = true;
+  caption.append(who, msg, other, mark);
   const officeAct = make("div", "try-act");
   office.append(caption, officeAct);
 
@@ -109,7 +111,12 @@ export function mountTryIt(doc, talk) {
     const want = lang(), mine = run;
     if (!from || want === "en" || !talk?.translate) return;
     talk.translate(text, want).then((t) => {
-      if (mine === run && msg.textContent === text) { other.lang = HTML_LANG[want] || "en"; other.textContent = t; }
+      if (mine !== run || msg.textContent !== text) return;
+      other.lang = HTML_LANG[want] || "en";
+      other.textContent = t;
+      // The next button already had the focus, and these lines push it down: keep all of it on a small screen.
+      const next = doc.activeElement;
+      if (dialog.contains(next)) next.scrollIntoView({ block: "nearest" });
     });
   }
 

@@ -105,3 +105,27 @@ screen("on the resident's phone every translated message keeps its own not-check
   await phone.close();
   await counter.close();
 });
+
+screen("the demo on a small screen: the button stays whole, and a translation never shows without its mark", async () => {
+  for (const [width, height] of [[320, 568], [375, 667], [667, 375]]) for (const lang of ["#langEs", "#langZh"]) {
+    const tab = await browser.open(OFFICE, width, height);
+    await tab.click(lang);
+    await tab.click("#tryBtn");
+    for (let step = 1; step <= 4; step++) {
+      const [button, words, mark] = await tab.evaluate(() => {
+        const dialog = document.getElementById("tryIt"), box = dialog.getBoundingClientRect();
+        return [".try-act button", ".try-other", ".try-mark"].map((s) => {
+          const el = dialog.querySelector(s), r = el?.getBoundingClientRect();
+          return !!r?.height && r.top >= box.top - 1 && r.bottom <= Math.min(box.bottom, innerHeight) + 1;
+        });
+      });
+      const at = `step ${step}, ${lang} at ${width}x${height}`;
+      assert.ok(button, `the button, ${at}`);
+      if (step > 1 && height > 500) assert.ok(words && mark, `the translation and its mark, ${at}`);
+      assert.ok(mark || !words, `a translation without its mark, ${at}`);
+      await tab.locator("#tryIt .try-act button").click();
+      await tab.waitForTimeout(100);
+    }
+    await tab.close();
+  }
+});
