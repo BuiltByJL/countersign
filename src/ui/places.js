@@ -202,6 +202,9 @@
       // The tabs stay on screen, so they can be tapped from far down the page: show that side's top.
       var side = doc.querySelector(".app > ." + b.getAttribute("data-side"));
       if (side.getBoundingClientRect().top < b.getBoundingClientRect().bottom - 8) side.scrollIntoView({ block: "start" });
+      // On a sideways phone the note about an interpreter would be just below the screen.
+      var note = doc.getElementById("interpreterStep");
+      if (note && !note.hidden && side.contains(note)) note.scrollIntoView({ block: "nearest" });
     }); });
     // A tap on a person's half of the opening panel goes to their side too.
     Array.prototype.forEach.call(doc.querySelectorAll("#sides > div"), function (half, i) {

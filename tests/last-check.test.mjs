@@ -299,7 +299,7 @@ screen("a sideways phone or a very low window shows the translation too, not onl
 });
 
 screen("asking for an interpreter always puts the note about what staff do next on the staff's side of the screen, whole", async () => {
-  for (const [width, height] of [[1024, 768], [1280, 800], [1024, 600], [375, 667]]) {
+  for (const [width, height] of [[1024, 768], [1280, 800], [1024, 600], [375, 667], [844, 390], [667, 375]]) {
     const tab = await browser.open(OFFICE, width, height);
     for (const before of [0, 60, 400]) {
       await says(tab, "owner", "Good morning");
