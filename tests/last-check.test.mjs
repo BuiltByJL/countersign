@@ -297,3 +297,24 @@ screen("a sideways phone or a very low window shows the translation too, not onl
     await tab.close();
   }
 });
+
+screen("asking for an interpreter always puts the note about what staff do next on the staff's side of the screen, whole", async () => {
+  for (const [width, height] of [[1024, 768], [1280, 800], [1024, 600], [375, 667]]) {
+    const tab = await browser.open(OFFICE, width, height);
+    for (const before of [0, 60, 400]) {
+      await says(tab, "owner", "Good morning");
+      await pickSide(tab, "customer");
+      await tab.evaluate((y) => scrollTo(0, y), before);
+      await tab.locator("#customerPhrases button", { hasText: "I need a sign language interpreter" }).first().click();
+      await pickSide(tab, "staff");
+      const hidden = await tab.evaluate(() => [...document.querySelectorAll("#interpreterStep p")].filter((line) => {
+        const words = document.createRange();
+        words.selectNodeContents(line);
+        return ![...words.getClientRects()].every((r) => [r.top + 2, r.bottom - 2].every((y) => line.contains(document.elementFromPoint(r.left + r.width / 2, y))));
+      }).map((line) => line.textContent));
+      assert.deepEqual(hidden, [], `${width}x${height}, scrolled ${before} before`);
+      await tab.click("#clearBtn");
+    }
+    await tab.close();
+  }
+});

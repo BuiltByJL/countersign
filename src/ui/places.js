@@ -422,8 +422,11 @@
     if (!win.matchMedia || !win.matchMedia("(min-width: 901px)").matches) return;
     var list = doc.getElementById("ownerPhrases"), caption = doc.getElementById("display");
     if (!list || !caption) return;
-    var box = list.getBoundingClientRect();
-    if (box.top >= Math.max(0, caption.getBoundingClientRect().bottom - 1) && box.bottom <= win.innerHeight + 1) return;
+    // Nor may the caption or the staff heading, stuck under it, cover them or the interpreter note above them.
+    var note = doc.getElementById("interpreterStep"), heading = doc.getElementById("listenBtn");
+    var top = (note && !note.hidden ? note : list).getBoundingClientRect().top;
+    var covered = Math.max(0, caption.getBoundingClientRect().bottom, heading ? heading.getBoundingClientRect().bottom : 0);
+    if (top >= covered - 1 && list.getBoundingClientRect().bottom <= win.innerHeight + 1) return;
     var typing = doc.activeElement;
     var draft = typing && /^(INPUT|TEXTAREA)$/.test(typing.tagName) ? String(typing.value || "").trim() : "";
     if (draft && draft !== text) return;
