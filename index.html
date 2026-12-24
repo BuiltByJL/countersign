@@ -562,7 +562,28 @@
     #pMsgs li:has(.second) > span:first-of-type { display: block; }
     #pMsgs li > .second, .second-mark { display: inline; }
     .second-mark { margin-left: 8px; }
+    /* The demo: what to do next stays at the top, and both sides fit in the little height there is. */
+    dialog.try { max-height: calc(100dvh - 12px); padding: 10px 16px; }
+    .try-head { align-items: center; }
+    .try-head h2, .try-label { display: inline; margin: 0 8px 0 0; }
+    .try-head h2 { font-size: 20px; }
+    .try-progress { margin-top: 6px; }
+    .try-ask { position: sticky; top: -10px; z-index: 1; margin: 0; padding: 10px 0 5px; background: var(--card); font-size: 16px; line-height: 1.3; }
+    .try-pane { gap: 6px; padding: 8px; }
+    .try-pane h3 { min-height: 26px; }
+    .try-turn { white-space: nowrap; }
+    .try-caption { min-height: 0; padding: 8px 12px; }
+    .try-who { margin-bottom: 4px; }
+    .try-msg { font-size: 25px; }
+    .try-other:not(:empty) { margin-top: 4px; font-size: 17px; }
+    .try-act button { min-height: 48px; }
+    .try-draft { padding: 6px 12px; }
+    .try-msgs { gap: 6px; min-height: 0; }
+    .try-msgs li { padding: 4px 10px; font-size: 16px; }
+    .try-msgs li small { display: inline; margin-right: 6px; }
+    .try-end, .try-end-buttons { margin-top: 8px; }
   }
+  @media (max-height: 500px) and (min-width: 560px) { .try-panes { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   @media (prefers-reduced-motion: reduce) { *::before, *::after { transition: none !important; } }
 </style>

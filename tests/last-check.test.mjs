@@ -318,3 +318,29 @@ screen("asking for an interpreter always puts the note about what staff do next 
     await tab.close();
   }
 });
+
+screen("the demo on a phone held sideways: what to do next, the button and the translation are all on screen", async () => {
+  for (const [width, height] of [[844, 390], [667, 375], [640, 400], [568, 320]]) for (const lang of ["#langEn", "#langEs"]) {
+    const tab = await browser.open(OFFICE, width, height);
+    await tab.click(lang);
+    await tab.click("#tryBtn");
+    for (let step = 1; step <= 4; step++) {
+      await tab.waitForTimeout(50);
+      const lost = await tab.evaluate(() => {
+        const dialog = document.getElementById("tryIt"), box = dialog.getBoundingClientRect();
+        return ["#tryTitle", ".try-head button", ".try-label", "#tryAsk", ".try-act button", ".try-msg", ".try-other", ".try-mark"].filter((s) => {
+          const el = dialog.querySelector(s), r = el.getBoundingClientRect();
+          if (!r.height) return false;   // no translation in English
+          const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return r.top < box.top - 1 || r.bottom > box.bottom + 1 || !(el.contains(at) || at?.contains(el));
+        });
+      });
+      const allowed = height < 375 ? ["#tryTitle", ".try-head button", ".try-label", ".try-msg", ".try-other", ".try-mark"] : [];   // the smallest window scrolls
+      assert.deepEqual(lost.filter((s) => !allowed.includes(s)), [], `step ${step}, ${lang} at ${width}x${height}`);
+      await tab.locator("#tryIt .try-act button").click();
+      if (step === 4) await tab.waitForSelector(".try-end:not([hidden])", { timeout: 6000 });
+    }
+    assert.match(await tab.textContent(".try-limits"), /prototype.*does not replace an interpreter/i);
+    await tab.close();
+  }
+});
