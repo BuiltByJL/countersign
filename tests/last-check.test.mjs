@@ -129,3 +129,27 @@ screen("the demo on a small screen: the button stays whole, and a translation ne
     await tab.close();
   }
 });
+
+screen("a captions problem is never printed over the words of the opening panel", async () => {
+  for (const [address, width, height] of [[OFFICE, 320, 568], [OFFICE, 375, 667], ["", 375, 667], [OFFICE, 900, 500], ["", 844, 390], [OFFICE, 900, 600], [OFFICE, 1024, 500], [OFFICE, 1280, 800]]) {
+    const tab = await browser.open(address, width, height);
+    const mixed = () => tab.evaluate(() => {
+      const lines = (el) => { const words = document.createRange(); words.selectNodeContents(el); return [...words.getClientRects()]; };
+      const problem = lines(document.getElementById("capStopped"));
+      return [...document.querySelectorAll("#sides > div:first-child > *")].some((el) => lines(el).some((a) => problem.some((b) =>
+        Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3)));
+    });
+    const at = `${address || "shop"} at ${width}x${height}`;
+    await tab.click("#listenBtn");
+    await tab.evaluate(() => { window.heard.onerror({ error: "not-allowed" }); window.heard.onend(); });
+    assert.equal(await mixed(), false, `refused, ${at}`);
+    await tab.evaluate(() => scrollTo(0, 0));
+    assert.ok(await inView(tab, "#capStopped"), `but the panel does say so, ${at}`);
+    assert.match(await tab.textContent("#speechStatus"), /blocked/, "the reason is still said by the button");
+    await tab.addInitScript(() => { for (const name of ["SpeechRecognition", "webkitSpeechRecognition"]) Object.defineProperty(window, name, { value: undefined, configurable: true }); });
+    await tab.reload();
+    assert.match(await tab.textContent("#listenBtn"), /not available/);
+    assert.equal(await mixed(), false, `no speech recognition, ${at}`);
+    await tab.close();
+  }
+});

@@ -530,6 +530,12 @@
     .p-bar { grid-template-columns: auto minmax(0, 1fr); }
     #pState { grid-column: 2; grid-row: auto; }
   }
+  /* The opening panel is small here: a captions problem gets its own room under the heading, in place of the small line. */
+  @media (max-width: 720px), (max-height: 720px) {
+    #display:has(#message:empty):has(#capStopped:not([hidden])) #sides > div { justify-content: flex-start; }
+    #display:has(#message:empty):has(#capStopped:not([hidden])) #sides > div:first-child p { display: none; }
+    #display:has(#message:empty):has(#interim:empty) #capStopped { bottom: 10px; font-size: 15px; line-height: 1.25; }
+  }
   @media (max-height: 500px) {
     .side-tabs, .side-h, .stack > .row { position: static; }   /* a phone on its side: leave room for the phrases */
     .side-tabs { z-index: auto; }   /* they scroll away under the panel, never over its words */
