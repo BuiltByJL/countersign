@@ -170,7 +170,7 @@ test("install saves every script module the page loads, so a first visit is enou
     const s = readFileSync(path.join(root, f), "utf8");
     for (const m of s.matchAll(/(?:from\s*|import\s*\(\s*)["']([^"']+)["']/g)) {
       if (/^https?:/.test(m[1])) continue;
-      const r = path.normalize(path.join(path.dirname(f), m[1]));
+      const r = path.posix.join(path.posix.dirname(f), m[1]);   // "/" on Windows too, like the addresses it is checked against
       if (!seen.has(r) && existsSync(path.join(root, r))) { seen.add(r); queue.push(r); }
     }
   }
