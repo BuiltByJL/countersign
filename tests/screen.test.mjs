@@ -344,7 +344,7 @@ screen("Clear leaves nothing of the last person: words, notes, flip, size, side,
     await tab.keyboard.type(secret);     // typed key by key, so there is something to undo
     await tab.click(more("customer"));
     await tab.click("#langEs");
-    for (const id of ["#biggerBtn", "#smallerBtn", "#smallerBtn", "#smallerBtn", "#flipBtn"]) await tab.click(id);
+    for (const id of ["#smallerBtn", "#biggerBtn", "#smallerBtn", "#smallerBtn", "#flipBtn"]) await tab.click(id);
     assert.ok(await tab.locator("#display.flipped").count());
     await tab.click("#clearBtn");
     const after = await tab.evaluate((words) => ({
@@ -486,7 +486,7 @@ screen("a message too long for the panel, made bigger or flipped, keeps its not-
     await tab.fill("#ownerInput", "Please come back on the first day after the holiday when the parking office on the second floor opens again for new permits");
     await tab.press("#ownerInput", "Enter");
     for (const id of ["#biggerBtn", "#biggerBtn", "#biggerBtn", "#biggerBtn", "#flipBtn"]) {
-      await tab.click(id);
+      if (await tab.getAttribute(id, "aria-disabled") !== "true") await tab.click(id);   // greyed out once nothing larger fits
       for (const end of [0, 9999]) {
         await tab.locator("#display").evaluate((el, y) => { el.scrollTop = y; }, end);
         assert.ok(await inView(tab, "#zhMark"), `${id} at ${width}x${height}, scrolled ${end}`);

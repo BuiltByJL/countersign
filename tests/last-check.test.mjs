@@ -153,3 +153,30 @@ screen("a captions problem is never printed over the words of the opening panel"
     await tab.close();
   }
 });
+
+screen("Bigger never makes the words smaller, and is greyed out when nothing larger fits", async () => {
+  for (const [address, width, height, lang, words] of [[OFFICE, 768, 1024, "#langEs", "Please fill out this form"], [OFFICE, 1024, 768, "#langEs", "Please fill out this form"],
+    [OFFICE, 375, 667, "#langEs", "The fee is $25"], [OFFICE, 320, 568, "#langEs", "Please fill out this form"], ["", 375, 667, "#langEn", "Thank you"], [OFFICE, 667, 375, "#langEn", "Thank you"], [OFFICE, 1024, 768, "#langEn", LONG]]) {
+    const tab = await browser.open(address, width, height), at = `"${words.slice(0, 20)}" at ${width}x${height}`;
+    await tab.click(lang);
+    await says(tab, "owner", words);
+    const greyed = async () => await tab.getAttribute("#biggerBtn", "aria-disabled") === "true";
+    const size = () => tab.evaluate(() => parseFloat(getComputedStyle(document.getElementById("message")).fontSize));
+    const start = await size();
+    let last = start, taps = 0;
+    while (!(await greyed())) {
+      assert.ok(++taps < 14, `it ends, ${at}`);
+      await tab.click("#biggerBtn");
+      const now = await size();
+      assert.ok(now > last, `tap ${taps}: ${last} to ${now}, ${at}`);
+      last = now;
+    }
+    if (lang === "#langEs" && height > 500) assert.ok(await inView(tab, "#zh"), `the Spanish is still in sight, ${at}`);
+    if (last > start) {
+      await tab.click("#smallerBtn");
+      assert.ok(await size() < last, `Smaller works at once, ${at}`);
+      assert.equal(await greyed(), false, `and Bigger is back, ${at}`);
+    }
+    await tab.close();
+  }
+});

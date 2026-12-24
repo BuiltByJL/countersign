@@ -371,21 +371,48 @@
     more.querySelector("summary span").textContent = "Conversation, notes, sound" + (signs ? ", sign reader settings" : "");
   }
 
-  // Shrinks a long caption (and its translation) until it fits the box. The two earlier captions
-  // give up their room before the newest one gets small. If it still doesn't fit, the box scrolls.
+  // Gives a long caption (and its translation) the largest size that fits the box. The two earlier
+  // captions give up their room before the newest one gets small. If it still doesn't fit, the box scrolls.
   function fitCaption(doc) {
     var box = doc.getElementById("display");
     if (!box) return 1;
-    var fit = 1;
-    var tooTall = function () { return box.scrollHeight > box.clientHeight + 1; };
-    box.style.setProperty("--fit", "1");
+    function fits(fit) { box.style.setProperty("--fit", String(fit)); return box.scrollHeight <= box.clientHeight + 1; }
     box.classList.remove("fit-noearlier");
-    while (fit > 0.35 && tooTall()) {
-      if (fit < 0.8 && !box.classList.contains("fit-noearlier")) { box.classList.add("fit-noearlier"); continue; }
-      fit = Math.round(fit * 90) / 100;
-      box.style.setProperty("--fit", String(fit));
+    if (fits(1)) return 1;
+    var low = 0.8, high = 1;
+    if (!fits(low)) {
+      box.classList.add("fit-noearlier");
+      if (fits(1)) return 1;
+      low = 0.35;
+      if (!fits(low)) {
+        // Too long: let it scroll. Unless there is a translation and smaller words, down to 16 pixels, keep both in sight.
+        var least = doc.getElementById("zh").textContent ? low * Math.min(1, 16 / wordSize(doc)) : low;
+        if (least === low || !fits(least)) { fits(low); return low; }
+        high = low;
+        low = least;
+      }
     }
-    return fit;
+    for (var i = 0; i < 8; i++) {
+      var middle = (low + high) / 2;
+      if (fits(middle)) low = middle; else high = middle;
+    }
+    low = Math.floor(low * 100) / 100;
+    fits(low);
+    return low;
+  }
+
+  var LARGEST = 7;   // rem: where Bigger stops
+  // How large the words are right now, in pixels.
+  function wordSize(doc) { return parseFloat(doc.defaultView.getComputedStyle(doc.getElementById("message")).fontSize); }
+  // Bigger is greyed out when no larger size fits these words.
+  function markBigger(doc) {
+    var box = doc.getElementById("display"), button = doc.getElementById("biggerBtn"), now = wordSize(doc);
+    box.style.setProperty("--msg-size", LARGEST + "rem");
+    fitCaption(doc);
+    var most = wordSize(doc);
+    box.style.removeProperty("--msg-size");
+    fitCaption(doc);
+    button.setAttribute("aria-disabled", String(most < now + 1));
   }
 
   // On a wide screen, a message can arrive while someone has scrolled down: go back up, so the
@@ -415,6 +442,7 @@
       if (view) set("--vvh", Math.round(view.height) + "px");
       fitCaption(doc);
       if (live && live.textContent) box.scrollTop = box.scrollHeight;   // words still being spoken: keep the newest in sight
+      else markBigger(doc);
     }
     var seen = new win.MutationObserver(measure);
     seen.observe(box, { childList: true, characterData: true, subtree: true });
@@ -431,7 +459,7 @@
   }
 
   root.CounterPlaces = { readPlace: readPlace, OFFICE: OFFICE, officeWords: officeWords, applyOfficePage: applyOfficePage,
-    foldPhrases: foldPhrases, pickSide: pickSide, backToTalk: backToTalk, freshStart: freshStart, forgetTyping: forgetTyping, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, showStaff: showStaff,
+    foldPhrases: foldPhrases, pickSide: pickSide, backToTalk: backToTalk, freshStart: freshStart, forgetTyping: forgetTyping, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, wordSize: wordSize, LARGEST: LARGEST, showStaff: showStaff,
     watchCaption: watchCaption, hintFor: hintFor, fillHint: fillHint,
     fillGap: fillGap, unfinished: unfinished, setTurn: setTurn, secondWords: secondWords, uncheckedNote: uncheckedNote, uncheckedMark: uncheckedMark, moreLabel: moreLabel };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -170,6 +170,7 @@
   }
   .caption-tools button { pointer-events: auto; color: inherit; font-size: 15px; padding: 0 12px; }
   .caption-tools button:hover { background: rgb(0 0 0 / .16); color: inherit; }
+  .caption-tools button[aria-disabled="true"] { opacity: .5; background: none; cursor: not-allowed; }   /* no larger size fits */
   .caption-tools::after {
     content: ""; position: absolute; top: calc(100% - 1px); left: var(--gutter); width: 34px; height: 19px;
     background: var(--say); clip-path: polygon(0 0, 100% 0, 0 100%);
@@ -1236,10 +1237,21 @@
 
   var size = parseFloat(getComputedStyle(message).fontSize) / 16 || 3.5;
   function setSize(s) {
-    size = Math.max(1.5, Math.min(7, s));
+    size = Math.max(1.5, Math.min(places.LARGEST, s));
     document.documentElement.style.setProperty("--msg-size", size + "rem");
   }
-  $("biggerBtn").addEventListener("click", function () { setSize(size + 0.5); });
+  // A long message is already shrunk to fit, so one step can change nothing: go on until the words change.
+  function stepSize(step) {
+    var before = size, was = places.wordSize(document), now = was;
+    do {
+      var last = size;
+      setSize(size + step);
+      places.fitCaption(document);
+      now = places.wordSize(document);
+    } while (size !== last && (now - was) * step < 0.5);
+    if (step > 0 && now < was + 1) setSize(before);   // nothing larger fits
+  }
+  $("biggerBtn").addEventListener("click", function () { if (this.getAttribute("aria-disabled") !== "true") stepSize(0.5); });
   // For the caption size (src/ui/captions-first.js). Until + or - is used, the size
   // follows the screen width (CSS), so it is measured fresh each time.
   function hasFixedSize() { return !!document.documentElement.style.getPropertyValue("--msg-size"); }
@@ -1248,9 +1260,10 @@
   window.CounterTalk.getSize = function () { return hasFixedSize() ? size : parseFloat(getComputedStyle(message).fontSize) / 16 || size; };
   window.CounterTalk.resetSize = function () {
     document.documentElement.style.removeProperty("--msg-size");
+    places.fitCaption(document);   // measured on the empty panel, as when the page opens
     size = parseFloat(getComputedStyle(message).fontSize) / 16 || 3.5;
   };
-  $("smallerBtn").addEventListener("click", function () { setSize(size - 0.5); });
+  $("smallerBtn").addEventListener("click", function () { stepSize(-0.5); });
 
   function clearScreen() {
     clearedNote.hidden = true;
