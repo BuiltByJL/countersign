@@ -1367,6 +1367,8 @@
   }
   $("clearBtn").addEventListener("click", function () {
     clearScreen();
+    // Typed text belongs to the person who just left, so the button empties it too.
+    $("notes").value = ""; $("customerInput").value = ""; $("ownerInput").value = "";
   });
 
   // Between customers (Dec 11). 1: a steady edge on the caption box for 2 seconds when a new caption
