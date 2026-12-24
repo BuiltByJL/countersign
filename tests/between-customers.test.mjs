@@ -107,3 +107,8 @@ test("screen-on asks once at a time, and asks again on a touch if the first ask 
   assert.match(fn, /asking = true;/);
   assert.match(page, /document\.addEventListener\("pointerdown", keepScreenOn, \{ passive: true \}\);/);
 });
+
+test("the Clear button also empties the notes and both typing boxes, so nothing typed is left for the next person", () => {
+  const click = between('$("clearBtn").addEventListener("click"', "\n  });");
+  for (const id of ["notes", "customerInput", "ownerInput"]) assert.ok(click.includes(`$("${id}").value = ""`), id);
+});

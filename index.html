@@ -1338,6 +1338,8 @@
     var hadPhone = !!(window.CounterTalk.hasPhone && window.CounterTalk.hasPhone());
     var hadFocus = document.activeElement === this;
     clearScreen();
+    // Typed text belongs to the person who just left, so the button empties it too.
+    $("notes").value = ""; $("customerInput").value = ""; $("ownerInput").value = "";
     clearedNote.textContent = say(hadPhone
       ? "Cleared. The phone chat ended too, so the next customer can't see it."
       : "Cleared. Ready for the next customer.");
