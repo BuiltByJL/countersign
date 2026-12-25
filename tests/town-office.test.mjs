@@ -330,14 +330,14 @@ test("the walkthrough's code never speaks, saves or sends", async () => {
   assert.doesNotMatch(code, /speechSynthesis|localStorage|fetch\(|talk\??\.show|talk\??\.relay/);
 });
 
-test("the office starts with tap or type instructions, and reading messages aloud works as in the shop", () => {
-  const speak = { checked: true };
+test("the office starts with tap or type instructions, and nothing is read aloud until someone turns it on", () => {
+  const speak = { checked: false };
   applyOfficePage({
     body: { classList: { add() {} } }, querySelector: (s) => s === "#speakToggle" ? speak : null,
     querySelectorAll: () => [], createTreeWalker: () => ({ nextNode: () => null }),
   });
-  assert.equal(speak.checked, true);
-  assert.match(page, /id="speakToggle" checked/);
+  assert.equal(speak.checked, false);
+  assert.match(page, /<input type="checkbox" id="speakToggle"> /);
   assert.match(page, /<span>Staff<\/span><strong>Talk, tap or type<\/strong>/);
   assert.match(officeWords(page), /<span>Deaf resident<\/span><strong>Read, then answer<\/strong>/);
   assert.match(page, /#display:has\(#message:empty\):has\(#interim:empty\) #sides \{[^}]*display: grid;/);
