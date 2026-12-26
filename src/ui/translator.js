@@ -101,7 +101,12 @@
     // What to say under this caption: "", "offer", "downloading", "failed", "browser", "slow" or "none".
     function state(text, to) { return job && job.text === text && job.to === to ? job.state : ""; }
     function percent(to) { return pack(to).percent; }
-    return { translate: translate, get: get, state: state, percent: percent };
+    function clear() {
+      var previous = job;
+      job = null;
+      if (previous) { clearTimeout(previous.timer); previous.stop.abort(); }
+    }
+    return { clear: clear, translate: translate, get: get, state: state, percent: percent };
   }
 
   root.CounterTranslator = { create: create };

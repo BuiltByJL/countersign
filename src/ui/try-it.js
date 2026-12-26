@@ -4,6 +4,7 @@
 
 // from: who acts. kind: "tap" a phrase, "typed" (already in the box, then Send), "speech" (acted
 // out; on the real screen the words come from the microphone).
+export const visitVersion = 1;
 export const STEPS = [
   { from: "customer", kind: "tap", text: "I need a form", button: "I need a form",
     ask: "You are the resident, and you can't hear the clerk. Tap a phrase on the phone." },
@@ -12,7 +13,7 @@ export const STEPS = [
   { from: "customer", kind: "typed", text: "Where do I bring it back?", button: "Send",
     ask: "You are the resident again. This question is typed for you. Send it." },
   { from: "owner", kind: "speech", text: "Bring it back to Window 2.", button: "Say it (acted out)",
-    ask: "You are the clerk. On the real screen you just talk. Here, tap to act it out." }
+    ask: "You are the clerk. Tap to simulate speech. Real captions need a supported browser and microphone permission." }
 ];
 export const DONE_LINE = "Demo done. The made-up resident got an answer: bring the form back to Window 2.";
 export const DEMO_LABEL = "Demo with made-up people. Nothing is sent or saved.";
@@ -89,7 +90,7 @@ export function mountTryIt(doc, talk) {
   const end = make("div", "try-end");
   end.hidden = true;
   const again = make("button", "", "Play again");
-  const real = make("button", "primary", "Use the real screen");
+  const real = make("button", "primary", "Try typing as Resident");
   again.type = real.type = "button";
   const buttons = make("div", "try-end-buttons");
   buttons.append(real, again);
@@ -202,7 +203,9 @@ export function mountTryIt(doc, talk) {
   close.addEventListener("click", shut);
   real.addEventListener("click", () => {
     shut();
-    doc.defaultView?.scrollTo?.(0, 0);   // the caption and the staff phrases are at the top
+    doc.defaultView?.scrollTo?.(0, 0);
+    doc.querySelector('.side-tabs [data-side="customer"]').click();
+    doc.getElementById("customerInput").focus();   // leave existing drafts untouched
   });
   again.addEventListener("click", restart);
   dialog.addEventListener("cancel", () => { clearTimeout(timer); run++; });

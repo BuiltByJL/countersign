@@ -49,7 +49,7 @@ test("each earlier line starts with its speaker's name, not only a color (fault 
 test("Clear empties the earlier lines too", () => {
   const clear = between("function clearScreen() {", "\n  }\n");
   assert.match(clear, /earlier\.textContent = "";/);
-  assert.match(clear, /lastFinal = null;/);
+  assert.match(between("CounterVisit.reset = function (reason)", "\n  };"), /lastFinal = null;/);
 });
 
 test("still-forming words are big and dark (0.6 of the caption, 7:1 grey)", () => {

@@ -240,6 +240,7 @@
     win.scrollTo(0, 0);
   }
 
+  // Keep this API for older pages during an update. The current page does this inline.
   // For Clear: an emptied box still gives its words back to undo and redo (Cmd+Z, Cmd+Shift+Z).
   // A new box in its place has nothing to give back.
   function forgetTyping(doc, ids) {
@@ -379,7 +380,7 @@
   // "More" lists only what is in it right now.
   function moreLabel(doc) {
     var more = doc.getElementById("more"), signs = !doc.body.classList.contains("signing-hidden");
-    more.querySelector("summary span").textContent = "Conversation, notes, sound" + (signs ? ", sign reader settings" : "");
+    more.querySelector("summary span").textContent = "Conversation, notes, read aloud" + (signs ? ", sign reader settings" : "");
   }
 
   // Gives a long caption (and its translation) the largest size that fits the box. The two earlier
@@ -455,7 +456,10 @@
       var el = doc.querySelector(css);
       return el && win.getComputedStyle(el).position === "sticky" ? el.offsetHeight : 0;
     }
+    var title = doc.querySelector("header.bar h1");
     function measure() {
+      // Page zoom narrows the viewport. Text-only zoom can instead enlarge the 18px mobile title.
+      if (title) root.classList.toggle("large-type", parseFloat(win.getComputedStyle(title).fontSize) > 22);
       var bar = doc.querySelector("header.bar");
       if (bar && bar.offsetHeight) set("--office-top", bar.offsetHeight + "px");
       if (view) set("--vvh", Math.round(view.height) + "px");
@@ -476,6 +480,7 @@
     seen.observe(box, { childList: true, characterData: true, subtree: true });
     seen.observe(root, { attributes: true, attributeFilter: ["style"] });
     seen.observe(doc.body, { attributes: true, attributeFilter: ["class"] });
+    if (title && win.ResizeObserver) new win.ResizeObserver(measure).observe(title);
     win.addEventListener("resize", measure);
     if (view) view.addEventListener("resize", function () {
       measure();
@@ -486,7 +491,7 @@
     measure();
   }
 
-  root.CounterPlaces = { readPlace: readPlace, OFFICE: OFFICE, talkWords: talkWords, officeWords: officeWords, applyOfficePage: applyOfficePage,
+  root.CounterPlaces = { visitVersion: 1, readPlace: readPlace, OFFICE: OFFICE, talkWords: talkWords, officeWords: officeWords, applyOfficePage: applyOfficePage,
     foldPhrases: foldPhrases, pickSide: pickSide, backToTalk: backToTalk, freshStart: freshStart, forgetTyping: forgetTyping, revealCamera: revealCamera, openPhone: openPhone, phoneReplies: phoneReplies, fitCaption: fitCaption, wordSize: wordSize, LARGEST: LARGEST, showStaff: showStaff,
     watchCaption: watchCaption, hintFor: hintFor, fillHint: fillHint,
     fillGap: fillGap, unfinished: unfinished, setTurn: setTurn, secondWords: secondWords, uncheckedNote: uncheckedNote, uncheckedMark: uncheckedMark, moreLabel: moreLabel };

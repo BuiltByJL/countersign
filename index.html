@@ -200,7 +200,14 @@
   #display:has(#message:empty):has(#interim:empty) #capStopped { position: absolute; z-index: 2; left: var(--gutter); bottom: 20px; width: calc(50% - 2 * var(--gutter)); margin: 0; color: #fff; }
 
   /* What Clear did, on the panel itself. */
-  #clearedNote { grid-row: 1; align-self: end; position: sticky; top: calc(var(--panel) - 72px); z-index: 4; margin: 0; padding: 12px var(--gutter); font-size: 17px; font-weight: 500; background: var(--board); color: #fff; }
+  /* Give the confirmation its own space below the opening instructions. */
+  html:not(.large-type) .stage:has(#clearedNote:not([hidden])) {
+    display: flex; flex-direction: column; position: sticky; top: 0; z-index: 4; min-height: var(--panel);
+  }
+  .stage:has(#clearedNote:not([hidden])) #display { position: relative; height: auto; padding: 0; flex: 1 0 auto; }
+  .stage:has(#clearedNote:not([hidden])) #display:has(#message:empty):has(#interim:empty) #sides { position: relative; flex: 1 0 auto; }
+  .stage:has(#clearedNote:not([hidden])) #sides > div::after { display: none; }
+  #clearedNote { margin: 0; padding: 12px var(--gutter); font-size: 17px; font-weight: 500; background: var(--board); color: #fff; }
 
   /* Under the panel: who made a translation, or how to get one. Not inside the panel, where it would
      make the words smaller. Hidden while there is no translation line. */
@@ -251,6 +258,7 @@
   #signToggle[aria-expanded="true"]::after, #pMore[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
 
   /* Right under "Start live captions": why captions can't run, and the way on. */
+  #micNotice { margin: 0 0 12px; }
   #captionHelp { margin: 0 0 16px; }
   #captionHelp:has(#speechStatus:empty):has(#typeInstead[hidden]) { display: none; }
   #speechStatus { margin: 0; font-size: 16px; color: var(--ink); }
@@ -259,7 +267,7 @@
     border: 2px solid var(--danger); border-radius: 10px; background: var(--card);
   }
   #captionHelp:has(#typeInstead:not([hidden])) #speechStatus { flex: 1 1 220px; }
-  /* A blank only the office can fill in. */
+  /* Staff check the resident’s actual words before using their local procedure. */
   #interpreterStep { margin: 0 0 16px; padding: 12px 16px; border: 2px dashed var(--role); border-radius: 10px; background: var(--card); }
   #interpreterStep p { margin: 0; }
   #interpreterStep strong { font-weight: 600; }
@@ -596,6 +604,26 @@
   @media (max-height: 500px) and (min-width: 560px) { .try-panes { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   @media (prefers-reduced-motion: reduce) { *::before, *::after { transition: none !important; } }
+  /* Let the opening cards grow before placing the Clear notice, at either width. */
+  html.large-type #display:has(#message:empty):has(#interim:empty) { height: auto; min-height: var(--panel); padding: 0; position: relative; }
+  html.large-type #display:has(#message:empty):has(#interim:empty) #sides { position: relative; grid-template-columns: repeat(2, minmax(0,1fr)); flex: 1; overflow-wrap: anywhere; }
+  html.large-type #clearedNote { position: static; grid-row: auto; }
+  html.large-type #display:has(#message:empty):has(#interim:empty) #capStopped { position: static; width: 100%; padding: 8px; }
+  html.large-type #sides > div::after { display: none; }
+  html.large-type .skip:not(:focus) { clip-path: inset(100%); }
+  /* Text-only enlargement can double the type without narrowing the viewport. */
+  @media (max-width: 720px) {
+    html.large-type header.bar { grid-template: "mark name" auto "tag tag" auto "lang lang" auto "demo demo" auto / auto minmax(0,1fr); }
+    html.large-type header.bar .lang { justify-content: center; }
+    html.large-type header.bar, html.large-type #sides, html.large-type button, html.large-type .skip { overflow-wrap: anywhere; }
+    html.large-type #display:has(#message:empty):has(#interim:empty) #sides { position: relative; grid-template-columns: minmax(0,1fr); flex: 1; }
+    html.large-type .caption-tools::after { display: none; }
+    html.large-type .side-tabs, html.large-type .side-h, html.large-type .stack > .row { position: static; flex-wrap: wrap; }
+    html.large-type .stack > .row input, html.large-type .stack > .row button { flex: 1 0 100%; max-width: 100%; }
+    html.large-type .side-tabs { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    html.large-type .side-tabs button, html.large-type .side-h > button, html.large-type .phrases button { min-width: 0; max-width: 100%; }
+    html.large-type .caption-tools { position: static; flex-wrap: wrap; grid-row: auto; background: var(--say); }
+  }
 </style>
 </head>
 <body>
@@ -617,6 +645,7 @@
     <button id="langZh" aria-pressed="false" lang="zh-Hans">中文</button>
   </div>
 </header>
+<p id="updateWarning" class="note" role="alert" hidden>Part of the app is missing or out of date. Clear empties this screen. Reload online before the next visit.</p>
 
 <main class="app" data-side="staff">
   <div class="stage">
@@ -636,7 +665,7 @@
     <div id="zhHelp" hidden><p id="zhNote" tabindex="-1"></p><button id="zhGet" hidden></button></div>
     <!-- Screen readers: each finished caption, once (the box above also holds half-formed words). -->
     <div id="srLog" class="sr-only" role="log" aria-live="polite"></div>
-    <p id="clearedNote" class="note" role="status" hidden>Cleared for privacy after 5 quiet minutes. Nothing was saved.</p>
+    <p id="clearedNote" class="note" role="status" hidden>Cleared this tab after 5 quiet minutes. Check other tabs.</p>
     <div class="caption-tools" role="group" aria-label="Caption display">
       <button id="smallerBtn" class="quiet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span class="long">Smaller text</span><span class="short">Smaller</span></button>
       <button id="biggerBtn" class="quiet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span class="long">Bigger text</span><span class="short">Bigger</span></button>
@@ -652,18 +681,18 @@
   <section class="staff" aria-labelledby="staffTitle">
     <div class="side-h">
       <h2 id="staffTitle">Staff<span class="your-turn" data-turn="staff" hidden>Your turn</span></h2>
-      <button id="listenBtn" class="primary">Start live captions</button>
+      <button id="listenBtn" class="primary" aria-describedby="micNotice">Start live captions</button>
     </div>
+    <p class="note" id="micNotice">Captions may send audio to a speech service. You can type instead.</p>
     <!-- Right under the button that was tapped: why captions can't run, and the way on. -->
     <div id="captionHelp">
       <p id="speechStatus" class="note" role="status"></p>
       <button id="typeInstead" class="primary" hidden>Type instead</button>
     </div>
-    <!-- Shows after "I need a sign language interpreter". What a clerk does next is the office's to
-         write, with a real clerk. Until then it is a marked blank: never fill it with a guess. -->
+    <!-- A keyword can also appear in a refusal. Never infer intent or invent a local contact. -->
     <div id="interpreterStep" role="status" hidden>
-      <p><strong>Interpreter requested.</strong> What staff do next:</p>
-      <p>[Blank. This office has not written its step here yet.]</p>
+      <p><strong>Interpreter help?</strong> Check what the resident wants.</p>
+      <p>If requested, follow your office’s interpreter procedure. This app does not book interpreters.</p>
     </div>
     <div class="stack">
       <div class="phrases" id="ownerPhrases"></div>
@@ -734,7 +763,7 @@
       </div>
       <p id="camStatus" class="note" role="status"></p>
       <div id="signSentence" aria-label="Signs recognized so far"></div>
-      <p class="honest">Sign reading is an early version and can misread. <span id="privacyNote">Video and photos stay on this device.</span></p>
+      <p class="honest">Sign reading is an early version and can misread. <span id="privacyNote">Local readers keep images on this device. Remote mode sends frames to a server.</span></p>
     </div>
   </section>
 
@@ -755,11 +784,11 @@
       <button id="phoneBtn" class="go" style="flex:1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Connect a phone</button>
     </div>
     <p id="phoneStatus" class="note" role="status"></p>
-    <p class="note">Messages are encrypted. A free public service, PeerJS, helps the two devices find each other, and on some networks it also passes the encrypted messages along. Clear ends the phone chat, so the next customer never sees it.</p>
+    <p class="note">Messages are encrypted. A free public service, PeerJS, helps the two devices find each other, and on some networks it also passes the encrypted messages along. The phone clears the chat when its link ends or you leave the page. Clear can’t reach an offline or powered-off phone or a closed page. An older page may keep messages.</p>
   </section>
 
   <details class="more" id="more">
-    <summary><strong>More</strong><span>Conversation, notes, sound</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <summary><strong>More</strong><span>Conversation, notes, read aloud</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="more-grid">
       <div class="more-col">
         <section class="card">
@@ -768,18 +797,19 @@
         </section>
 
         <section class="card">
-          <div class="card-h"><h2>Notes</h2><span class="meta">Not saved. Clear empties it.</span></div>
+          <div class="card-h"><h2>Notes</h2><span class="meta">“Show on caption” also sends the note to the connected phone. Clear can’t reach an offline or powered-off phone or a closed page.</span></div>
           <textarea id="notes" autocomplete="off" aria-label="Notes" placeholder="Anything that needs more room, like an order, an address or a price list"></textarea>
           <div class="notes-actions">
             <button id="notesShow" class="go">Show on caption</button>
-            <button id="notesClear" class="quiet">Clear</button>
+            <button id="notesClear" class="quiet">Clear draft</button>
           </div>
         </section>
 
         <section class="card">
           <h2>Sound and help</h2>
-          <label class="check" id="speakWrap" style="margin-top:12px"><input type="checkbox" id="speakToggle"> Read customer messages aloud</label>
+          <label class="check" id="speakWrap" style="margin-top:12px"><input type="checkbox" id="speakToggle" autocomplete="off"> Read customer messages aloud</label>
           <label class="check"><input type="checkbox" id="autoClearToggle" checked> Clear the screen after 5 quiet minutes, for the next customer's privacy</label>
+          <button id="clearVisit" class="quiet">Clear visit and end phone chat</button>
           <p id="ttsStatus" class="note"></p>
           <div class="row" style="margin-top:12px"><button id="alphaBtn" aria-expanded="false" aria-controls="alphabet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>Fingerspelling help</button></div>
         </section>
@@ -808,9 +838,9 @@
             <button data-signmode="sentence" aria-pressed="true">Whole sentence</button>
             <button data-signmode="word" aria-pressed="false">Word by word</button>
           </div>
-          <p class="note">Whole sentence: the caption fills in while the customer signs. After a 2 second pause, or when someone taps Done, the sentence is shown, read aloud and saved once. Words stay in the order they were signed. The app does not turn ASL grammar into English.</p>
+          <p class="note">Whole sentence: the caption fills in while the customer signs. After a pause or when someone taps Done, the text appears in this conversation. It is spoken only if reading aloud is on. Words stay in the order they were signed. The app does not turn ASL grammar into English.</p>
           <h3 style="margin-top:16px">Whole words</h3>
-          <p class="note">On by default; the switch is under the camera. A word the reader is sure of goes into the caption by itself, and "Undo word" takes it out. A word it is not sure of is offered as a button under the camera. When the reader is torn between two words, both are shown and marked "Close call". Letters keep working at the same time. It knows 39 counter words, and has not been tested with Deaf signers at a counter. The first time, word reading downloads 15 to 40 MB. Credits: models/counter-signs/CREDIT.md and models/whole-signs/CREDIT.md.</p>
+          <p class="note">On by default; the switch is under the camera. This experimental reader tries to recognize 39 isolated words. It can add a wrong word, suggest a word or show nothing. Check the result with the customer. Use "Undo word" to remove a mistake. It has not been tested with Deaf signers at a counter. The first use may download model files. Credits: models/counter-signs/CREDIT.md and models/whole-signs/CREDIT.md.</p>
         </section>
 
         <section class="card sign-extra" aria-labelledby="trackTitle">
@@ -836,12 +866,27 @@
 
         <section class="card sign-extra" aria-labelledby="teachTitle">
           <h2 id="teachTitle">Teach a sign</h2>
-          <p class="note" style="margin:8px 0 12px">An experiment. Shapes you teach are saved in this browser and come before the built-in shapes. Only hand shapes are matched. Start the camera or a video first.</p>
+          <p class="note" style="margin:8px 0 12px">Start the camera or a video first. New signs last only for this visit. Clear, automatic clearing or reloading will forget them. Only hand shapes are matched.</p>
           <div class="row">
             <input id="teachWord" autocomplete="off" placeholder="Word, like thank you" aria-label="Word to teach">
-            <button id="teachBtn">Teach</button>
+            <button id="teachBtn">Teach for this visit</button>
           </div>
           <div id="taughtList"></div>
+          <div id="savedSigns" hidden>
+            <p class="note" style="margin:12px 0">This browser has signs saved by an older version. Using them shows their names here. Clear ends their use but keeps the saved copy.</p>
+            <div class="row" id="savedActions">
+              <button id="useSavedSigns">Use saved signs for this visit</button>
+              <button id="forgetSavedSigns" class="quiet">Forget saved signs…</button>
+            </div>
+            <div id="forgetChoice" role="group" aria-labelledby="forgetQuestion" hidden>
+              <p class="note" id="forgetQuestion">Forget all saved signs on this browser for everyone? You can’t undo this.</p>
+              <div class="row">
+                <button id="keepSavedSigns">Keep saved signs</button>
+                <button id="confirmForget" class="quiet">Yes, forget saved signs</button>
+              </div>
+            </div>
+          </div>
+          <p class="note" role="status" id="savedStatus" tabindex="-1"></p>
           <div class="row" style="margin-top:12px"><button id="signClear" class="chip">Clear signed words</button></div>
         </section>
       </div>
@@ -883,6 +928,72 @@
   <span>Claude, an AI, wrote most of the code</span>
 </footer>
 
+<script>
+// Register before the first blocking download. Clear must work even if that download never ends.
+var CounterVisit = (function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var fields = ["notes", "ownerInput", "customerInput", "teachWord"];
+  var cleanupFailed = false;
+  function warn() {
+    $("updateWarning").hidden = false;
+    if (CounterVisit.clearing) cleanupFailed = true;
+  }
+
+  function clearScreen() {
+    // No storage, plug-ins or app callbacks until every private field is empty.
+    fields.forEach(function (id) { $(id).value = ""; });
+    $("photoFile").value = $("videoFile").value = "";
+    $("speakToggle").checked = false;
+    $("interpreterStep").hidden = $("zhHelp").hidden = $("zhGet").hidden = true;
+    $("qrBox").hidden = $("wholeSignAsk").hidden = true;
+    var message = $("message"), who = $("who"), earlier = $("earlier"), srLog = $("srLog");
+    message.textContent = ""; earlier.textContent = ""; srLog.textContent = "";
+    ["interim", "zh", "zhNote", "zhGet", "history", "qr", "joinLink", "signSentence",
+      "wordHeard", "signGuess", "wholeSignChoices", "taughtList", "camStatus", "readerLine",
+      "savedStatus"].forEach(function (id) { $(id).textContent = ""; });
+    $("histCount").textContent = "0 messages";
+    who.textContent = "Ready"; who.removeAttribute("lang"); who.className = "";
+    message.removeAttribute("lang");
+    $("zh").removeAttribute("lang");
+    $("camPhoto").removeAttribute("src");
+    // Replacing the empty controls also discards Undo and Redo. Their listeners use the parent.
+    fields.forEach(function (id) {
+      var field = $(id);
+      field.replaceWith(field.cloneNode(false));
+    });
+  }
+
+  function clear(reason) {
+    clearScreen();
+    var note = $("clearedNote");
+    note.textContent = "Cleared this tab. Check other tabs. Reload online before the next visit.";
+    if (CounterVisit.reset) {
+      cleanupFailed = false;
+      CounterVisit.clearing = true;
+      try { note.textContent = CounterVisit.reset(reason); }
+      catch (e) { warn(); }
+      finally { CounterVisit.clearing = false; }
+      // A broken hook could have written into a control before throwing.
+      if (cleanupFailed) clearScreen();
+      if (!$("updateWarning").hidden) note.textContent = "Cleared this tab. Check other tabs. Reload online before the next visit." +
+        (window.CounterTalk?.phoneWasHere ? " Messages may remain on an offline or powered-off phone or a closed page." : "");
+    }
+    note.hidden = false;
+  }
+  function pressed() {
+    var focused = document.activeElement === this;
+    clear();
+    if (focused) { $("clearedNote").tabIndex = -1; $("clearedNote").focus({ preventScroll: true }); }
+  }
+  $("clearBtn").addEventListener("click", pressed);
+  $("clearVisit").addEventListener("click", pressed);
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted && !document.body.classList.contains("phone-mode")) clear("restore");
+  });
+  return { clear: clear, warn: warn, reset: null, clearing: false };
+})();
+</script>
 <script src="src/ui/translator.js"></script>
 <script src="src/ui/places.js"></script>
 <script>
@@ -900,6 +1011,8 @@
   ];
   // "?place=office": a town office window or school front office (src/ui/places.js). The shop is the default.
   var places = window.CounterPlaces;
+  if (!places || places.visitVersion !== 1) CounterVisit.warn();
+  if (!places) return;   // Leave the independent Clear controls available.
   var OFFICE = places && places.readPlace(location.search) === "office" ? places.OFFICE : null;
   function say(text) { return OFFICE ? places.officeWords(text) : text; }
   if (OFFICE) {
@@ -981,6 +1094,11 @@
     shown: function (text, to) { return lang === to && message.textContent === text; },
     changed: function () { showHelp(); }
   }) : null;
+  // The offline worker can return an older copy on a failed download.
+  if (!browserTr || typeof browserTr.clear !== "function") {
+    browserTr = null;   // built-in phrases still work, no uncancellable browser jobs
+    CounterVisit.warn();
+  }
   // The small print under a translation. Written with AI help, like the phrases above.
   var HELP = {
     es: {
@@ -1032,19 +1150,21 @@
     if (lang === "en" || !text) return;
     // Already Chinese (for example captions of Mandarin speech): no translation line needed.
     if (lang === "zh" && /[\u4e00-\u9fff]/.test(text)) return;
+    // The next visitor might type exactly the same words in the same language.
+    var request = updateZh.current = {};
     var want = lang;
     zhEl.lang = HTML_LANG[want];
     zhEl.textContent = "…"; zhEl.className = "none";
     showHelp();
     function put(t) {
-      if (lang !== want || message.textContent !== text) return;
+      if (request !== updateZh.current || lang !== want || message.textContent !== text) return;
       zhEl.textContent = t || NONE[want]; zhEl.className = t ? "" : "none";
       showHelp();
       if (t && window.CounterTalk.relaySecond) window.CounterTalk.relaySecond(text, t, HTML_LANG[want]);   // the phone shows both too
       if (!say || !t) return;
       if (say !== "settled") { announce("", t, HTML_LANG[want]); return; }
       zhSayTimer = setTimeout(function () {
-        if (lang === want && message.textContent === text) announce("", t, HTML_LANG[want]);
+        if (request === updateZh.current && lang === want && message.textContent === text) announce("", t, HTML_LANG[want]);
       }, SETTLE_MS);
     }
     translate(text, want, put).then(put);
@@ -1077,6 +1197,7 @@
   // newWord: for the sign camera, only the newly signed word is logged and read aloud.
   // grows: word-by-word signing, where text is the whole sentence so far and grows with each word.
   function show(text, from, label, newWord, viaPhone, grows) {
+    if (window.CounterVisit?.clearing) return;
     text = (text || "").trim();
     if (!text) return;
     if (!viaPhone && window.CounterTalk.relay) window.CounterTalk.relay(newWord || text, from);
@@ -1093,8 +1214,21 @@
     clearedNote.hidden = true;
     $("capStopped").hidden = true;   // an old problem never sits under a new message
     places.setTurn(document, from === "owner" ? "customer" : from === "customer" ? "staff" : "");
-    // Asked in English, or in the words the page itself uses for it in Spanish and Chinese.
-    if (OFFICE && from === "customer" && /interpreter|int[eé]rprete|手语翻译/i.test(text)) $("interpreterStep").hidden = false;
+    // These clues invite a question, never a claim that the resident asked for help.
+    if (OFFICE && from === "customer") {
+      var mention = /\b(?:interpret(?:ers?|ors?|ing|ation)?|interperter|interptr|terp)\b|int[eé]rprete|手语翻译/i.test(text);
+      // Only cue translation or looking for a signer alongside a named sign language.
+      var normalized = text.replace(/\ba\.\s*s\.\s*l\b\.?/gi, "ASL");
+      var signTranslation = normalized.split(/[.!?]/).some(function (sentence) {
+        if (!/\b(?:asl|sign[\s-]+language)\b/i.test(sentence)) return false;
+        return /\btranslat(?:e|ing|ion|ors?)\b/i.test(sentence) ||
+          /\b(?:someone|somebody|anyone|anybody|person)\b.{0,30}\b(?:fluent|knows?|speaks?|uses?)\b/i.test(sentence);
+      });
+      // Distinguish signing someone's words from signing paperwork.
+      var signSpeech = /\bsign\s+(?:what|everything)\s+[^.!?]{0,60}\b(?:says?|said|saying|asks?|asked|asking)\b/i.test(text);
+      var relay = /\bsigner\s+to\s+relay\s+(?:this|the|our)\s+conversation\b/i.test(text);
+      $("interpreterStep").hidden = !(mention || signTranslation || signSpeech || relay);
+    }
     if (!growing) cueNewCaption();
     armAutoClear();
     message.textContent = text;
@@ -1129,6 +1263,7 @@
   // Sentence mode: the sentence so far, while the customer is still signing.
   // Shown only: not logged, not read aloud, not sent to a phone. show() does that once at the end.
   function showSigning(text) {
+    if (window.CounterVisit?.clearing) return;
     text = (text || "").trim();
     if (!text) {
       // The sentence was undone or cleared before it finished: back to an empty caption.
@@ -1310,43 +1445,46 @@
   };
   $("smallerBtn").addEventListener("click", function () { stepSize(-0.5); });
 
-  function clearScreen() {
-    clearedNote.hidden = true;
-    $("capStopped").hidden = true;
-    if (SR) { $("typeInstead").hidden = true; if (!listening) status.textContent = ""; }   // no SR: still true after Clear
+  // The screen and undo history are already blank. Retire pending work before optional cleanup.
+  CounterVisit.reset = function (reason) {
+    lastKind = lastFinal = null;
+    updateZh.current = null;
+    clearTimeout(zhSayTimer);
     clearTimeout(cueTimer); display.classList.remove("new-caption");
-    who.textContent = "Ready"; who.removeAttribute("lang"); who.className = ""; lastKind = null;
-    display.classList.remove("building");
-    message.textContent = ""; interim.textContent = ""; zhEl.textContent = "";
-    message.removeAttribute("lang");
-    earlier.textContent = ""; srLog.textContent = ""; lastFinal = null;
-    history.innerHTML = ""; updateCount();
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-    if (window.CounterTalk.onClear) window.CounterTalk.onClear();   // drops a sentence still being signed
-    if (window.CounterTalk.endPhone) window.CounterTalk.endPhone();
-    setLang("en");   // the next person starts fresh
-    places.setTurn(document, "");
-    $("interpreterStep").hidden = true;
-    // Everything the last person typed, and how the screen was turned, sized and scrolled for them.
-    ["notes", "ownerInput", "customerInput"].forEach(function (id) { $(id).value = ""; });
-    places.forgetTyping(document, ["notes", "ownerInput", "customerInput", "teachWord"]);
-    ["ownerInput", "customerInput"].forEach(function (id) { places.fillHint(document, id, ""); });
-    display.classList.remove("flipped"); $("flipBtn").setAttribute("aria-pressed", "false");
-    if (listening || stopping) dropListening();   // words still being heard are the last person's too
-    if (window.CounterTalk.freshStart) window.CounterTalk.freshStart();
-  }
-  $("clearBtn").addEventListener("click", function () {
-    var hadPhone = !!(window.CounterTalk.hasPhone && window.CounterTalk.hasPhone());
-    var hadFocus = document.activeElement === this;
-    clearScreen();
-    // Typed text belongs to the person who just left, so the button empties it too.
-    $("notes").value = ""; $("customerInput").value = ""; $("ownerInput").value = "";
-    clearedNote.textContent = say(hadPhone
-      ? "Cleared. The phone chat ended too, so the next customer can't see it."
-      : "Cleared. Ready for the next customer.");
-    clearedNote.hidden = false;
-    if (hadFocus) { clearedNote.tabIndex = -1; clearedNote.focus({ preventScroll: true }); }   // Clear itself is gone now
-  });
+    display.classList.remove("building", "flipped");
+    $("flipBtn").setAttribute("aria-pressed", "false");
+    $("capStopped").hidden = true;
+    if (SR) { $("typeInstead").hidden = true; status.textContent = ""; }
+    autoClearToggle.checked = true;
+    lang = "en";
+    function attempt(action) {
+      try { return action(); }
+      catch (e) { CounterVisit.warn(); }
+    }
+    var hadPhone = attempt(function () { return window.CounterTalk.hasPhone?.(); });
+    attempt(function () { window.CounterTalk.endPhone?.(reason); });
+    attempt(function () { if (listening || stopping) dropListening(); });
+    attempt(function () { window.speechSynthesis?.cancel(); });
+    attempt(function () { window.CounterTalk.onClear?.(); });
+    attempt(function () { browserTr?.clear(); });
+    attempt(function () { setLang("en"); });
+    attempt(function () {
+      if (!rec) return;
+      rec.lang = "en-US";
+      $("srEn").setAttribute("aria-pressed", "true");
+      $("srZh").setAttribute("aria-pressed", "false");
+    });
+    try { localStorage.removeItem(AUTO_CLEAR_KEY); } catch (e) { /* private mode */ }
+    armAutoClear();
+    attempt(function () { places.setTurn(document, ""); });
+    attempt(function () { ["ownerInput", "customerInput"].forEach(function (id) { places.fillHint(document, id, ""); }); });
+    attempt(function () { window.CounterTalk.freshStart?.(); });
+    var caution = hadPhone || window.CounterTalk.phoneWasHere
+      ? " Messages may remain on an offline or powered-off phone or a closed page." : "";
+    if (reason === "auto") return "Cleared this tab after 5 quiet minutes. Check other tabs." + caution;
+    return "Cleared this tab. Check other tabs before the next visit." +
+      (hadPhone ? " Phone chat ended." : "") + caution + " Saved signs stay in this browser.";
+  };
 
   // Between customers (Dec 11). 1: a steady edge on the caption box for 2 seconds when a new caption
   // arrives, since a Deaf customer can't hear it come in. No sound, no flashing.
@@ -1364,13 +1502,17 @@
   var autoClearToggle = $("autoClearToggle"), autoClearTimer = null;
   try { if (localStorage.getItem(AUTO_CLEAR_KEY) === "off") autoClearToggle.checked = false; } catch (e) { /* private mode */ }
   function autoClearNow() {
-    var hasTyped = !!($("notes").value || $("customerInput").value || $("ownerInput").value);
-    var hasPhone = !!(window.CounterTalk.hasPhone && window.CounterTalk.hasPhone());
-    if (!lastFinal && !history.firstChild && !message.textContent && !hasTyped && !hasPhone) return;
-    if (window.CounterTalk.endPhone) window.CounterTalk.endPhone("auto");
-    clearScreen();
-    clearedNote.textContent = "Cleared for privacy after 5 quiet minutes. Nothing was saved.";
-    clearedNote.hidden = false;
+    // An unavailable status check means clear anyway, never skip a possibly active visit.
+    try {
+      var changed = lang !== "en" || (rec && rec.lang !== "en-US") || $("teachWord").value;
+      if (window.CounterTalk.layoutChanged?.()) changed = true;
+      var hasTyped = !!(changed || $("notes").value || $("customerInput").value || $("ownerInput").value);
+      var hasPhone = !!(window.CounterTalk.hasPhone && window.CounterTalk.hasPhone());
+      var camera = window.CounterSignCamera;
+      var activeMedia = listening || stopping || (camera && (camera.on || camera.hasVisitData));
+      if (!lastFinal && !history.firstChild && !message.textContent && !hasTyped && !hasPhone && !activeMedia && !$("speakToggle").checked) return;
+    } catch (e) { /* clear even if a helper failed */ }
+    CounterVisit.clear("auto");
   }
   function armAutoClear() {
     clearTimeout(autoClearTimer);
@@ -1455,6 +1597,7 @@
 
   if (!SR) {
     listenBtn.disabled = true;
+    $("micNotice").hidden = true;
     listenBtn.textContent = "Live captions not available";
     $("srEn").disabled = true; $("srZh").disabled = true;
     status.textContent = "This browser can't turn speech into text. Use the phrase buttons or type instead.";
@@ -1640,6 +1783,7 @@ import { createWordReader } from "./src/signs/word-reader.js";
 import { createSignLog, wantsSignLog } from "./src/signs/sign-log.js";
 import { createFramingHint, FRAMING_HINT_TEXT } from "./src/camera/framing-hint.js";
 
+if (window.CounterTalk) {
 // The sign reader the page starts with: "rules", "knn" or "remote".
 // "knn" (Trained on photos) is the default because it beat the rules in the measured test: eval/RESULTS.md.
 const DEFAULT_READER = "knn";
@@ -1675,7 +1819,7 @@ let running = false;          // the tracking loop is on (camera or video)
 let opening = false;          // a source is being opened
 let job = 0;                  // goes up on every start and stop, so old work can tell it is out of date
 let facing = "user";
-let samples = loadSamples();
+let samples = [];
 let recording = null;         // { word, until, count }
 let activeHand = null, teachTimer = null;
 
@@ -1750,14 +1894,6 @@ function setSignMode(mode, remember) {
   modeButtons.forEach((b) => b.setAttribute("aria-pressed", b.dataset.signmode === mode ? "true" : "false"));
   if (remember) { try { localStorage.setItem(SIGN_MODE_KEY, mode); } catch (e) { /* private mode */ } }
   updateSentenceTools();
-}
-
-function loadSamples() {
-  try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) { return []; }
-}
-function saveSamples() {
-  try { localStorage.setItem(STORE, JSON.stringify(samples)); }
-  catch (e) { camStatus.textContent = "Could not save taught signs in this browser."; }
 }
 
 // ---------- tracking: hands, body and arms, face and eyes ----------
@@ -2137,7 +2273,7 @@ let lastSure = "", remoteErrorShown = null;
 function showReader(g, forget) {
   if (forget) lastSure = "";
   if (g && g.label && typeof g.confidence === "number" && g.source === reader.name) {
-    lastSure = ". Last guess " + g.label + ", " + Math.round(g.confidence * 100) + "% sure";
+    lastSure = ". Last guess: " + g.label + ". Please confirm.";
   }
   const text = "Sign reader: " + READER_NAMES[reader.name] + lastSure;
   if (readerLine.textContent !== text) readerLine.textContent = text;
@@ -2155,7 +2291,7 @@ function markReader(name) {
   readerButtons.forEach((b) => b.setAttribute("aria-pressed", b.dataset.reader === name ? "true" : "false"));
   privacyNote.textContent = name === "remote"
     ? "Remote reader is on, so camera frames are sent to the server this page came from."
-    : "Video and photos stay on this device.";
+    : "Local readers keep images on this device. Remote mode sends frames to a server.";
   showReader(null, true);
 }
 let readerJob = 0;
@@ -2222,7 +2358,7 @@ function logRead(entry) {
 }
 
 // A sure word: take back letters read during that sign, then add the word like any other.
-function hearWord({ word, p, start }) {
+function hearWord({ word, start }) {
   if (!wordsLive()) return;
   const t = performance.now();
   captionBuilder.dropLetters(start);
@@ -2233,7 +2369,7 @@ function hearWord({ word, p, start }) {
   const line = $("wordHeard"), b = document.createElement("b");
   b.textContent = word;
   line.textContent = "Just read: ";
-  line.append(b, " (" + Math.round(p * 100) + "% sure)");
+  line.append(b, " (please confirm)");
 }
 
 const WHOLE_ASK_SURE = "Did they sign:";
@@ -2356,15 +2492,56 @@ function startRecording() {
 function finishRecording() {
   const r = recording; recording = null;
   guess.textContent = "";
-  saveSamples();
   renderTaught();
   camStatus.textContent = r.count
     ? "Learned \"" + r.word + "\" from " + r.count + " frames. Teach it 2 or 3 times from different angles for better results."
     : "No hand was seen, so nothing was learned. Try again.";
   $("teachWord").value = "";
 }
+// Old versions saved hand shapes across visits. Never load them into the reader automatically.
+// Visit samples stay in memory. Only a separate, confirmed action can erase the old copy.
+function resetSavedControls() {
+  $("savedStatus").textContent = "";
+  $("forgetChoice").hidden = true;
+  $("savedActions").hidden = false;
+  $("useSavedSigns").disabled = false;
+  try { $("savedSigns").hidden = localStorage.getItem(STORE) === null; }
+  catch (e) { $("savedSigns").hidden = true; }
+}
+$("useSavedSigns").addEventListener("click", () => {
+  try {
+    const old = JSON.parse(localStorage.getItem(STORE));
+    const valid = Array.isArray(old) && old.filter(s => s && typeof s.w === "string" && s.w.trim() &&
+      Array.isArray(s.v) && s.v.length === 63 && s.v.every(Number.isFinite));
+    if (!valid.length) throw Error("No usable signs");
+    samples = samples.concat(valid.map(s => ({ w: s.w, v: s.v, saved: true })));
+    renderTaught();
+    $("useSavedSigns").disabled = true;
+    $("savedStatus").textContent = "Saved signs are on for this visit.";
+  } catch (e) { $("savedStatus").textContent = "Could not read the saved signs. They are still saved."; }
+});
+$("forgetSavedSigns").addEventListener("click", () => {
+  $("savedActions").hidden = true;
+  $("forgetChoice").hidden = false;
+  $("keepSavedSigns").focus();
+});
+$("keepSavedSigns").addEventListener("click", () => {
+  $("forgetChoice").hidden = true;
+  $("savedActions").hidden = false;
+  $("forgetSavedSigns").focus();
+});
+$("confirmForget").addEventListener("click", () => {
+  try { localStorage.removeItem(STORE); }
+  catch (e) { $("savedStatus").textContent = "Could not forget the saved signs."; return; }
+  samples = samples.filter(s => !s.saved);
+  renderTaught();
+  resetSavedControls();
+  $("savedStatus").textContent = "Saved signs forgotten on this browser.";
+  $("savedStatus").focus();
+});
+resetSavedControls();
 function renderTaught() {
-  const counts = {};
+  const counts = Object.create(null);
   samples.forEach((s) => { counts[s.w] = (counts[s.w] || 0) + 1; });
   const list = $("taughtList");
   list.textContent = "";
@@ -2373,13 +2550,13 @@ function renderTaught() {
   names.forEach((w) => {
     const chip = document.createElement("button");
     chip.className = "chip";
-    chip.title = "Forget this sign";
-    chip.setAttribute("aria-label", "Forget " + w);
+    chip.title = "Stop using this sign for this visit";
+    chip.setAttribute("aria-label", "Stop using " + w + " for this visit");
     chip.textContent = w;
     chip.insertAdjacentHTML("beforeend", '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>');
     chip.addEventListener("click", () => {
       samples = samples.filter((s) => s.w !== w);
-      saveSamples(); renderTaught();
+      renderTaught();
     });
     list.appendChild(chip);
   });
@@ -2392,7 +2569,11 @@ document.querySelectorAll("[data-layer]").forEach((btn) => btn.addEventListener(
 }));
 camBtn.addEventListener("click", () => (source || opening ? stopSource() : startCamera()));
 // Hiding sign reading stops the camera (src/ui/captions-first.js).
-window.CounterSignCamera = { get on() { return !!source || opening; }, stop: () => stopSource() };
+window.CounterSignCamera = {
+  get on() { return !!source || opening; },
+  get hasVisitData() { return samples.length > 0 || !$("forgetChoice").hidden || $("savedStatus").textContent || $("rHands").textContent !== "–" || !!camStatus.textContent; },
+  stop: () => stopSource()
+};
 $("flipCamBtn").addEventListener("click", () => {
   facing = facing === "user" ? "environment" : "user";
   $("flipCamBtn").textContent = facing === "user" ? "Use back camera" : "Use front camera";
@@ -2427,11 +2608,36 @@ window.CounterTalk.onClear = () => {
   photo.removeAttribute("src");
   $("wordHeard").textContent = ""; clearWholeSignChoices();
   words.last = null; words.log = []; $("teachWord").value = "";
+  samples = []; renderTaught(); resetSavedControls();
+  for (const id of ["rHands", "rSpace", "rArms", "rBrows", "rMouth", "rGaze", "rHead", "rFps"]) setR(id, "–");
+  lastReadout = frames = fps = 0;
+  fpsT = performance.now();
+  facing = "user";
+  $("flipCamBtn").textContent = "Use back camera";
+  document.querySelectorAll("[data-layer]").forEach((button) => {
+    layers[button.dataset.layer] = true;
+    button.setAttribute("aria-pressed", "true");
+  });
+  $("alphabet").hidden = true;
+  $("alphaBtn").setAttribute("aria-expanded", "false");
+  camStatus.textContent = guess.textContent = "";
+  $("photoFile").value = $("videoFile").value = "";
+  setSignMode(DEFAULT_SIGN_MODE, false);
+  setWords(true, false);
+  showReader(null, true);
+  if (reader.name !== DEFAULT_READER || readerStatus.textContent.startsWith("Getting ")) {
+    useReader("rules", false);   // stop remote recognition before loading the local reader
+    useReader(DEFAULT_READER, false);
+  }
+  for (const key of [READER_KEY, SIGN_MODE_KEY, WORDS_KEY]) {
+    try { localStorage.removeItem(key); } catch (e) { /* private mode */ }
+  }
   if (signLog) signLog.clear();
 };
 modeButtons.forEach((b) => b.addEventListener("click", () => setSignMode(b.dataset.signmode, true)));
 setSignMode(signMode, false);
 renderTaught();
+}
 </script>
 <script>
 // ---------- Text from a phone ----------
@@ -2440,6 +2646,7 @@ renderTaught();
 // link, PeerJS's relay (its default "turn:" servers) passes the encrypted messages along.
 (function () {
   "use strict";
+  if (!window.CounterTalk) return;
   var PEERJS = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
   var QRLIB = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
   var $ = function (id) { return document.getElementById(id); };
@@ -2459,26 +2666,24 @@ renderTaught();
   function tagLang(el, text) { if (/[\u4e00-\u9fff]/.test(text)) el.lang = "zh-Hans"; }   // so a Chinese voice reads it
   // A dropped line does not close by itself: for half a minute or more both screens still said
   // "connected" and messages went nowhere (measured Dec 23). So each side sends a small "ping" every
-  // 2 seconds; after about 8 seconds of silence the other side says so. The link itself is kept, so a
-  // phone that wakes up carries on. An older page that sends no pings is left alone.
+  // 2 seconds. The counter warns after missed pings. The phone also expires a silent link
+  // without waiting for a first ping, and checks again when it comes back.
   function pulse(c, onQuiet, onBack) {
-    var missed = 0, pings = false, quiet = false, timer = null;
+    var missed = 0, quiet = false, timer = null;
     function ping() { try { c.send({ t: "ping" }); } catch (e) {} }
     if (window.setInterval) {
       ping();   // at once, so a line that drops right after joining is noticed too
       timer = window.setInterval(function () {
         if (!c.open) return;
         ping();
-        if (pings && !quiet && ++missed > 4) { quiet = true; onQuiet(); }
+        if (!quiet && ++missed > 4) { quiet = true; onQuiet(); }
       }, 2000);
     }
     return {
-      heard: function (m) {
-        if (m && m.t === "ping") pings = true;
+      heard: function () {
         missed = 0;
         if (quiet) { quiet = false; onBack(); }
       },
-      quiet: function () { return quiet; },
       stop: function () { if (timer) window.clearInterval(timer); timer = null; }
     };
   }
@@ -2507,8 +2712,8 @@ renderTaught();
       if ($("clearWord")) $("clearWord").textContent = conns.length ? "Clear and end phone chat" : "Clear";
       if ($("clearShort")) $("clearShort").textContent = conns.length ? "Clear, end chat" : "Clear";
     }
-    function send(msg) {
-      conns.forEach(function (c) { if (c.open) c.send(msg); });
+    function send(msg, links) {
+      (links || conns).forEach(function (c) { if (c.open) c.send(msg); });
     }
     window.CounterTalk.relay = function (text, from) {
       if (from === "customer") return;      // the customer already sees what they sent
@@ -2525,7 +2730,7 @@ renderTaught();
     // Clear or the 5-minute privacy clear: the last customer's phone must not get the next customer's captions.
     window.CounterTalk.endPhone = function (reason) {
       if (!peer && !starting) return;
-      stop(true);
+      stop(true, "clear");
       status.textContent = reason === "auto"
         ? say("Phone link ended after 5 quiet minutes, for privacy. Connect again for the next customer.")
         : say("Phone link ended for privacy. Connect again for the next customer.");
@@ -2576,8 +2781,22 @@ renderTaught();
         });
         peer.on("connection", function (c) {
           if (peer !== mine) { try { c.close(); } catch (e) {} return; }
-          c.on("open", function () {
+          // A cached older phone cannot wipe a finished visit. It must not receive words
+          // or displace the current phone. Wait for the new page to identify itself.
+          var opened = false, offered = false, accepted = false, retired = false;
+          var deadline = setTimeout(function () {
+            if (accepted || retired || peer !== mine) return;
+            retired = true;
+            if (!conns.length) status.textContent = "Phone not confirmed. Refresh the phone page online and scan again.";
+            try { c.close(); } catch (e) {}
+          }, 10000);
+          c.on("open", function () { opened = true; accept(); });
+          function accept() {
+            if (retired || accepted || !offered || !opened || !c.open) return;
             if (peer !== mine) { try { c.close(); } catch (e) {} return; }
+            accepted = true;
+            clearTimeout(deadline);
+            window.CounterTalk.phoneWasHere = true;
             // Cap to 1 active phone so a prior customer cannot stay connected alongside a new one.
             var prev = conns;
             conns = [c];
@@ -2598,16 +2817,24 @@ renderTaught();
               setState("1 phone");
               status.textContent = "Phone connected again. Their messages show on the caption.";
             });
-          });
+          }
           c.on("data", function (m) {
-            if (peer !== mine || conns.indexOf(c) === -1) return;
-            if (c.pulse) c.pulse.heard(m);
-            if (!m || m.t !== "msg") return;
+            if (retired || peer !== mine || !m) return;
+            if (!accepted) {
+              if (m.t === "join" && m.clearsOnExit === true) { offered = true; accept(); }
+              return;
+            }
+            if (conns.indexOf(c) === -1) return;
+            if (c.pulse) c.pulse.heard();
+            if (m.t === "check") { c.send({ t: "here", id: m.id }); return; }
+            if (m.t !== "msg") return;
             var text = clean(m.text);
             if (text) window.CounterTalk.show(text, "customer", null, null, true);
             if (m.id) c.send({ t: "got", id: m.id });
           });
           c.on("close", function () {
+            retired = true;
+            clearTimeout(deadline);
             if (c.pulse) c.pulse.stop();
             if (peer !== mine || conns.indexOf(c) === -1) return;
             conns = conns.filter(function (x) { return x !== c; });
@@ -2635,15 +2862,25 @@ renderTaught();
         status.textContent = "Couldn't load the phone link. It needs an internet connection.";
       });
     }
-    function stop(keepStatus) {
+    function stop(keepStatus, action) {
+      sent = "";
       clearTimeout(slow);
       tries++;
       starting = false;
       var oldConns = conns, oldPeer = peer;
       conns = [];
       peer = null;
-      oldConns.forEach(function (c) { try { c.close(); } catch (e) {} });
-      if (oldPeer) { try { oldPeer.destroy(); } catch (e) {} }
+      function closeOldLink() {
+        oldConns.forEach(function (c) { try { c.close(); } catch (e) {} });
+        if (oldPeer) { try { oldPeer.destroy(); } catch (e) {} }
+      }
+      // The old link is already isolated. Give the final message time to leave before
+      // destroying the transport, even if the phone is asleep or runs an older page.
+      if (action === "clear" && oldConns.some(function (c) { return c.open; })) {
+        oldConns.forEach(function (c) { if (c.pulse) c.pulse.stop(); });
+        try { send({ t: "clear" }, oldConns); } catch (e) { /* best effort */ }
+        setTimeout(closeOldLink, 1000);
+      } else closeOldLink();
       $("qrBox").hidden = true; $("qr").innerHTML = ""; $("joinLink").textContent = "";
       btn.disabled = false;
       btn.lastChild.textContent = "Connect a phone";
@@ -2657,7 +2894,8 @@ renderTaught();
     document.body.classList.add("phone-mode");
     $("phoneApp").hidden = false;
     var list = $("pMsgs"), stateEl = $("pState"), input = $("pInput"), conn = null;
-    var line = null, answers = false, count = 0, waiting = {};   // waiting: sent, not yet confirmed by the counter
+    var ready = false;   // an open transport alone does not mean the office is still there
+    var answers = false, count = 0, waiting = {};   // waiting: sent, not yet confirmed by the counter
 
     function add(text, cls, who) {
       var li = document.createElement("li");
@@ -2691,6 +2929,7 @@ renderTaught();
     // Under a message the counter has not confirmed.
     function mark(id, note) {
       var w = waiting[id];
+      if (!w) return;
       if (!w.note) { w.note = document.createElement("small"); w.note.className = "undelivered"; w.li.appendChild(w.note); }
       w.note.textContent = note;
       list.scrollTop = list.scrollHeight;
@@ -2725,9 +2964,11 @@ renderTaught();
     function sendText(text) {
       text = clean(text);
       if (!text) return true;
-      if (!conn || !conn.open) { add("Not connected. Your message wasn't sent.", "sys"); return false; }
+      if (!alive()) { add("Not connected. Your message wasn't sent.", "sys"); return false; }
       var id = ++count;
-      conn.send({ t: "msg", text: text, id: id });
+      try { conn.send({ t: "msg", text: text, id: id }); }
+      catch (e) { finish(lost); return false; }
+      if (!ready) return false;
       var li = add(text, "me");
       if (answers) waiting[id] = { li: li, note: null, timer: setTimeout(function () { mark(id, "Not delivered yet"); }, 6000) };
       return true;
@@ -2742,86 +2983,197 @@ renderTaught();
       if (sent && places) places.fillHint(document, "pInput", "");
     });
 
+    // A transcript belongs only to a live, confirmed visit. Forget it before waiting for
+    // the network or closing a transport, including when the browser saves a page for Back.
+    var peer, slow, expiry, heartbeat, pending, delayNote, opened = false, closed = false;
+    var greeting = null, pendingOffice = [], checking = 0, checkNumber = 0, lastContact = 0;
+    var ended = say("The counter ended this chat. Messages cleared from this page. To keep talking, ask for a new code.");
+    var lost = say("Lost the connection. Messages cleared from this page. Ask for a new code at the counter.");
+    function emptyChat() {
+      ready = false;
+      clearTimeout(slow);
+      clearTimeout(expiry);
+      clearInterval(heartbeat);
+      greeting = pending = delayNote = lastFromStaff = null;
+      pendingOffice = [];
+      Object.keys(waiting).forEach(confirmed);
+      list.textContent = "";
+      resetDraft();
+    }
+    function resetDraft() {
+      input.value = "";
+      // The form owns the listeners. A fresh field also forgets Undo and Redo.
+      var fresh = input.cloneNode(false);
+      input.replaceWith(fresh);
+      input = fresh;
+      if (places) places.fillHint(document, "pInput", "");
+    }
+    function finish(message, state) {
+      if (closed) return;
+      closed = true;
+      emptyChat();
+      setState(state || "disconnected");
+      add(message, "sys");
+      try { if (conn) conn.close(); } catch (e) {}
+      try { if (peer) peer.destroy(); } catch (e) {}
+    }
+    function alive() {
+      // Timers can sleep with the phone. Reject queued words before they can restart the clock.
+      if (ready && (!conn.open || Date.now() - lastContact >= 10000)) finish(lost);
+      return ready;
+    }
+    function heard() {
+      lastContact = Date.now();
+      clearTimeout(expiry);
+      expiry = setTimeout(function () { finish(lost); }, 10000);
+    }
+    function connected() {
+      checking = 0;
+      ready = true;
+      clearTimeout(slow);
+      if (delayNote) delayNote.remove();
+      heard();
+      setState("connected");
+      add(say("Connected. Type here and it shows on the counter screen."), "sys");
+      function ping() {
+        if (!alive()) return;
+        try { conn.send({ t: "ping" }); } catch (e) { finish(lost); }
+      }
+      heartbeat = setInterval(ping, 2000);
+      ping();
+    }
+    function recheck(event) {
+      if (closed) return;
+      // An old greeting, queued ping or previous reply cannot confirm a return.
+      if (!opened || !conn.open) { finish(lost); return; }
+      emptyChat();
+      checking = ++checkNumber;
+      setState("checking");
+      add(say("Checking the connection to the counter…"), "sys");
+      heard();
+      if (event.type === "offline" || event.type === "freeze" || document.hidden || window.navigator?.onLine === false) return;
+      try { conn.send({ t: "check", id: checking }); } catch (e) { finish(lost); }
+    }
+    function leave() {
+      if (closed) { resetDraft(); return; }
+      finish(lost);
+    }
+    window.addEventListener("pagehide", leave);
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) leave();
+      // A reload must not inherit a restored form control or its edit history.
+      else if (!ready) resetDraft();
+    });
+    window.addEventListener("offline", recheck);
+    window.addEventListener("online", recheck);
+    document.addEventListener?.("visibilitychange", recheck);
+    document.addEventListener?.("freeze", recheck);
+    document.addEventListener?.("resume", recheck);
+
     if (!hostId) {
       setState("not connected");
       add(say("This code isn't complete. Scan it again, or ask for a new one at the counter."), "sys");
       return;
     }
     add(say("Connecting to the counter…"), "sys");
-    var pending = list.lastElementChild;
+    pending = list.lastElementChild;
     loadScript(PEERJS).then(function () {
-      var peer = new window.Peer();
+      if (closed) return;
+      peer = new window.Peer();
+      peer.on("close", function () { finish(lost); });
       peer.on("open", function () {
+        if (closed || conn) return;
         conn = peer.connect(hostId, { reliable: true });
-        var opened = false, joined = null;
-        // Some networks (and some VPNs) let the two devices find each other but never connect.
-        var slow = setTimeout(function () {
-          if (!opened) add(say("Still trying to connect. This network may block it. You can type at the counter or write on paper instead."), "sys");
+        // Some transports deliver the office greeting before the local open callback.
+        function confirmOffice() {
+          if (closed || ready || checking || !opened || !conn.open || !greeting) return;
+          answers = !!greeting.ack;
+          connected();
+          pendingOffice.forEach(receiveOffice);
+          pendingOffice = [];
+        }
+        slow = setTimeout(function () {
+          if (opened) {
+            setState("no answer");
+            delayNote = add(say("No answer. Ask for a new code at the counter or type there instead."), "sys");
+          } else {
+            delayNote = add(say("Still trying to connect. This network may block it. You can type at the counter or write on paper instead."), "sys");
+          }
         }, 15000);
         conn.on("open", function () {
+          if (closed || opened) return;
           opened = true;
-          clearTimeout(slow);
-          setState("connected");
-          joined = add(say("Connected. Type here and it shows on the counter screen."), "sys");
-          line = pulse(conn, function () {
+          if (delayNote && !greeting) {
+            delayNote.textContent = say("No answer. Ask for a new code at the counter or type there instead.");
             setState("no answer");
-            add(say("No answer from the counter. Your messages may not arrive. Ask staff, or write on paper."), "sys");
-          }, function () {
-            setState("connected");
-            add("Connected again.", "sys");
-          });
+          }
+          try { conn.send({ t: "join", clearsOnExit: true }); } catch (e) { finish(lost); return; }
+          confirmOffice();
         });
         conn.on("data", function (m) {
-          if (line) line.heard(m);
-          if (m && m.t === "hello") answers = !!m.ack;
-          if (m && m.t === "got") confirmed(m.id);
-          if (m && m.t === "msg") {
+          if (closed || !m) return;
+          if (m.t === "clear") { finish(ended); return; }
+          if (checking) {
+            if (Date.now() - lastContact >= 10000) { finish(lost); return; }
+            if (m.t === "here" && m.id === checking && conn.open && !document.hidden && window.navigator?.onLine !== false) {
+              list.textContent = "";
+              connected();
+            }
+            return;
+          }
+          if (!ready) {
+            if (m.t === "hello") greeting = m;
+            if (["lang", "msg", "second"].includes(m.t) && pendingOffice.length < 32) pendingOffice.push(m);
+            confirmOffice();
+            return;
+          }
+          receiveOffice(m);
+        });
+        function receiveOffice(m) {
+          if (!alive()) return;
+          heard();
+          if (m.t === "got") confirmed(m.id);
+          if (m.t === "msg") {
             lastFromStaff = { text: clean(m.text), li: add(clean(m.text), "them", m.from === "note" ? "Note" : "Staff") };
           }
-          if (m && m.t === "second") addSecond(clean(m.text), clean(m.second), m.lang);
-          if (m && m.t === "lang" && window.CounterTalk.phraseWords) window.CounterTalk.phraseWords(m.lang);
-        });
+          if (m.t === "second") addSecond(clean(m.text), clean(m.second), m.lang);
+          if (m.t === "lang" && window.CounterTalk.phraseWords) window.CounterTalk.phraseWords(m.lang);
+        }
         conn.on("close", function () {
-          clearTimeout(slow);
-          var lost = line && line.quiet();
-          if (line) line.stop();
-          Object.keys(waiting).forEach(function (id) { clearTimeout(waiting[id].timer); mark(id, "Not delivered"); });
-          setState("disconnected");
-          if (joined) joined.remove();   // "Connected. Type here" is no longer true
-          add(lost ? say("Lost the connection. Ask for a new code at the counter.") : say("The counter ended this chat, so the next customer can't read it. To keep talking, ask for a new code."), "sys");
+          if (ready || checking) finish(ended);
+          else finish(say("Could not confirm the link. Ask for a new code at the counter."), "not connected");
         });
         conn.on("error", function () {
-          if (opened) return;   // a chat that was working ends through "close"
-          clearTimeout(slow);
-          setState("not connected");
-          add("Couldn't connect. This network may block it.", "sys");
+          if (ready || checking) finish(lost);
+          else finish("Couldn't connect. This network may block it.", "not connected");
         });
       });
       peer.on("error", function (e) {
         if (conn && conn.open) return;   // only the finder service is gone; the chat still works
-        setState("not connected");
-        add(e.type === "peer-unavailable"
+        finish(e.type === "peer-unavailable"
           ? say("This code has expired. Ask for a new one at the counter.")
-          : "Couldn't connect (" + (e.type || "error") + "). This network may block it.", "sys");
+          : "Couldn't connect (" + (e.type || "error") + "). This network may block it.", "not connected");
       });
-    }).catch(function () { setState("offline"); add("Couldn't load. Check your internet.", "sys"); });
+    }).catch(function () { finish("Couldn't load. Check your internet.", "offline"); });
   }
 })();
 </script>
 <script type="module">
 // The hearing person does the work; sign reading is a labeled experiment. Logic and reasons: src/ui/captions-first.js.
 import { LAYOUT_KEY, readLayout, nextLayout, PREFERENCES, preferenceMessage, bigCaptions, refitCaption, showSigning } from "./src/ui/captions-first.js";
-import { mountTryIt } from "./src/ui/try-it.js";
-{
+import * as demo from "./src/ui/try-it.js";
+if (demo.visitVersion !== 1) CounterVisit.warn();
+if (window.CounterTalk) {
   const $ = (id) => document.getElementById(id);
   const captionWidth = () => $("message").clientWidth || innerWidth - 80;
   const hooks = () => ({ talk: window.CounterTalk, camera: window.CounterSignCamera, captionWidth: captionWidth() });
   // "classic" opens with sign reading showing (the shop), "captions" with it behind its button (the office).
-  // It never reads or changes the shop's saved choice.
+  // Office ignores the shop layout on load. Both Clear buttons reset this visitor-controlled choice.
   const office = document.body.classList.contains("office");
   let stored = office ? "captions" : null;
   if (!office) try { stored = localStorage.getItem(LAYOUT_KEY); } catch (e) { /* private mode */ }
-  const remember = (value) => { if (!office) try { localStorage.setItem(LAYOUT_KEY, value); } catch (e) { /* private mode */ } };
+  let storedByVisitor = !office && stored !== null;
+  const remember = (value) => { if (!office) try { storedByVisitor = true; localStorage.setItem(LAYOUT_KEY, value); } catch (e) { /* private mode */ } };
   let layout = readLayout({ search: location.search, stored });
   // A ?layout= link sets the choice once: save it, then take it out of the address, so a later tap
   // on the button is not undone by a reload (and the phone link's QR code doesn't carry it).
@@ -2841,12 +3193,16 @@ import { mountTryIt } from "./src/ui/try-it.js";
   }
   renderSigns();
   window.CounterPlaces.pickSide(document);
+  window.CounterTalk.layoutChanged = () => layout !== (office ? "captions" : "classic") || storedByVisitor;
   // Clear: the usual text size, few phrases, the staff side, the top of the page.
   window.CounterTalk.freshStart = () => {
     window.CounterTalk.resetSize();
     state.oldSize = null;
     bigCaptions(state, hooks());
-    if (office) { layout = "captions"; renderSigns(); }   // sign reading closed again; the shop remembers its own choice
+    try { localStorage.removeItem(LAYOUT_KEY); } catch (e) { /* private mode */ }
+    storedByVisitor = false;
+    layout = office ? "captions" : "classic";
+    renderSigns();
     window.CounterPlaces.freshStart(document, window);
   };
   // The code has done its job: go back to the words and the staff side, ready to answer.
@@ -2882,13 +3238,23 @@ import { mountTryIt } from "./src/ui/try-it.js";
         $("customerInput").focus();
       } else if (p.key === "captions") {
         const listen = $("listenBtn");
-        if (!listen.disabled && /^Start/.test(listen.textContent)) listen.click();
+        document.querySelector('.side-tabs [data-side="staff"]').click();
+        listen.focus();   // staff see the privacy notice before starting captions
       }
     });
     box.appendChild(btn);
   }
-  if (office) mountTryIt(document, window.CounterTalk);
+  if (office && demo.visitVersion === 1) demo.mountTryIt(document, window.CounterTalk);
+  else $("tryBtn").hidden = true;
 }
+</script>
+<script>
+window.addEventListener("load", function () {
+  if (!window.CounterTalk?.freshStart || !window.CounterTalk?.onClear || !CounterVisit.reset) {
+    if (!window.CounterTalk?.freshStart) document.getElementById("tryBtn").hidden = true;
+    CounterVisit.warn();
+  }
+});
 </script>
 </body>
 </html>

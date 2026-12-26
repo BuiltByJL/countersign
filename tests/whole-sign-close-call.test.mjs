@@ -14,6 +14,8 @@ test("the suggestion heading says 'Close call' for a toss-up and resets for a su
   assert.match(html, /id="wholeSignAskTitle" aria-live="polite">Did they sign:</);   // a screen reader hears the change
 });
 
-test("the help text explains close calls", () => {
-  assert.match(html, /both are shown and marked "Close call"/);
+test("public help describes uncertainty without promising two options or automatic speech", () => {
+  assert.doesNotMatch(html, /both are shown and marked "Close call"|read aloud and saved once|% sure/);
+  assert.match(html, /39 isolated words[\s\S]*suggest a word or show nothing/);
+  assert.match(html, /spoken only if reading aloud is on/);
 });

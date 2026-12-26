@@ -98,7 +98,7 @@ test("applying the office page unhides the office parts and renames the tab", ()
   assert.match(doc.title, /Town office/);
 });
 
-test("the office leads with captions first and never touches the shop's saved layout", () => {
+test("the office starts with captions and never reads or saves the shop's layout", () => {
   assert.match(page, /let stored = office \? "captions" : null;/);
   assert.match(page, /if \(!office\) try \{ stored = localStorage\.getItem\(LAYOUT_KEY\)/);
   assert.match(page, /const remember = \(value\) => \{ if \(!office\)/);
@@ -318,6 +318,16 @@ test("clicking through the walkthrough shows both sides and never touches the re
   }
   assert.equal(cls("try-ask").textContent, DONE_LINE);
   assert.equal(cls("try-end").hidden, false);
+  let side = "", focused = false;
+  doc.querySelector = (s) => ({ click: () => { side = s; } });
+  doc.byId.customerInput = { value: "draft", focus: () => { focused = true; } };
+  button("Try typing as Resident").click();
+  assert.equal(dialog.open, false);
+  assert.equal(side, '.side-tabs [data-side="customer"]');
+  assert.equal(focused, true);
+  assert.equal(doc.byId.customerInput.value, "draft");
+  doc.opener.click();
+  for (const step of STEPS) button(step.button).click();
   button("Play again").click();
   assert.match(cls("try-ask").textContent, /^Step 1 of 4/);
   assert.equal(cls("try-msgs").textContent, "");
@@ -337,7 +347,7 @@ test("the office starts with tap or type instructions, and nothing is read aloud
     querySelectorAll: () => [], createTreeWalker: () => ({ nextNode: () => null }),
   });
   assert.equal(speak.checked, false);
-  assert.match(page, /<input type="checkbox" id="speakToggle"> /);
+  assert.match(page, /<input type="checkbox" id="speakToggle" autocomplete="off"> /);
   assert.match(page, /<span>Staff<\/span><strong>Talk, tap or type<\/strong>/);
   assert.match(officeWords(page), /<span>Deaf resident<\/span><strong>Read, then answer<\/strong>/);
   assert.match(page, /#display:has\(#message:empty\):has\(#interim:empty\) #sides \{[^}]*display: grid;/);
@@ -459,4 +469,43 @@ test("the set lines with a gap: money and days are put in, anything else stays q
   assert.equal(fillGap("The fee is waived", "es", {}), null);
   const gaps = [...OFFICE.ownerPhrases, ...OFFICE.customerPhrases, "Total is $", "Where is…", "Do you have…", "I'm looking for…"].filter((p) => /[…$]$/.test(p));
   for (const p of gaps) for (const lang of ["es", "zh"]) assert.ok(fillGap(p.replace("…", " ") + "5", lang, {}), `${lang}: ${p}`);
+});
+
+test("interpreter clues prompt clarification without assigning intent", () => {
+  const instruction = between('<div id="interpreterStep"', '</div>');
+  assert.match(instruction, /Interpreter help\?[\s\S]*Check what the resident wants[\s\S]*does not book interpreters/);
+  assert.doesNotMatch(instruction, /Interpreter requested|\[Blank/i);
+  const rule = between('if (OFFICE && from === "customer") {', 'if (!growing) cueNewCaption();');
+  const hint = { hidden: true };
+  const show = (text, from = "customer", office = true) =>
+    vm.runInNewContext(rule, { OFFICE: office, from, text, $: () => hint });
+  for (const words of [
+    "Could someone interpret for me?", "Please arrange ASL interpreting", "I do not need an interpreter",
+    "I need a sign language interpreter", "Necesito un intérprete", "我需要一位手语翻译",
+    "Can you call someone to translate between ASL and English?",
+    "Please get me a sign language interptr.",
+    "I need a person to sign what the clerk says for me.",
+    "An ASL translator, please.", "Can you translate this into sign language?",
+    "Where can I get an A.S.L. translator?", "Can you find somebody fluent in ASL?",
+    "Can someone who knows American Sign Language help me?",
+    "Please get me a signer to relay this conversation",
+    "Could someone sign what she said?", "Can you sign what they are asking?"
+  ]) {
+    show(words);
+    assert.equal(hint.hidden, false, words);
+    show("Thank you");
+    assert.equal(hint.hidden, true, "a new resident message dismisses the reminder");
+  }
+  for (const words of [
+    "Please get me a signer to sign this form.",
+    "Can you translate my form?", "Where do I sign the paperwork?", "Can you sign what I printed?",
+    "I study ASL. Can you translate this form into French?", "Where is the sign language class?"
+  ]) {
+    show(words);
+    assert.equal(hint.hidden, true, words);
+  }
+  show("interpreter", "owner");
+  assert.equal(hint.hidden, true, "staff words never trigger a reminder");
+  show("interpreter", "customer", false);
+  assert.equal(hint.hidden, true, "the shop never shows office instructions");
 });

@@ -45,12 +45,13 @@ test("privacy clear: any new caption, touch or key press restarts the 5 minutes"
 
 test("privacy clear: does the same as the Clear button, says so, and never fires on an empty screen", () => {
   const fn = between("function autoClearNow() {", "\n  }\n");
-  assert.match(fn, /if \(!lastFinal && !history\.firstChild && !message\.textContent && !hasTyped && !hasPhone\) return;/);
-  assert.match(fn, /clearScreen\(\);/);
-  assert.match(fn, /clearedNote\.hidden = false;/);
-  assert.match(between('$("clearBtn").addEventListener("click"', "});"), /clearScreen\(\);/);
+  assert.match(fn, /if \(!lastFinal && !history\.firstChild && !message\.textContent && !hasTyped && !hasPhone && !activeMedia && !\$\("speakToggle"\)\.checked\) return;/);
+  assert.match(fn, /CounterVisit\.clear\("auto"\);/);
+  const clear = between("function clear(reason) {", "\n  }\n");
+  assert.match(clear, /clearScreen\(\);[\s\S]+CounterVisit\.reset\(reason\)[\s\S]+note\.hidden = false;/);
+  assert.match(between("function pressed() {", "\n  }\n"), /clear\(\);/);
   assert.equal(page.split('id="clearedNote"').length, 2, "one element with this id");
-  assert.match(page, /<p id="clearedNote" class="note" role="status" hidden>Cleared for privacy after 5 quiet minutes\. Nothing was saved\.<\/p>/);
+  assert.match(page, /<p id="clearedNote" class="note" role="status" hidden>Cleared this tab after 5 quiet minutes\. Check other tabs\.<\/p>/);
   assert.match(show(), /clearedNote\.hidden = true;/);
 });
 
@@ -79,13 +80,13 @@ test("clearing also empties the signed sentence and the word-by-word word list",
 
 test("the 5-minute clear also empties notes, customer and staff typing boxes, and ends a phone link (Clear ends it too)", () => {
   const fn = between("function autoClearNow() {", "\n  }\n");
-  assert.match(between("function clearScreen() {", "\n  }\n"), /\["notes", "ownerInput", "customerInput"\]\.forEach\(function \(id\) \{ \$\(id\)\.value = ""; \}\);/);
-  assert.match(fn, /if \(window\.CounterTalk\.endPhone\) window\.CounterTalk\.endPhone\("auto"\);/);
-  const clear = between("function clearScreen() {", "\n  }\n");
-  assert.match(clear, /if \(window\.CounterTalk\.endPhone\) window\.CounterTalk\.endPhone\(\);/);
+  assert.match(fn, /CounterVisit\.clear\("auto"\);/);
+  const reset = between("CounterVisit.reset = function (reason)", "\n  };");
+  assert.match(reset, /window\.CounterTalk\.endPhone\?\.\(reason\)/);
+  assert.doesNotMatch(fn, /\.endPhone/, "no phone teardown before the wipe");
   const end = between("window.CounterTalk.endPhone = function (reason) {", "\n    };\n");
   assert.match(end, /if \(!peer && !starting\) return;/);
-  assert.match(end, /stop\(true\);/);
+  assert.match(end, /stop\(true, "clear"\);/);
   assert.match(end, /Phone link ended after 5 quiet minutes, for privacy\./);
   assert.match(end, /Phone link ended for privacy\./);
 });
@@ -97,7 +98,7 @@ test("a customer still signing keeps the screen from clearing, and typing of any
 
 test("the cleared note is announced to screen readers, and Clear drops the new-caption edge at once", () => {
   assert.match(page, /<p id="clearedNote" class="note" role="status" hidden>/);
-  const fn = between("function clearScreen() {", "\n  }\n");
+  const fn = between("CounterVisit.reset = function (reason)", "\n  };");
   assert.match(fn, /clearTimeout\(cueTimer\); display\.classList\.remove\("new-caption"\);/);
 });
 
@@ -109,6 +110,9 @@ test("screen-on asks once at a time, and asks again on a touch if the first ask 
 });
 
 test("the Clear button also empties the notes and both typing boxes, so nothing typed is left for the next person", () => {
-  const click = between('$("clearBtn").addEventListener("click"', "\n  });");
-  for (const id of ["notes", "customerInput", "ownerInput"]) assert.ok(click.includes(`$("${id}").value = ""`), id);
+  const early = between("var CounterVisit =", '<script src="src/ui/translator.js">');
+  for (const id of ["clearBtn", "clearVisit"]) assert.ok(early.includes(`$("${id}").addEventListener("click", pressed)`));
+  assert.match(early, /fields = \["notes", "ownerInput", "customerInput", "teachWord"\]/);
+  assert.match(early, /fields\.forEach\(function \(id\) \{ \$\(id\)\.value = "";/);
+  assert.match(early, /field\.replaceWith\(field\.cloneNode\(false\)\)/, "drop Undo too");
 });

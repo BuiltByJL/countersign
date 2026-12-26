@@ -24,10 +24,10 @@ test("it hides again when captions start, and tapping it goes to the staff typin
 });
 
 test("a phone code that takes over 10 seconds gets a plain message with another way to talk", () => {
-  const start = between("function start() {", "function stop(keepStatus)");
+  const start = between("function start() {", "function stop(keepStatus, action)");
   assert.match(start, /setTimeout\([\s\S]{0,300}Still getting a code ready[\s\S]{0,400}, 10000\)/);
   assert.match(start, /clearTimeout\(slow\)/);
-  assert.match(between("function stop(keepStatus) {", "\n    }"), /clearTimeout\(slow\)/);
+  assert.match(between("function stop(keepStatus, action) {", "\n    }"), /clearTimeout\(slow\)/);
 });
 
 test("phone link errors are plain words, not error codes", () => {
@@ -42,7 +42,7 @@ test("every caption message that says 'type instead' also shows the Type instead
 });
 
 test("a stuck phone code gives the button back after 10 seconds: Cancel, or try again", () => {
-  const start = between("function start() {", "function stop(keepStatus)");
+  const start = between("function start() {", "function stop(keepStatus, action)");
   assert.match(start, /Still getting a code ready[\s\S]{0,200}btn\.disabled = false;[\s\S]{0,120}peer \? "Cancel" : "Connect a phone"/);
 });
 
@@ -51,19 +51,19 @@ test("a browser that refuses to change the address does not break the layout but
 });
 
 test("a second tap after a stuck load never makes two phone links: an old load that finishes late is ignored", () => {
-  const start = between("function start() {", "function stop(keepStatus)");
+  const start = between("function start() {", "function stop(keepStatus, action)");
   assert.match(start, /var gen = \+\+tries;/);
   assert.match(start, /\.then\(function \(\) \{\s*if \(gen !== tries\) return;/);
-  assert.match(between("function stop(keepStatus) {", "\n    }"), /tries\+\+/);
+  assert.match(between("function stop(keepStatus, action) {", "\n    }"), /tries\+\+/);
 });
 
 test("a phone code that arrives after the button came back relabels it Cancel, so a tap does not cancel by surprise", () => {
-  const start = between("function start() {", "function stop(keepStatus)");
+  const start = between("function start() {", "function stop(keepStatus, action)");
   assert.match(start, /peer = new window\.Peer\(id\);\s*if \(!btn\.disabled\) btn\.lastChild\.textContent = "Cancel";/);
 });
 
 test("events from an old, stopped phone link are ignored", () => {
-  const start = between("function start() {", "function stop(keepStatus)");
+  const start = between("function start() {", "function stop(keepStatus, action)");
   assert.match(start, /var mine = peer;/);
   assert.match(start, /peer\.on\("error", function \(e\) \{\s*if \(peer !== mine\) return;/);
 });

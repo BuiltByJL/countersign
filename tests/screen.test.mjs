@@ -16,6 +16,40 @@ const blockCaptions = async (tab) => {
   await tab.evaluate(() => { window.heard.onerror({ error: "not-allowed" }); window.heard.onend(); });
 };
 
+// All tabs share a new test profile. Start fresh, then carry a real customer choice between pages.
+screen("Clear forgets the visitor's sign reading layout in both the shop and the office", async () => {
+  const saved = tab => tab.evaluate(() => localStorage.getItem("countersign.layout"));
+  const fresh = await browser.open(OFFICE);
+  assert.equal(await saved(fresh), null);
+  await fresh.click("#more > summary");
+  await fresh.click("#clearVisit");
+  assert.equal(await saved(fresh), null, "an empty office visit creates no layout setting");
+  await fresh.close();
+
+  for (const address of [OFFICE, ""]) {
+    const shop = await browser.open("");
+    assert.equal(await shop.isVisible("#camBox"), true, "the shop starts with sign reading open");
+    await shop.click("#customer #signToggle");
+    assert.equal(await saved(shop), "captions", "the visitor can change the saved layout");
+    if (address === OFFICE) {
+      await shop.click("#customer #signToggle");
+      assert.equal(await saved(shop), "classic");
+    }
+    await shop.close();
+
+    const tab = await browser.open(address);
+    assert.equal(await saved(tab), address === OFFICE ? "classic" : "captions");
+    assert.equal(await tab.isVisible("#camBox"), false, "the office ignores the shop choice, the shop remembers it");
+    await tab.fill("#customerInput", "Visitor message");
+    await tab.click("#customerSend");
+    await tab.click("#clearBtn");
+    assert.equal(await saved(tab), null, "Clear removes the visitor's layout choice");
+    assert.equal(await tab.isVisible("#camBox"), address !== OFFICE);
+    assert.equal(await tab.textContent("#message"), "");
+    await tab.close();
+  }
+});
+
 screen("fault 1: the first screen says it is for Deaf people, at every width", async () => {
   for (const [address, words] of [[OFFICE, /Deaf residents/], ["", /Deaf customers/]]) {
     for (const width of [320, 375, 768, 1024, 1280]) {
@@ -131,28 +165,33 @@ screen("the fee, the day and 'Where do I go for' have Spanish and Chinese once f
   await tab.close();
 });
 
-screen("fault 8: Clear says on the panel that the phone chat ended too, and goes back to English", async () => {
+screen("fault 8: Clear warns about other tabs and phone messages, then returns to English", async () => {
   const { counter, phone, close } = await pair();
   await counter.click("#langEs");
   await phrase(counter, "owner", "Please sign here");
   assert.match(await counter.textContent("#clearBtn"), /Clear and end phone chat/, "said before the tap");
   await counter.click("#clearBtn");
   assert.ok(await inView(counter, "#clearedNote"));
-  assert.match(await counter.textContent("#clearedNote"), /phone chat ended too, so the next resident can't see/);
+  assert.equal(await counter.textContent("#clearedNote"), "Cleared this tab. Check other tabs before the next visit. Phone chat ended. Messages may remain on an offline or powered-off phone or a closed page. Saved signs stay in this browser.");
   assert.equal(await counter.getAttribute("#langEn", "aria-pressed"), "true");
   assert.equal(await counter.textContent("#clearWord"), "Clear");
   await phone.waitForSelector('#pState[data-state="disconnected"]');
-  assert.match(await phone.textContent("#pMsgs"), /ended this chat, so the next resident can't read it\. To keep talking, ask for a new code/);
+  assert.match(await phone.textContent("#pMsgs"), /ended this chat\. Messages cleared from this page\. To keep talking, ask for a new code/);
   await close();
 });
 
-screen("fault 9: asking for an interpreter shows staff a marked blank, with no made-up instructions", async () => {
+screen("a mention prompts staff to check the resident’s wishes without assuming intent", async () => {
   const tab = await browser.open(OFFICE, 375);
   await pickSide(tab, "customer");
   await phrase(tab, "customer", "I need a sign language interpreter");
   await pickSide(tab, "staff");
   assert.ok(await inView(tab, "#interpreterStep"));
-  assert.match(await tab.textContent("#interpreterStep"), /Interpreter requested\.[\s\S]*\[Blank\. This office has not written its step here yet\.\]/);
+  assert.match(await tab.textContent("#interpreterStep"), /Interpreter help\?[\s\S]*office’s interpreter procedure/);
+  await pickSide(tab, "customer");
+  await tab.fill("#customerInput", "I do not need an interpreter");
+  await tab.press("#customerInput", "Enter");
+  await pickSide(tab, "staff");
+  assert.doesNotMatch(await tab.textContent("#interpreterStep"), /Interpreter requested/i);
   await tab.click("#clearBtn");
   assert.equal(await tab.isVisible("#interpreterStep"), false);
   await tab.close();
@@ -177,12 +216,13 @@ screen("faults 12 and 13: one honest name for sign reading, and More lists only 
   const tab = await browser.open(OFFICE);
   assert.doesNotMatch(await tab.evaluate(() => document.body.innerText), /camera view/i);
   assert.equal(await tab.isVisible("#camBox"), false);
-  assert.equal(await tab.textContent("#more summary span"), "Conversation, notes, sound");
+  assert.equal(await tab.textContent("#more summary span"), "Conversation, notes, read aloud");
   await tab.click("#signToggle");
   assert.ok(await tab.isVisible("#camBox"));
   assert.match(await tab.textContent("#signsTitle"), /experimental/);
-  assert.match(await tab.textContent("#more summary span"), /sign reader settings/);
+  assert.match(await tab.textContent("#more summary span"), /read aloud.*sign reader settings/);
   await tab.click("#more > summary");
+  assert.ok(await tab.isVisible("#speakToggle"));
   assert.ok(await tab.isVisible("#readerTitle"));
   await tab.close();
 });
@@ -333,7 +373,15 @@ screen("Clear leaves nothing of the last person: words, notes, flip, size, side,
   const secret = "case 90210";
   for (const [address, width] of [[OFFICE, 375], [OFFICE, 1024], ["", 1024]]) {
     const tab = await browser.open(address, width), at = `${address || "shop"} at ${width}`;
-    const looks = () => tab.evaluate(() => ({ size: getComputedStyle(document.getElementById("message")).fontSize, phrases: document.querySelectorAll(".phrases.open").length }));
+    const looks = async () => {
+      const phrases = await tab.locator(".phrases.open").count();
+      assert.equal(await tab.textContent("#message"), "", at);
+      // The empty panel fits differently with the Clear notice. Compare the same visible words.
+      await phrase(tab, "owner", "Yes");
+      assert.equal(await tab.textContent("#message"), "Yes", at);
+      assert.ok(await inView(tab, "#message"), at);
+      return { size: await tab.$eval("#message", el => getComputedStyle(el).fontSize), phrases };
+    };
     const before = await looks();
     await tab.click("#more > summary");
     await tab.click("#notes");
@@ -547,6 +595,40 @@ screen("on a phone, all of More phrases is on the screen, on both sides", async 
   }
 });
 
+screen("Clear removes a displayed note, messages and the unfinished reply on the connected phone", async () => {
+  for (const [address, action] of [[OFFICE, "#clearBtn"], ["", "#clearVisit"], [OFFICE, "idle"]]) {
+    const { counter, phone, close } = await pair(address);
+    try {
+      await phone.fill("#pInput", "Visitor reply");
+      await phone.click("#pSend");
+      await counter.waitForFunction(() => document.getElementById("message").textContent === "Visitor reply");
+      await counter.click("#more > summary");
+      await counter.fill("#notes", "Fictional note ABC");
+      await counter.click("#notesShow");
+      await phone.waitForSelector("#pMsgs li.them");
+      assert.match(await phone.textContent("#pMsgs"), /Fictional note ABC/);
+      assert.match(await phone.textContent("#pMsgs"), /Visitor reply/);
+      await phone.locator("#pInput").pressSequentially("Private draft");
+      if (action === "idle") await counter.evaluate(() => window.CounterTalk.autoClearNow());
+      else await counter.click(action);
+      await phone.waitForSelector('#pState[data-state="disconnected"]');
+      assert.doesNotMatch(await phone.textContent("#pMsgs"), /Fictional note ABC|Visitor reply/);
+      assert.equal(await phone.locator("#pMsgs .me, #pMsgs .them, #pMsgs .second").count(), 0);
+      assert.equal(await phone.inputValue("#pInput"), "");
+      await phone.press("#pInput", "ControlOrMeta+z");
+      await phone.press("#pInput", "ControlOrMeta+Shift+z");
+      assert.equal(await phone.inputValue("#pInput"), "");
+      assert.equal(await counter.inputValue("#notes"), "");
+      assert.doesNotMatch(await counter.textContent("body"), /Fictional note ABC|Visitor reply/);
+      assert.match(await counter.textContent("#clearedNote"), /offline.*closed/i);
+      await counter.fill("#ownerInput", "Next visit");
+      await counter.click("#ownerSend");
+      assert.doesNotMatch(await phone.textContent("#pMsgs"), /Next visit/);
+      assert.deepEqual(counter.problems.concat(phone.problems), []);
+    } finally { await close(); }
+  }
+});
+
 screen("the phone stops saying Connected once the office ends the chat", async () => {
   const { counter, phone, close } = await pair();
   await phrase(counter, "owner", "Yes");
@@ -581,4 +663,155 @@ screen("nothing runs off the side of the screen", async () => {
       await tab.close();
     }
   }
+});
+
+screen("Clear resets both languages, sign settings, sound and privacy without touching unrelated data", async () => {
+  const tab = await browser.open(OFFICE, 375);
+  await tab.evaluate(() => {
+    const el = id => document.getElementById(id);
+    localStorage.setItem("other-app", "untouched");
+    el("srZh").click();
+    el("langEs").click();
+    el("wholeSignSwitch").click();
+    document.querySelector('[data-signmode="word"]').click();
+    el("autoClearToggle").click();
+    el("speakToggle").click();
+    el("camStatus").textContent = el("teachWord").value = "previous sample";
+    document.querySelector("[data-layer=face]").click();
+    el("alphaBtn").click();
+    for (const id of ["rHands", "rSpace", "rArms", "rBrows", "rMouth", "rGaze", "rHead", "rFps"]) el(id).textContent = "previous sample";
+  });
+  assert.equal(await tab.evaluate(() => window.heard.lang), "zh-CN");
+  await tab.click("#more > summary");
+  await tab.click("#clearVisit");
+  assert.deepEqual(await tab.evaluate(() => {
+    const el = id => document.getElementById(id);
+    return [window.heard.lang, el("srEn").getAttribute("aria-pressed"), el("langEn").getAttribute("aria-pressed"),
+      el("wholeSignSwitch").checked, el("autoClearToggle").checked, el("speakToggle").checked,
+      el("camStatus").textContent, el("teachWord").value, Object.keys(localStorage).filter(k => /^counter/i.test(k)), localStorage.getItem("other-app")];
+  }), ["en-US", "true", "true", true, true, false, "", "", [], "untouched"]);
+  assert.equal(await tab.locator("body").textContent().then(text => text.includes("previous sample")), false);
+  assert.equal(await tab.getAttribute("[data-layer=face]", "aria-pressed"), "true");
+  assert.equal(await tab.evaluate(() => document.getElementById("alphabet").hidden), true);
+  await tab.evaluate(() => {
+    document.getElementById("rHands").textContent = "previous sample";
+    window.CounterTalk.autoClearNow();
+  });
+  assert.equal(await tab.textContent("#rHands"), "–");
+  await tab.evaluate(() => {
+    localStorage.removeItem("other-app");
+    document.getElementById("srZh").click();
+    window.CounterTalk.autoClearNow();
+  });
+  assert.equal(await tab.evaluate(() => window.heard.lang), "en-US");
+  await tab.close();
+});
+
+screen("Clear and idle hide old signs. Forget needs a separate confirmation", async () => {
+  const tab = await browser.open("");
+  const key = "counterTalkSigns.v1";
+  const old = JSON.stringify([{ w: "Sample shop sign", v: Array(63).fill(0.1) }]);
+  const saved = () => tab.evaluate(k => localStorage.getItem(k), key);
+  await tab.evaluate(([k, v]) => localStorage.setItem(k, v), [key, old]);
+  await tab.reload();
+  await tab.waitForFunction(() => !!window.CounterTalk?.freshStart);
+  for (const idle of [false, true]) {
+    await tab.click("#more > summary");
+    assert.doesNotMatch(await tab.textContent("body"), /Sample shop sign/);
+    await tab.click("#useSavedSigns");
+    assert.match(await tab.textContent("#taughtList"), /Sample shop sign/);
+    await tab.click("#forgetSavedSigns");
+    assert.equal(await saved(), old);
+    assert.equal(await tab.evaluate(() => document.activeElement.id), "keepSavedSigns");
+    await tab.click("#keepSavedSigns");
+    assert.equal(await saved(), old);
+    if (idle) await tab.evaluate(() => window.CounterTalk.autoClearNow());
+    else await tab.click("#clearVisit");
+    assert.doesNotMatch(await tab.textContent("body"), /Sample shop sign/);
+    assert.equal(await saved(), old);
+  }
+  await tab.click("#more > summary");
+  await tab.click("#useSavedSigns");
+  await tab.click("#forgetSavedSigns");
+  assert.equal(await saved(), old);
+  await tab.click("#confirmForget");
+  assert.equal(await saved(), null);
+  assert.equal(await tab.isVisible("#savedSigns"), false);
+  assert.doesNotMatch(await tab.textContent("body"), /Sample shop sign/);
+  assert.deepEqual(tab.problems, []);
+  await tab.close();
+});
+
+screen("an idle visit with only a layout change returns to the shop default", async () => {
+  const tab = await browser.open("");
+  await tab.click("#signToggle");
+  assert.equal(await tab.isVisible("#camBox"), false);
+  await tab.evaluate(() => window.CounterTalk.autoClearNow());
+  assert.equal(await tab.isVisible("#camBox"), true);
+  assert.equal(await tab.evaluate(() => localStorage.getItem("countersign.layout")), null);
+  await tab.close();
+});
+
+screen("Replacing or stopping a phone clears the departing page and repeated Clear keeps the warning", async () => {
+  for (const replace of [true, false]) {
+    const { counter, phone, close } = await pair();
+    const url = await counter.textContent("#joinLink");
+    await phone.fill("#pInput", "Pink reply");
+    await phone.click("#pSend");
+    await counter.waitForFunction(() => document.getElementById("message").textContent === "Pink reply");
+    await counter.click("#more > summary");
+    await counter.fill("#notes", "Amber soap");
+    await counter.click("#notesShow");
+    await phone.waitForSelector("#pMsgs li.them");
+    await phone.locator("#pInput").pressSequentially("Half typed blue");
+    let second;
+    if (replace) {
+      second = await browser.open(url, 375);
+      await second.waitForSelector('#pState[data-state="connected"]');
+    } else await counter.click("#phoneBtn");
+    await phone.waitForSelector('#pState[data-state="disconnected"]');
+    await phone.press("#pInput", "ControlOrMeta+z");
+    await phone.press("#pInput", "ControlOrMeta+Shift+z");
+    assert.equal(await phone.inputValue("#pInput"), "");
+    assert.doesNotMatch(await phone.textContent("#pMsgs"), /Amber soap|Pink reply/);
+    await counter.click("#clearBtn");
+    await counter.click("#more > summary");
+    await counter.click("#clearVisit");
+    assert.match(await counter.textContent("#clearedNote"), /offline.*closed/i);
+    if (second) {
+      await second.waitForSelector('#pState[data-state="disconnected"]');
+      assert.doesNotMatch(await second.textContent("#pMsgs"), /Amber soap|Pink reply/);
+      await second.close();
+    }
+    assert.deepEqual(counter.problems.concat(phone.problems), []);
+    await close();
+  }
+});
+
+screen("A returning phone stays blank until the same counter answers a new check", async () => {
+  const { counter, phone, close } = await pair();
+  await counter.click("#more > summary");
+  await counter.fill("#notes", "Amber soap");
+  await counter.click("#notesShow");
+  await phone.waitForSelector("#pMsgs li.them");
+  await phone.fill("#pInput", "Half typed blue");
+  await phone.evaluate(() => window.dispatchEvent(new Event("offline")));
+  assert.equal(await phone.inputValue("#pInput"), "");
+  assert.doesNotMatch(await phone.innerText("#pMsgs"), /Amber soap/);
+  await phone.evaluate(() => window.dispatchEvent(new Event("online")));
+  await phone.waitForSelector('#pState[data-state="connected"]');
+  await phone.fill("#pInput", "Fresh reply");
+  await phone.click("#pSend");
+  await counter.waitForFunction(() => document.getElementById("message").textContent === "Fresh reply");
+  await counter.evaluate(() => { BroadcastChannel.prototype.postMessage = () => {}; });
+  await counter.click("#clearBtn");
+  await phone.evaluate(() => window.dispatchEvent(new Event("online")));
+  await phone.waitForTimeout(200);
+  assert.notEqual(await phone.getAttribute("#pState", "data-state"), "connected");
+  assert.doesNotMatch(await phone.innerText("#pMsgs"), /Amber soap|Fresh reply/);
+  await phone.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  assert.notEqual(await phone.getAttribute("#pState", "data-state"), "connected");
+  assert.equal(await phone.inputValue("#pInput"), "");
+  assert.deepEqual(counter.problems.concat(phone.problems), []);
+  await close();
 });

@@ -137,6 +137,7 @@ test("phone link caps connections to 1 and blocks messages from evicted or close
   p1.emit("connection", c1);
   c1.open = true;
   c1.emit("open");
+  c1.emit("data", { t: "join", clearsOnExit: true });
   assert.equal(env.els.phoneState.textContent, "1 phone");
   assert.equal(env.els.qrBox.hidden, true);
 
@@ -145,6 +146,7 @@ test("phone link caps connections to 1 and blocks messages from evicted or close
   p1.emit("connection", c2);
   c2.open = true;
   c2.emit("open");
+  c2.emit("data", { t: "join", clearsOnExit: true });
   assert.equal(c1.closed, true, "older connection closed immediately");
   assert.equal(p1.destroyed, false, "closing older connection must not kill active peer");
   assert.equal(env.els.phoneState.textContent, "1 phone");
@@ -172,6 +174,7 @@ test("phone disconnect ends the peer instead of re-showing the old QR Peer ID", 
   p1.emit("connection", c1);
   c1.open = true;
   c1.emit("open");
+  c1.emit("data", { t: "join", clearsOnExit: true });
 
   c1.close();
   assert.equal(p1.destroyed, true, "peer destroyed on disconnect so old Peer ID cannot be reused");
@@ -214,17 +217,17 @@ test("endPhone disconnects active peer cleanly for both Clear and auto-clear", a
 
 test("autoClearNow runs when only phone link or ownerInput/customerInput/notes is active, and skips empty screen", () => {
   const fn = between("function autoClearNow() {", "\n  }\n");
-  assert.match(fn, /hasTyped = !!\(\$\("notes"\)\.value \|\| \$\("customerInput"\)\.value \|\| \$\("ownerInput"\)\.value\)/);
+  assert.match(fn, /hasTyped = !!\(changed \|\| \$\("notes"\)\.value \|\| \$\("customerInput"\)\.value \|\| \$\("ownerInput"\)\.value\)/);
   assert.match(fn, /hasPhone = !!\(window\.CounterTalk\.hasPhone && window\.CounterTalk\.hasPhone\(\)\)/);
-  assert.match(fn, /if \(!lastFinal && !history\.firstChild && !message\.textContent && !hasTyped && !hasPhone\) return;/);
-  assert.match(between("function clearScreen() {", "\n  }\n"), /if \(window\.CounterTalk\.endPhone\) window\.CounterTalk\.endPhone\(\);/);
-
-  // Behavioral check: run the extracted clearScreen + autoClearNow functions in a minimal VM context.
-  const clearSrc = between("function clearScreen() {", "\n  }\n") + "\n  }";
+  assert.match(fn, /if \(!lastFinal && !history\.firstChild && !message\.textContent && !hasTyped && !hasPhone && !activeMedia && !\$\("speakToggle"\)\.checked\) return;/);
+  // Run the actual early wipe, post-wipe hooks and idle check in the same fake document.
+  const clearSrc = between("var CounterVisit =", "</script>") +
+    between("CounterVisit.reset = function (reason)", "\n  };") + "\n  };";
   const autoSrc = between("function autoClearNow() {", "\n  }\n") + "\n  }";
   const mkNode = () => ({
     hidden: true, textContent: "", innerHTML: "", value: "", className: "", firstChild: null,
-    classList: { remove() {} }, removeAttribute() {}
+    classList: { remove() {} }, removeAttribute() {}, addEventListener() {},
+    cloneNode() { return { ...this }; }, replaceWith(next) { nodes[this.id] = next; }
   });
   const nodes = {
     clearedNote: mkNode(), display: mkNode(), who: mkNode(), message: mkNode(),
@@ -233,16 +236,18 @@ test("autoClearNow runs when only phone link or ownerInput/customerInput/notes i
   };
   let phoneActive = false;
   const endCalls = [], langs = [];
-  Object.assign(nodes, { capStopped: mkNode(), typeInstead: mkNode(), interpreterStep: mkNode(), flipBtn: { setAttribute() {} } });
+  for (const id of ["zhNote", "zhGet", "zhHelp", "teachWord"]) nodes[id] = mkNode();
+  Object.assign(nodes, { speakToggle: { checked: false }, capStopped: mkNode(), typeInstead: mkNode(), interpreterStep: mkNode(), flipBtn: { setAttribute() {} } });
   const ctx = {
-    $: (id) => nodes[id],
+    $: (id) => nodes[id], say: text => text, updateZh() {}, zhSayTimer: null,
     clearedNote: nodes.clearedNote, display: nodes.display, who: nodes.who, message: nodes.message,
     interim: nodes.interim, zhEl: nodes.zhEl, earlier: nodes.earlier, srLog: nodes.srLog, history: nodes.history,
-    cueTimer: null, lastKind: null, lastFinal: null,
-    clearTimeout() {}, updateCount() {}, setLang: (l) => langs.push(l), SR: null, listening: false, stopping: false, status: mkNode(), document: {},
+    lang: "en", rec: null, browserTr: null, autoClearToggle: {}, armAutoClear() {}, cueTimer: null, lastKind: null, lastFinal: null,
+    clearTimeout() {}, updateCount() {}, setLang: (l) => langs.push(l), SR: null, listening: false, stopping: false, status: mkNode(),
+    document: { getElementById(id) { const el = nodes[id] ||= mkNode(); el.id = id; return el; } },
     places: { setTurn() {}, fillHint() {}, forgetTyping() {} },
     window: {
-      speechSynthesis: null,
+      addEventListener() {}, speechSynthesis: null,
       CounterTalk: {
         hasPhone: () => phoneActive,
         endPhone: (reason) => { if (!phoneActive) return; endCalls.push(reason ?? "manual"); phoneActive = false; },
@@ -250,12 +255,47 @@ test("autoClearNow runs when only phone link or ownerInput/customerInput/notes i
       }
     }
   };
-  vm.runInNewContext(`${clearSrc}\n${autoSrc}\nthis.clearScreen = clearScreen; this.autoClearNow = autoClearNow;`, ctx);
+  vm.runInNewContext(`${clearSrc}\n${autoSrc}\nthis.clearScreen = CounterVisit.clear; this.autoClearNow = autoClearNow;`, ctx);
+
+  // Even broken hooks see blank fields. The rest of the hooks must still run.
+  const observed = [];
+  for (const id of ["ownerInput", "customerInput", "teachWord", "notes"]) nodes[id].value = id;
+  ctx.window.speechSynthesis = { cancel() {
+    observed.push(...["ownerInput", "customerInput", "teachWord", "notes"].map(id => nodes[id].value));
+    throw Error("speech unavailable");
+  } };
+  ctx.browserTr = { clear() { throw Error("translator unavailable"); } };
+  ctx.window.CounterTalk.freshStart = () => {
+    observed.push("layout");
+    nodes.ownerInput.value = "old draft";
+    throw Error("interrupted redraw");
+  };
+  ctx.clearScreen();
+  assert.deepEqual(observed, ["", "", "", "", "layout"]);
+  assert.equal(nodes.updateWarning.hidden, false);
+  assert.equal(nodes.ownerInput.value, "", "a failed redraw cannot put back the previous draft");
+  ctx.window.CounterTalk.freshStart = null;
+  ctx.window.speechSynthesis = ctx.browserTr = null;
+  nodes.updateWarning.hidden = nodes.clearedNote.hidden = true;
 
   // Truly empty screen + inputs + no phone -> does not fire.
   ctx.autoClearNow();
   assert.equal(nodes.clearedNote.hidden, true);
   assert.equal(endCalls.length, 0);
+
+  nodes.speakToggle.checked = true;
+  ctx.autoClearNow();
+  assert.equal(nodes.speakToggle.checked, false, "an idle read-aloud choice must expire even before the first message");
+  nodes.speakToggle.checked = true;
+  ctx.clearScreen();
+  assert.equal(nodes.speakToggle.checked, false, "manual Clear also resets read-aloud");
+  nodes.clearedNote.hidden = true;
+  ctx.window.CounterSignCamera = { on: true };
+  let stopped = false;
+  ctx.window.CounterTalk.onClear = () => { stopped = true; };
+  ctx.autoClearNow();
+  assert.equal(stopped, true, "the camera clear hook runs even without a caption");
+  ctx.window.CounterSignCamera.on = false;
 
   // Only ownerInput typed -> clears ownerInput and shows clearedNote.
   nodes.ownerInput.value = "Total is $5";

@@ -1,11 +1,12 @@
-// Safari, screen reader, keyboard, zoom and phone-line checks (Dec 23). Each one failed in a real
-// browser first (Safari's engine, or two separate browsers) before the page was changed.
+// The original Dec 23 Safari, screen reader, keyboard, zoom and phone-line checks failed in a
+// browser first. The read-aloud checks use simulated speech and phone connections.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import crypto from "node:crypto";
 import vm from "node:vm";
 import "../src/ui/places.js";
+import "../src/ui/translator.js";
 import { mountTryIt } from "../src/ui/try-it.js";
 
 const page = await readFile(new URL("../index.html", import.meta.url), "utf8");
@@ -23,6 +24,10 @@ class El {
   set textContent(t) { this.own = String(t); this.children = []; }
   get lastChild() { return this.children.at(-1) || (this.tail ||= new El()); }
   get lastElementChild() { return this.children.at(-1); }
+  get firstChild() { return this.children[0]; }
+  removeChild(c) { c.remove(); }
+  removeAttribute(name) { delete this[name]; }
+  setAttribute(name, value) { this[name] = value; }
   appendChild(c) { c.parent = this; this.children.push(c); return c; }
   remove() { if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); }
   addEventListener(t, f) { (this.on[t] ||= []).push(f); }
@@ -36,7 +41,7 @@ function line() {
     send(m) { this.sent.push({ ...m }); }, close() { if (this.shut) return; this.shut = true; this.open = false; this.emit("close"); },
     msgs() { return this.sent.filter((m) => m.t === "msg"); } };
 }
-function boot({ hash = "", search = "" } = {}) {
+function boot({ hash = "", search = "", speech } = {}) {
   const script = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes("Text from a phone ----------"));
   const els = {}, peers = [], shown = [], win = {}, timers = []; let now = 0, reloads = 0;
   const add = (f, ms, every) => { const t = { f, at: now + ms, every }; timers.push(t); return t; };
@@ -46,7 +51,11 @@ function boot({ hash = "", search = "" } = {}) {
     location: { protocol: "https:", href: "https://x.example/" + search + hash, hash, search, reload() { reloads++; } },
     setTimeout: (f, ms) => add(f, ms), clearTimeout: drop, setInterval: (f, ms) => add(f, ms, ms), clearInterval: drop,
     addEventListener: (t, f) => { (win[t] ||= []).push(f); }, CounterPlaces: globalThis.CounterPlaces,
-    document: { getElementById: (id) => (els[id] ||= new El()), createElement: (t) => new El(t), body: new El("body"),
+    document: { getElementById(id) {
+      if (els[id]) return els[id];
+      const make = () => Object.assign(new El(), { cloneNode: make, replaceWith: next => { els[id] = next; } });
+      return els[id] = make();
+    }, createElement: (t) => new El(t), body: new El("body"),
       head: { appendChild(s) { queueMicrotask(() => s.onload && s.onload()); } } },
     CounterTalk: { show: (text, from) => shown.push(from + ": " + text), customerPhrases: [] },
     qrcode: () => ({ addData() {}, make() {}, createSvgTag: () => "<svg/>" }),
@@ -54,9 +63,12 @@ function boot({ hash = "", search = "" } = {}) {
       emit(e, ...a) { (this.h[e] || []).forEach((f) => f(...a)); } destroy() { this.destroyed = true; } connect(id) { this.to = id; return (this.conn = line()); } }
   };
   box.window = box;
+  if (speech) loadCounter(box, els, speech);
   vm.runInNewContext(script, box);
   const run = (ms) => { const end = now + ms; for (;;) { const t = timers.filter((x) => x.at <= end).sort((a, b) => a.at - b.at)[0]; if (!t) break; now = t.at; if (t.every) t.at += t.every; else drop(t); t.f(); } now = end; };
-  return { els, peers, shown, run, box, hashTo(h) { box.location.hash = h; (win.hashchange || []).forEach((f) => f()); }, reloads: () => reloads,
+  return { els, peers, shown, run, box, restore() { for (const f of win.pageshow) f({ persisted: true }); },
+    event(name) { for (const f of win[name] || []) f({ type: name }); },
+    hashTo(h) { box.location.hash = h; (win.hashchange || []).forEach((f) => f()); }, reloads: () => reloads,
     lines: () => els.pMsgs.children.map((c) => c.textContent), phone: box.document.body.className.includes("phone-mode") };
 }
 const CODE = "#join=countersign-0123456789ab";
@@ -66,10 +78,102 @@ async function phone({ hello = { t: "hello", ack: true }, open = true } = {}) {
   p.type = (t) => { p.els.pInput.value = t; p.els.pForm.fire("submit"); };
   return p;
 }
-async function counter() {
-  const c = boot(); c.els.phoneBtn = c.els.phoneBtn || new El(); c.els.phoneBtn.click(); await tick();
-  c.peer = c.peers[0]; c.peer.emit("open"); c.conn = line(); c.peer.emit("connection", c.conn); c.conn.open = true; c.conn.emit("open");
+async function counter(c = boot()) {
+  c.els.phoneBtn.click(); await tick();
+  c.peer = c.peers.at(-1); c.peer.emit("open"); c.conn = line(); c.peer.emit("connection", c.conn); c.conn.open = true; c.conn.emit("open");
+  c.conn.emit("data", { t: "join", clearsOnExit: true });
   return c;
+}
+
+// Run the actual Clear, typing and speech handlers before the phone script wires up its replies.
+function loadCounter(box, els, speech) {
+  Object.assign(box, {
+    navigator: {}, getComputedStyle: () => ({ fontSize: "56px" }),
+    CounterTranslator: globalThis.CounterTranslator,
+    CounterPlaces: { ...box.CounterPlaces, foldPhrases() {}, watchCaption() {}, secondWords() {} },
+    speechSynthesis: speech, SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } }
+  });
+  const doc = box.document;
+  doc.body.classList.contains = () => false;
+  Object.assign(doc, {
+    addEventListener() {}, querySelectorAll: () => [], createTextNode: text => Object.assign(new El(), { own: text }),
+    getElementById(id) {
+      if (els[id]) return els[id];
+      const el = new El();
+      el.classList.remove = () => {};
+      el.parentNode = new El();
+      el.insertBefore = child => el.children.unshift(child);
+      el.cloneNode = () => new El();
+      el.replaceWith = next => { els[id] = next; };
+      return els[id] = el;
+    }
+  });
+  doc.getElementById("updateWarning").hidden = true;
+  doc.getElementById("speakToggle").checked = false;
+  doc.getElementById("autoClearToggle").checked = true;
+  for (const [, script] of page.split('<script type="module">')[0].matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+    vm.runInNewContext(script, box);
+  }
+}
+
+test("the closed More menu names read aloud with or without sign reading", () => {
+  for (const hidden of [true, false]) {
+    const summary = new El();
+    globalThis.CounterPlaces.moreLabel({
+      body: { classList: { contains: () => hidden } },
+      getElementById: () => ({ querySelector: () => summary })
+    });
+    assert.match(summary.textContent, /read aloud/i);
+  }
+  assert.match(page, /<summary><strong>More<\/strong><span>[^<]*read aloud/i);
+});
+
+for (const [action, clear] of Object.entries({
+  clearBtn: c => c.els.clearBtn.click(),
+  clearVisit: c => c.els.clearVisit.click(),
+  idle: c => c.run(5 * 60 * 1000),
+  restore: c => c.restore()
+})) {
+  test("read aloud after " + action + ": typed and phone replies stay silent until enabled again", async () => {
+    const requests = [];
+    let pending = null;
+    const c = await counter(boot({ speech: {
+      speak(u) { requests.push(u.text); pending = u; },
+      cancel() { pending = null; }
+    } }));
+    const type = text => { c.els.customerInput.value = text; c.els.customerSend.click(); };
+    c.els.speakToggle.checked = true;
+    type("First visit");
+    assert.equal(pending.text, "First visit");
+    clear(c);
+    assert.equal(pending, null, "cancel queued speech before it starts");
+    assert.equal(c.els.updateWarning.hidden, true, "cleanup completed without a fallback");
+    // The old channel can finish sending Clear, but is already isolated in both directions.
+    const old = c.conn, oldPeer = c.peer;
+    assert.equal(c.box.CounterTalk.hasPhone(), false);
+    assert.deepEqual(old.sent.at(-1), { t: "clear" });
+    const sentAtClear = old.sent.length;
+    c.conn.emit("data", { t: "msg", text: "Late reply" });
+    assert.equal(c.els.message.textContent, "");
+    c.els.langEs.click();
+    type("Next visit");
+    assert.equal(c.els.message.textContent, "Next visit");
+    await counter(c);
+    c.els.langZh.click();
+    c.conn.emit("data", { t: "msg", text: "New phone" });
+    assert.equal(c.els.message.textContent, "New phone");
+    assert.equal(old.sent.length, sentAtClear, "no next-visit words or language changes reach the old phone");
+    c.run(999);
+    assert.ok(old.open && !oldPeer.destroyed, "the Clear request has its delivery window");
+    c.run(1);
+    assert.ok(old.shut && oldPeer.destroyed, "old transport closes even without a response");
+    assert.ok(c.conn.open && !c.peer.destroyed, "the new chat stays connected");
+    assert.deepEqual(requests, ["First visit"]);
+    assert.equal(c.els.speakToggle.checked, false);
+    c.els.speakToggle.checked = true;
+    c.conn.emit("data", { t: "msg", text: "Please read this" });
+    assert.deepEqual(requests, ["First visit", "Please read this"]);
+  });
 }
 
 test("phone: typed words stay in the box when they could not be sent", async () => {
@@ -78,8 +182,47 @@ test("phone: typed words stay in the box when they could not be sent", async () 
   assert.equal(p.els.pInput.value, "I need the parking form");
   assert.match(p.lines().at(-1), /wasn't sent/);
   p.conn.open = true; p.conn.emit("open"); p.type("I need the parking form");
+  assert.equal(p.els.pInput.value, "I need the parking form");
+  assert.equal(p.conn.msgs().length, 0);
+  p.conn.emit("data", { t: "hello", ack: true });
+  p.type("I need the parking form");
   assert.equal(p.els.pInput.value, "", "sent: the box empties as before");
   assert.equal(p.conn.msgs()[0].text, "I need the parking form");
+});
+
+test("phone: an open channel without an office greeting cannot claim connection", async () => {
+  const p = await phone({ hello: null });
+  assert.notEqual(p.els.pState.textContent, "connected");
+  p.run(16000);
+  assert.equal(p.els.pState.textContent, "no answer");
+  p.type("Keep this draft");
+  assert.equal(p.els.pInput.value, "Keep this draft");
+  assert.equal(p.conn.msgs().length, 0);
+  p.conn.emit("data", { t: "hello", ack: true });
+  assert.equal(p.els.pState.textContent, "connected");
+  p.conn.close();
+  p.conn.emit("data", { t: "hello", ack: true });
+  assert.equal(p.els.pState.textContent, "disconnected");
+});
+
+test("phone: an early greeting and language wait for open, as in the browser harness", async () => {
+  const p = await phone({ open: false });
+  let language = "";
+  p.box.CounterTalk.phraseWords = (value) => { language = value; };
+  p.conn.emit("data", { t: "hello", ack: true });
+  p.conn.emit("data", { t: "lang", lang: "es" });
+  p.conn.emit("data", { t: "msg", text: "Window 4" });
+  p.conn.emit("data", { t: "second", text: "Window 4", second: "Ventanilla 4", lang: "es" });
+  assert.doesNotMatch(p.lines().join("|"), /Window 4/);
+  assert.notEqual(p.els.pState.textContent, "connected");
+  p.conn.open = true;
+  p.conn.emit("open");
+  assert.equal(p.els.pState.textContent, "connected");
+  assert.equal(language, "es");
+  assert.match(p.lines().join("|"), /Window 4.*Ventanilla 4/);
+  assert.equal(p.lines().filter((line) => line.includes("Window 4")).length, 1);
+  p.run(16000);
+  assert.doesNotMatch(p.lines().join("|"), /Still trying|No answer/);
 });
 
 test("phone: a message nobody received says so, and the note goes away once it arrives", async () => {
@@ -95,25 +238,26 @@ test("phone: a message nobody received says so, and the note goes away once it a
   p.type("Second"); p.conn.emit("data", { t: "got", id: p.conn.msgs()[1].id }); p.run(7000);
   assert.doesNotMatch(p.lines().join("|"), /SecondNot delivered/);
   p.type("Third"); p.conn.close();
-  assert.match(p.lines().join("|"), /ThirdNot delivered/);
+  assert.doesNotMatch(p.lines().join("|"), /Third|Not delivered/);
+  assert.match(p.lines().at(-1), /Messages cleared/);
 });
 
-test("phone: with an older counter page that never answers, no false warnings", async () => {
+test("phone: silence expires even an older counter without delivery receipts", async () => {
   const p = await phone({ hello: { t: "hello" } });
   p.type("Hello"); p.run(60000);
-  assert.doesNotMatch(p.lines().join("|"), /delivered|No answer/);
-  assert.equal(p.els.pState.textContent, "connected");
+  assert.doesNotMatch(p.lines().join("|"), /delivered|No answer|Hello/);
+  assert.equal(p.els.pState.textContent, "disconnected");
 });
 
-test("phone: when the counter goes silent the phone stops saying connected, then recovers", async () => {
+test("phone: late pings cannot reopen a silent, expired visit", async () => {
   const p = await phone();
   for (let i = 0; i < 10; i++) { p.conn.emit("data", { t: "ping" }); p.run(2000); }
   assert.equal(p.els.pState.textContent, "connected");
   p.run(12000);
-  assert.equal(p.els.pState.textContent, "no answer");
-  assert.match(p.lines().at(-1), /No answer from the counter/);
+  assert.equal(p.els.pState.textContent, "disconnected");
+  assert.match(p.lines().at(-1), /Lost the connection/);
   p.conn.emit("data", { t: "ping" });
-  assert.equal(p.els.pState.textContent, "connected");
+  assert.equal(p.els.pState.textContent, "disconnected");
   p.run(12000); p.conn.close();
   assert.match(p.lines().at(-1), /Lost the connection/, "a dropped line is not 'the counter ended the chat'");
 });
@@ -125,7 +269,7 @@ test("both sides send their first signal at once, so a line that drops right aft
 
 test("phone: a chat staff ended still says the counter ended it", async () => {
   const p = await phone(); p.conn.emit("data", { t: "ping" }); p.conn.close();
-  assert.match(p.lines().at(-1), /The counter ended this chat, so the next customer can't read it/);
+  assert.match(p.lines().at(-1), /The counter ended this chat\. Messages cleared from this page/);
 });
 
 test("phone: losing only the finder service does not break a chat that works", async () => {
@@ -173,8 +317,8 @@ test("counter: a phone that stops answering is not shown as connected, and the l
   assert.equal(c.els.phoneState.textContent, "1 phone"); assert.match(c.els.phoneStatus.textContent, /Phone connected/);
 });
 
-test("counter: an older phone page that sends no signals is left alone", async () => {
-  const c = await counter(); c.run(60000); assert.equal(c.els.phoneState.textContent, "1 phone");
+test("counter: a silent phone is not shown as connected even if the first ping was lost", async () => {
+  const c = await counter(); c.run(60000); assert.equal(c.els.phoneState.textContent, "no answer");
 });
 
 test("counter: losing the finder service keeps a live chat, but still ends a link nobody joined", async () => {
@@ -260,4 +404,80 @@ test("very narrow windows (a phone zoomed to 200%) have their own rules so nothi
 
 test("'reduce motion' also stops the speaker stripe's fade (it is drawn with ::before)", () => {
   assert.match(page, /prefers-reduced-motion: reduce\) \{ \*::before, \*::after \{ transition: none !important; \} \}/);
+});
+
+function privateChat(p) {
+  p.conn.emit("data", { t: "msg", from: "note", text: "Amber soap" });
+  p.conn.emit("data", { t: "second", text: "Amber soap", second: "Jabón ámbar", lang: "es" });
+  p.type("Pink reply");
+  p.els.pInput.value = "Half typed blue";
+  assert.match(p.lines().join("|"), /Amber soap.*Jabón ámbar.*Pink reply/);
+}
+function checkWipe(p) {
+  assert.doesNotMatch(p.lines().join("|"), /Amber soap|Jabón ámbar|Pink reply|Late words|Not delivered yet/);
+  assert.equal(p.els.pInput.value, "");
+  assert.notEqual(p.els.pState.textContent, "connected");
+  assert.doesNotMatch(p.lines().join("|"), /Connected/);
+}
+for (const cause of ["close", "error", "clear", "pagehide", "offline", "silent", "early ping", "peer closed"]) {
+  test("phone privacy: " + cause + " retires words, drafts, late translations and receipts", async () => {
+    const p = await phone({ open: false });
+    if (cause === "early ping") p.conn.emit("data", { t: "ping" });
+    p.conn.open = true;
+    p.conn.emit("open");
+    p.conn.emit("data", { t: "hello", ack: true });
+    privateChat(p);
+    if (cause === "close") p.conn.close();
+    if (cause === "error") p.conn.emit("error", { type: "network" });
+    if (cause === "clear") p.conn.emit("data", { t: "clear" });
+    if (cause === "pagehide") { p.event("pagehide"); p.restore(); }
+    if (cause === "offline") { p.event("offline"); p.event("online"); }
+    if (cause === "silent" || cause === "early ping") p.run(12000);
+    if (cause === "peer closed") p.peers[0].emit("close");
+    checkWipe(p);
+    for (const m of [{ t: "hello" }, { t: "ping" }, { t: "got", id: 1 },
+      { t: "msg", text: "Late words" }, { t: "second", text: "Amber soap", second: "Jabón ámbar" }]) p.conn.emit("data", m);
+    p.run(60000);
+    checkWipe(p);
+  });
+}
+
+test("phone privacy: only a fresh answer on this link can confirm a returning phone", async () => {
+  const p = await phone();
+  privateChat(p);
+  p.event("offline");
+  checkWipe(p);
+  p.event("online");
+  const first = p.conn.sent.at(-1);
+  assert.equal(first.t, "check");
+  p.event("offline"); p.event("online");
+  const second = p.conn.sent.at(-1);
+  assert.notEqual(first.id, second.id);
+  p.conn.emit("data", { t: "here", id: first.id });
+  p.conn.emit("data", { t: "msg", text: "Late words" });
+  p.conn.emit("data", { t: "ping" });
+  checkWipe(p);
+  p.type("Not through yet");
+  assert.equal(p.conn.msgs().length, 1);
+  const c = await counter();
+  c.conn.emit("data", second);
+  assert.deepEqual(c.conn.sent.at(-1), { t: "here", id: second.id });
+  p.conn.emit("data", c.conn.sent.at(-1));
+  assert.equal(p.els.pState.textContent, "connected");
+  assert.doesNotMatch(p.lines().join("|"), /Amber soap|Pink reply|Late words/);
+  p.type("New words");
+  assert.equal(p.conn.msgs().at(-1).text, "New words");
+});
+
+test("phone privacy: an old phone page cannot receive a note or replace the current phone", async () => {
+  const c = await counter();
+  const old = line();
+  c.peer.emit("connection", old); old.open = true; old.emit("open");
+  old.emit("data", { t: "ping" });
+  c.box.CounterTalk.relay("Amber soap", "note");
+  assert.deepEqual(old.msgs(), []);
+  assert.equal(c.conn.msgs().at(-1).text, "Amber soap");
+  assert.ok(!c.conn.shut);
+  c.run(12000);
+  assert.ok(old.shut);
 });
